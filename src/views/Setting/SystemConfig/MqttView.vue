@@ -744,7 +744,6 @@ const getCertRecord = (certType: CertificateType): CertificateFileSnapshot | und
   return matches.find((item) => item.exists) || matches[0]
 }
 const getCertExists = (certType: CertificateType) => certificateInfoLoaded.value && Boolean(getCertRecord(certType)?.exists)
-const getCertFileName = (certType: CertificateType) => String(getCertRecord(certType)?.file || '-')
 
 const uploadTlsCertificate = async (certType: CertificateType, file: File) => {
   const fileName = String(file.name || '').toLowerCase()

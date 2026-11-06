@@ -2398,7 +2398,7 @@ dependencies = [
 
 [[package]]
 name = "monarch-edge-console"
-version = "0.1.0"
+version = "1.2.0"
 dependencies = [
  "log",
  "serde",

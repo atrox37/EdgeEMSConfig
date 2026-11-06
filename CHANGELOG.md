@@ -19,6 +19,26 @@ Each version should follow this structure:
 - Improvement description
 ```
 
+## [1.2.0] - 2026-11-06
+
+### Added
+- Added configuration backup, export, import validation, restore point history, and restore workflows in System Tools.
+- Added configuration operation results with service restart details, rollback feedback, and an explicit unconfirmed-result state when the final response is unavailable.
+- Added an Audit Log page with operation log queries and filtering.
+- Added IEC 61850 channel parameters, report configuration, and point mapping validation and CSV support.
+- Added topology realtime point displays and device status indicators, with product point selection for node bindings.
+
+### Fixed
+- Prevented navigation and conflicting actions during configuration import, restore, and service restart operations, and invalidated cached topology data after configuration changes.
+- Improved topology normalization, connection handling, drag-and-drop validation, and product image matching.
+- Fixed existing TypeScript errors and updated outdated unit tests, including table request and pagination assertions.
+- Corrected signed updater artifact handling, including macOS update bundles, in the release pipeline.
+
+### Optimized
+- Unified channel and device point tables with shared editing, filtering, pagination, CSV import/export, and realtime value handling.
+- Refined visual modeling and rule chain editors with shared toolbars, clearer connection hints, and consistent card forms and styling.
+- Renamed MQTT settings to Cloud Link and refined reporting, certificate, storage, firmware upgrade, and confirmation dialog interactions.
+
 ## [1.1.0] - 2026-08-27
 
 ### Added

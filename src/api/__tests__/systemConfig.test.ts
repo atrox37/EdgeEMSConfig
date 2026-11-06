@@ -27,6 +27,8 @@ describe("systemConfig API", () => {
   beforeEach(() => setActivePinia(createPinia()));
   it("lists restore points with pagination", async () => {
     const mockData = {
+      code: 200,
+      message: 'ok',
       success: true,
       data: {
         list: [],
@@ -51,7 +53,7 @@ describe("systemConfig API", () => {
   });
 
   it("creates a restore point backup", async () => {
-    const mockData = { success: true, data: { created: true } };
+    const mockData = { code: 200, message: 'ok', success: true, data: { created: true } };
     const { Request } = await import("@/utils/request");
     vi.mocked(Request.post).mockResolvedValue(mockData);
 
@@ -66,6 +68,8 @@ describe("systemConfig API", () => {
 
   it("validates an import package upload", async () => {
     const mockData = {
+      code: 200,
+      message: 'ok',
       success: true,
       data: {
         import_id: "import-1",
@@ -91,7 +95,7 @@ describe("systemConfig API", () => {
   });
 
   it("applies a validated import package", async () => {
-    const mockData = { success: true, data: { files_extracted: 12 } };
+    const mockData = { code: 200, message: 'ok', success: true, data: { files_extracted: 12 } };
     const { Request } = await import("@/utils/request");
     vi.mocked(Request.post).mockResolvedValue(mockData);
 
@@ -105,7 +109,7 @@ describe("systemConfig API", () => {
   });
 
   it("restores a historical restore point", async () => {
-    const mockData = { success: true, data: { version: { version: "V2" } } };
+    const mockData = { code: 200, message: 'ok', success: true, data: { version: { version: "V2" } } };
     const { Request } = await import("@/utils/request");
     vi.mocked(Request.post).mockResolvedValue(mockData);
 
@@ -120,6 +124,8 @@ describe("systemConfig API", () => {
 
   it("deletes a historical restore point", async () => {
     const mockData = {
+      code: 200,
+      message: 'ok',
       success: true,
       data: {
         id: "version-2",

@@ -10,10 +10,10 @@ vi.mock('vue-router', () => ({ onBeforeRouteLeave: vi.fn() }))
 vi.mock('@/stores/visualModeling', () => ({ STATION_EDITOR_ID: 'station' }))
 
 function createKeyboardHandler(isViewMode = false, selected: 'node' | 'edge' = 'node') {
-  const nodes = ref<Node[]>([
+  const nodes = ref<(Node & { selected: boolean })[]>([
     { id: 'node', position: { x: 0, y: 0 }, data: {}, selected: selected === 'node' },
   ])
-  const edges = ref<Edge[]>([
+  const edges = ref<(Edge & { selected: boolean })[]>([
     { id: 'edge', source: 'node', target: 'other', selected: selected === 'edge' },
   ])
   const removeSelectedElements = vi.fn(() => {

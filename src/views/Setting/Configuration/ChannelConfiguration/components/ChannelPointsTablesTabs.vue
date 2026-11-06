@@ -228,6 +228,7 @@ defineExpose({
     })
   },
   applyRealtimeValues(dataType: DataType, values: Record<string, unknown>, ts?: Record<string, unknown>) {
+    if (dataType === 'P' || dataType === 'M') return
     const refByType = {
       T: telemetryTableRef,
       S: signalTableRef,

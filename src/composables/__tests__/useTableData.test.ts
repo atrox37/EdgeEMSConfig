@@ -63,7 +63,7 @@ describe('useTableData', () => {
 
     expect(tableData.value).toEqual([{ id: 1, name: 'test' }])
     expect(pagination.total).toBe(1)
-    expect(Request.get).toHaveBeenCalledWith('/test/list', expect.any(Object))
+    expect(Request.get).toHaveBeenCalledWith('/test/list', expect.any(Object), undefined)
   })
 
   it('should fetch with keyword filter', async () => {
@@ -82,11 +82,12 @@ describe('useTableData', () => {
         keyword: 'test keyword',
         page: 1,
       }),
+      undefined,
     )
   })
 
   it('should handle pagination changes', async () => {
-    const mockResponse = mockApiResponse({ list: [], total: 0 })
+    const mockResponse = mockApiResponse({ list: [{ id: 21, name: 'test' }], total: 100 })
 
     const { Request } = await import('@/utils/request')
     vi.mocked(Request.get).mockResolvedValue(mockResponse)
@@ -94,12 +95,17 @@ describe('useTableData', () => {
     const { handlePageChange, handlePageSizeChange } = useTableData(mockConfig)
 
     await handlePageChange(2)
-    expect(Request.get).toHaveBeenCalledWith('/test/list', expect.objectContaining({ page: 2 }))
+    expect(Request.get).toHaveBeenLastCalledWith(
+      '/test/list',
+      expect.objectContaining({ page: 2, page_size: 20 }),
+      undefined,
+    )
 
     await handlePageSizeChange(50)
-    expect(Request.get).toHaveBeenCalledWith(
+    expect(Request.get).toHaveBeenLastCalledWith(
       '/test/list',
       expect.objectContaining({ page: 1, page_size: 50 }),
+      undefined,
     )
   })
 
@@ -134,6 +140,7 @@ describe('useTableData', () => {
         status: 'active',
         page: 1,
       }),
+      undefined,
     )
   })
 })

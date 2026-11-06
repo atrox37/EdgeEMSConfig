@@ -164,7 +164,6 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import AppIcon from '@/components/AppIcon.vue'
 import LightCollapseCard from '@/components/common/LightCollapseCard.vue'
 import RuleFormMiniActionBtn from '@/components/common/RuleFormMiniActionBtn.vue'
 import type { FormRules } from 'element-plus'

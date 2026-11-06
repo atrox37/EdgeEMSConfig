@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
       version: '1.1.0',
       notes: '### Changes\n- Fix updater flow',
     } as { version: string; notes?: string; date?: string } | null,
+    checkError: null as string | null,
     isInstalling: false,
     installPhase: 'idle' as 'idle' | 'downloading' | 'installing',
     downloadPercent: 0,
@@ -98,6 +99,7 @@ describe('UpdateChecker', () => {
       notes: '### Changes\n- Fix updater flow',
     }
     mocks.state.isInstalling = false
+    mocks.state.checkError = null
     mocks.state.installPhase = 'idle'
     mocks.state.downloadPercent = 0
     mocks.state.downloadedBytes = 0

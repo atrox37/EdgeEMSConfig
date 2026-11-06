@@ -49,7 +49,7 @@ beforeEach(async () => {
         return
       }
       if (action === 'close') await emit(TauriEvent.WINDOW_CLOSE_REQUESTED)
-      else destroyed.push(String(args?.label))
+      else if (args && 'label' in args) destroyed.push(String(args.label))
     }
     if (command === 'plugin:window|is_maximized') return false
   }, { shouldMockEvents: true })
