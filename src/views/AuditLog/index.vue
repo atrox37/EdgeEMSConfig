@@ -1,9 +1,5 @@
 <template>
   <div class="voltage-class audit-log">
-    <header class="audit-log__header">
-      <PageTitle title="Audit Log" />
-    </header>
-
     <main class="audit-log__content">
       <section class="audit-log__search-form">
         <el-form :model="filters" :inline="true" class="test-form audit-log__filters-desktop">
@@ -42,7 +38,6 @@
           v-loading="loading"
           :data="tableData"
           row-key="event_id"
-          stripe
           table-layout="fixed"
           class="audit-log__table"
         >
@@ -100,7 +95,7 @@
           <el-pagination
             v-model:current-page="pagination.page"
             v-model:page-size="pagination.pageSize"
-            :page-sizes="[50, 100, 200]"
+            :page-sizes="[10, 20, 50, 100]"
             :total="pagination.total"
             layout="total, prev, pager, next, sizes"
             @size-change="handlePageSizeChange"
@@ -116,7 +111,6 @@
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import AppIcon from '@/components/AppIcon.vue'
-import PageTitle from '@/components/common/PageTitle.vue'
 import { getOperationLogs } from '@/api/operationLogs'
 import type { OperationLogRecord } from '@/types/operationLogs'
 import { asTableRow } from '@/utils/tableRow'
@@ -250,19 +244,13 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/components/management-list-layout' as listLayout;
+
 .audit-log {
   height: 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;
-}
-
-.audit-log__header {
-  height: 64px;
-  flex: 0 0 auto;
-  padding: 0 20px;
-  display: flex;
-  align-items: center;
 }
 
 .audit-log__content {
@@ -273,15 +261,8 @@ onBeforeUnmount(() => {
 }
 
 .audit-log__search-form {
-  position: relative;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  @include listLayout.filter-row;
   gap: 12px;
-  margin-bottom: 12px;
-  padding: 0 20px 12px;
-  border-bottom: 1px solid #dcdfe6;
 }
 
 .audit-log__filters-desktop {
@@ -289,7 +270,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--vt-space-2) var(--vt-space-6);
 
   :deep(.el-form-item) {
     margin-bottom: 0;
@@ -317,7 +298,6 @@ onBeforeUnmount(() => {
 }
 
 .audit-log__reload-icon {
-
   .audit-log__inline-icon {
     width: 32px;
     height: 32px;
@@ -326,17 +306,13 @@ onBeforeUnmount(() => {
 }
 
 .audit-log__table-panel {
-  min-height: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding: 0 20px 22px;
+  @include listLayout.table-region;
 }
 
 .audit-log__table {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  height: calc(100% - 72px);
-  flex: 0 0 calc(100% - 72px);
 }
 
 .audit-log__method {
@@ -404,10 +380,7 @@ onBeforeUnmount(() => {
 }
 
 .audit-log__pagination {
-  height: 72px;
-  flex: 0 0 72px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
+  flex: 0 0 auto;
+  @include listLayout.pagination-row;
 }
 </style>

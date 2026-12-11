@@ -1,16 +1,10 @@
 <template>
   <div class="voltage-class rule-management" ref="ruleManagementRef">
-    <div class="rule-management__header">
-      <PageTitle title="Channel Config" />
-    </div>
     <div class="rule-management__content">
       <div class="rule-management__search-form" ref="levelSelectRef">
         <!-- 移动端：筛选按钮和筛选标?-->
         <div class="rule-management__filters-mobile">
-          <div
-            class="rule-management__filter-trigger-wrapper"
-            ref="filterTriggerRef"
-          >
+          <div class="rule-management__filter-trigger-wrapper" ref="filterTriggerRef">
             <el-popover
               v-model:visible="showFilterPopover"
               placement="bottom-start"
@@ -27,15 +21,8 @@
                   custom-class="rule-management__btn rule-management__filter-btn"
                 />
               </template>
-              <el-form
-                :model="filters"
-                label-width="88px"
-                class="rule-management__filter-form"
-              >
-                <el-form-item
-                  label="Protocol:"
-                  class="rule-management__filter-form-item"
-                >
+              <el-form :model="filters" label-width="88px" class="rule-management__filter-form">
+                <el-form-item label="Protocol:" class="rule-management__filter-form-item">
                   <el-select
                     v-model="mobileFilterDraft.protocol"
                     :fit-input-width="true"
@@ -52,10 +39,7 @@
                     />
                   </el-select>
                 </el-form-item>
-                <el-form-item
-                  label="Enabled:"
-                  class="rule-management__filter-form-item"
-                >
+                <el-form-item label="Enabled:" class="rule-management__filter-form-item">
                   <el-select
                     v-model="mobileFilterDraft.enabled"
                     :fit-input-width="true"
@@ -68,10 +52,7 @@
                     <el-option label="Disabled" :value="false" />
                   </el-select>
                 </el-form-item>
-                <el-form-item
-                  label="Connected:"
-                  class="rule-management__filter-form-item-last"
-                >
+                <el-form-item label="Connected:" class="rule-management__filter-form-item-last">
                   <el-select
                     v-model="mobileFilterDraft.connected"
                     :fit-input-width="true"
@@ -85,15 +66,10 @@
                   </el-select>
                 </el-form-item>
                 <div style="text-align: right; margin-top: 12px">
-                  <el-button size="small" @click="resetMobileFilters"
-                    >Reset</el-button
-                  >
-                  <el-button
-                    type="primary"
-                    size="small"
-                    @click="searchWithMobileFilters"
-                    >Search</el-button
-                  >
+                  <el-button size="small" @click="resetMobileFilters">Reset</el-button>
+                  <el-button type="primary" size="small" @click="searchWithMobileFilters">
+                    Search
+                  </el-button>
                 </div>
               </el-form>
             </el-popover>
@@ -112,11 +88,7 @@
           </div>
         </div>
         <!-- 桌面端：显示筛选框 -->
-        <el-form
-          :model="filters"
-          :inline="true"
-          class="test-form rule-management__filters-desktop"
-        >
+        <el-form :model="filters" :inline="true" class="test-form rule-management__filters-desktop">
           <el-form-item label="Protocol:">
             <el-select
               v-model="filters.protocol"
@@ -151,9 +123,7 @@
               placeholder="Select connected status"
               clearable
               :fit-input-width="true"
-              @change="
-                handleDesktopFilterChange('connected', filters.connected)
-              "
+              @change="handleDesktopFilterChange('connected', filters.connected)"
             >
               <el-option label="Connected" :value="true" />
               <el-option label="Disconnected" :value="false" />
@@ -161,10 +131,7 @@
           </el-form-item>
         </el-form>
         <div class="rule-management__reload-icon" @click="handleReload">
-          <AppIcon
-            name="i-tabler-refresh"
-            className="rule-management__inline-icon"
-          />
+          <AppIcon name="i-tabler-refresh" className="rule-management__inline-icon" />
         </div>
       </div>
       <div class="rule-management__search-form-second-row">
@@ -186,7 +153,6 @@
       </div>
       <div class="rule-management__table">
         <el-table
-          stripe
           v-loading="loading"
           :data="tableData"
           class="rule-management__table-content"
@@ -194,12 +160,7 @@
           :expand-row-keys="expandedRows.map(String)"
           row-key="id"
         >
-          <el-table-column
-            prop="name"
-            label="Name"
-            min-width="160"
-            show-overflow-tooltip
-          />
+          <el-table-column prop="name" label="Name" min-width="160" show-overflow-tooltip />
           <el-table-column
             prop="description"
             label="Description"
@@ -207,15 +168,10 @@
             min-width="200"
           >
             <template #default="{ row }">
-              <span>{{ row.description || "-" }}</span>
+              <span>{{ row.description || '-' }}</span>
             </template>
           </el-table-column>
-          <el-table-column
-            prop="protocol"
-            label="Protocol"
-            min-width="140"
-            show-overflow-tooltip
-          />
+          <el-table-column prop="protocol" label="Protocol" min-width="140" show-overflow-tooltip />
           <el-table-column prop="enabled" label="Enabled" min-width="100">
             <template #default="{ row, $index }">
               <el-switch
@@ -233,7 +189,7 @@
                   fontWeight: '500',
                 }"
               >
-                {{ row.connected ? "Connected" : "Disconnected" }}
+                {{ row.connected ? 'Connected' : 'Disconnected' }}
               </span>
             </template>
           </el-table-column>
@@ -241,14 +197,8 @@
           <el-table-column label="Operation" width="380" fixed="right">
             <template #default="{ row }">
               <div class="rule-management__operation">
-                <div
-                  class="rule-management__operation-item"
-                  @click="handleDetail(channelRow(row))"
-                >
-                  <AppIcon
-                    name="i-tabler-file-text"
-                    className="rule-management__inline-icon"
-                  />
+                <div class="rule-management__operation-item" @click="handleDetail(channelRow(row))">
+                  <AppIcon name="i-tabler-file-text" className="rule-management__inline-icon" />
                   <span class="rule-management__operation-text">Detail</span>
                 </div>
                 <div
@@ -259,9 +209,7 @@
                     name="i-tabler-transform-point"
                     className="rule-management__inline-icon"
                   />
-                  <span class="rule-management__operation-text"
-                    >Points/Mappings</span
-                  >
+                  <span class="rule-management__operation-text">Points/Mappings</span>
                 </div>
                 <div
                   v-permission="'engineer'"
@@ -274,10 +222,7 @@
                     )
                   "
                 >
-                  <AppIcon
-                    name="i-tabler-trash"
-                    className="rule-management__inline-icon"
-                  />
+                  <AppIcon name="i-tabler-trash" className="rule-management__inline-icon" />
                   <span class="rule-management__operation-text">Delete</span>
                 </div>
                 <el-dropdown
@@ -290,19 +235,16 @@
                   <div
                     class="rule-management__operation-item rule-management__operation-item--more"
                   >
-                    <AppIcon
-                      name="i-tabler-dots"
-                      className="rule-management__more-icon"
-                    />
+                    <AppIcon name="i-tabler-dots" className="rule-management__more-icon" />
                   </div>
                   <template #dropdown>
                     <el-dropdown-menu>
                       <el-dropdown-item @click="openAssignTemplateDialog(channelRow(row))">
                         Assign Template
                       </el-dropdown-item>
-                      <el-dropdown-item @click="openAsTemplateDialog(channelRow(row))"
-                        >As Template</el-dropdown-item
-                      >
+                      <el-dropdown-item @click="openAsTemplateDialog(channelRow(row))">
+                        As Template
+                      </el-dropdown-item>
                     </el-dropdown-menu>
                   </template>
                 </el-dropdown>
@@ -341,40 +283,37 @@
 </template>
 
 <script setup lang="ts">
-import { ChangeChannelEnabled } from "@/api/channelsManagement";
+import { ChangeChannelEnabled } from '@/api/channelsManagement'
 import {
   applyTemplateToChannel,
   createTemplateFromChannel,
   getTemplates,
-} from "@/api/channelTemplates";
-import type { ChannelListItem } from "@/types/channelConfiguration";
-import type { ChannelTemplateListItem } from "@/types/channelTemplates";
-import { PROTOCOL_OPTIONS } from "@/types/channelConfiguration";
-import { ElMessage, ElMessageBox } from "element-plus";
-import AppIcon from "@/components/AppIcon.vue";
-import PageTitle from "@/components/common/PageTitle.vue";
-import { useTableData, type TableConfig } from "@/composables/useTableData";
-import { useRouter } from "vue-router";
-import ChannelDetailDialog from "@/views/Setting/Configuration/ChannelConfiguration/components/ChannelDetailDialog.vue";
-import AssignTemplateDialog from "@/views/Setting/Configuration/ChannelConfiguration/components/AssignTemplateDialog.vue";
-import AsTemplateDialog from "@/views/Setting/Configuration/ChannelConfiguration/components/AsTemplateDialog.vue";
-import { asTableRow } from "@/utils/tableRow";
+} from '@/api/channelTemplates'
+import type { ChannelListItem } from '@/types/channelConfiguration'
+import type { ChannelTemplateListItem } from '@/types/channelTemplates'
+import { PROTOCOL_OPTIONS } from '@/types/channelConfiguration'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import AppIcon from '@/components/AppIcon.vue'
+import { useTableData, type TableConfig } from '@/composables/useTableData'
+import { useRouter } from 'vue-router'
+import ChannelDetailDialog from '@/views/Setting/Configuration/ChannelConfiguration/components/ChannelDetailDialog.vue'
+import AssignTemplateDialog from '@/views/Setting/Configuration/ChannelConfiguration/components/AssignTemplateDialog.vue'
+import AsTemplateDialog from '@/views/Setting/Configuration/ChannelConfiguration/components/AsTemplateDialog.vue'
+import { asTableRow } from '@/utils/tableRow'
 
-const channelRow = (row: unknown): ChannelListItem => asTableRow<ChannelListItem>(row);
+const channelRow = (row: unknown): ChannelListItem => asTableRow<ChannelListItem>(row)
 
-const tableSearchIcon = "i-tabler-filter";
-const userAddIcon = "i-tabler-plus";
-const sidebarSettingIcon = "i-tabler-template";
-const router = useRouter();
-const channelDetailDialogRef = ref<InstanceType<
-  typeof ChannelDetailDialog
-> | null>(null);
+const tableSearchIcon = 'i-tabler-filter'
+const userAddIcon = 'i-tabler-plus'
+const sidebarSettingIcon = 'i-tabler-template'
+const router = useRouter()
+const channelDetailDialogRef = ref<InstanceType<typeof ChannelDetailDialog> | null>(null)
 
 const tableConfig: TableConfig = {
-  listUrl: "/comApi/api/channels", // 使用 /comApi 前缀
-  deleteUrl: "/comApi/api/channels/{id}", // 使用 /comApi 前缀
+  listUrl: '/comApi/api/channels', // 使用 /comApi 前缀
+  deleteUrl: '/comApi/api/channels/{id}', // 使用 /comApi 前缀
   defaultPageSize: 20,
-};
+}
 const {
   loading,
   tableData,
@@ -385,314 +324,288 @@ const {
   handlePageChange,
   deleteRow,
   reloadFilters,
-} = useTableData<ChannelListItem>(tableConfig);
+} = useTableData<ChannelListItem>(tableConfig)
 
-filters.productName = "";
-filters.protocol = null;
-filters.enabled = null;
-filters.connected = null;
-const ruleManagementRef = ref<HTMLElement | null>(null);
-const showFilterPopover = ref(false);
+filters.productName = ''
+filters.protocol = null
+filters.enabled = null
+filters.connected = null
+const ruleManagementRef = ref<HTMLElement | null>(null)
+const showFilterPopover = ref(false)
 const mobileFilterDraft = reactive<{
-  protocol: string | null;
-  enabled: boolean | null;
-  connected: boolean | null;
+  protocol: string | null
+  enabled: boolean | null
+  connected: boolean | null
 }>({
   protocol: null,
   enabled: null,
   connected: null,
-});
+})
 
 // 筛选标签管理
 interface FilterTag {
-  key: string;
-  label: string;
-  value: string | boolean | null;
+  key: string
+  label: string
+  value: string | boolean | null
 }
 
-const activeFilterTags = ref<FilterTag[]>([]);
+const activeFilterTags = ref<FilterTag[]>([])
 
 // 更新筛选标签
 const updateFilterTags = () => {
-  activeFilterTags.value = [];
-  if (
-    filters.protocol !== null &&
-    filters.protocol !== undefined &&
-    filters.protocol !== ""
-  ) {
-    const option = PROTOCOL_OPTIONS.find(
-      (opt) => opt.value === filters.protocol,
-    );
+  activeFilterTags.value = []
+  if (filters.protocol !== null && filters.protocol !== undefined && filters.protocol !== '') {
+    const option = PROTOCOL_OPTIONS.find((opt) => opt.value === filters.protocol)
     activeFilterTags.value.push({
-      key: "protocol",
-      label: "Protocol",
+      key: 'protocol',
+      label: 'Protocol',
       value: option?.label || filters.protocol,
-    });
+    })
   }
   if (filters.enabled !== null && filters.enabled !== undefined) {
     activeFilterTags.value.push({
-      key: "enabled",
-      label: "Enabled",
-      value: filters.enabled ? "Enabled" : "Disabled",
-    });
+      key: 'enabled',
+      label: 'Enabled',
+      value: filters.enabled ? 'Enabled' : 'Disabled',
+    })
   }
   if (filters.connected !== null && filters.connected !== undefined) {
     activeFilterTags.value.push({
-      key: "connected",
-      label: "Connected",
-      value: filters.connected ? "Connected" : "Disconnected",
-    });
+      key: 'connected',
+      label: 'Connected',
+      value: filters.connected ? 'Connected' : 'Disconnected',
+    })
   }
-};
+}
 
 // 防抖定时器
-let debounceTimer: any = null;
+let debounceTimer: any = null
 
 // 处理桌面端筛选变化（带防抖）
 const handleDesktopFilterChange = (_key?: string, _value?: any) => {
-  updateFilterTags();
+  updateFilterTags()
   // 清除之前的定时器
   if (debounceTimer) {
-    clearTimeout(debounceTimer);
+    clearTimeout(debounceTimer)
   }
   // 设置新的定时器，500ms后执行
   debounceTimer = setTimeout(() => {
-    fetchTableData(true);
-  }, 500);
-};
+    fetchTableData(true)
+  }, 500)
+}
 
 // 初始化页面，重新发起所有请求（reloadFilters 内部已调用 fetchTableData，避免重复请求）
 const handleReload = () => {
-  reloadFilters();
-};
+  reloadFilters()
+}
 
 // 移除筛选标签
 const removeFilterTag = (key: string) => {
-  if (key === "protocol") {
-    filters.protocol = null;
-  } else if (key === "enabled") {
-    filters.enabled = null;
-  } else if (key === "connected") {
-    filters.connected = null;
+  if (key === 'protocol') {
+    filters.protocol = null
+  } else if (key === 'enabled') {
+    filters.enabled = null
+  } else if (key === 'connected') {
+    filters.connected = null
   }
-  updateFilterTags();
-  fetchTableData(true);
-};
+  updateFilterTags()
+  fetchTableData(true)
+}
 
 // 应用筛选
 const searchWithMobileFilters = () => {
-  filters.protocol = mobileFilterDraft.protocol;
-  filters.enabled = mobileFilterDraft.enabled;
-  filters.connected = mobileFilterDraft.connected;
-  updateFilterTags();
-  showFilterPopover.value = false;
-  fetchTableData(true);
-};
+  filters.protocol = mobileFilterDraft.protocol
+  filters.enabled = mobileFilterDraft.enabled
+  filters.connected = mobileFilterDraft.connected
+  updateFilterTags()
+  showFilterPopover.value = false
+  fetchTableData(true)
+}
 
 const resetMobileFilters = () => {
-  mobileFilterDraft.protocol = null;
-  mobileFilterDraft.enabled = null;
-  mobileFilterDraft.connected = null;
-};
+  mobileFilterDraft.protocol = null
+  mobileFilterDraft.enabled = null
+  mobileFilterDraft.connected = null
+}
 
 // 监听筛选变化
 watch(
   [() => filters.protocol, () => filters.enabled, () => filters.connected],
   () => {
-    if (showFilterPopover.value) return;
-    updateFilterTags();
+    if (showFilterPopover.value) return
+    updateFilterTags()
   },
   { deep: true },
-);
+)
 
 watch(
   () => showFilterPopover.value,
   (visible) => {
     if (visible) {
-      mobileFilterDraft.protocol = (filters.protocol as string | null) ?? null;
-      mobileFilterDraft.enabled = (filters.enabled as boolean | null) ?? null;
-      mobileFilterDraft.connected =
-        (filters.connected as boolean | null) ?? null;
+      mobileFilterDraft.protocol = (filters.protocol as string | null) ?? null
+      mobileFilterDraft.enabled = (filters.enabled as boolean | null) ?? null
+      mobileFilterDraft.connected = (filters.connected as boolean | null) ?? null
     }
   },
-);
+)
 // 展开行控制
-const expandedRows = ref<number[]>([]);
+const expandedRows = ref<number[]>([])
 
-const channelControlLoadings = ref<boolean[][]>([]);
+const channelControlLoadings = ref<boolean[][]>([])
 
-const templateOptions = ref<ChannelTemplateListItem[]>([]);
-const assignTemplateDialogRef = ref<InstanceType<
-  typeof AssignTemplateDialog
-> | null>(null);
-const asTemplateDialogRef = ref<InstanceType<typeof AsTemplateDialog> | null>(
-  null,
-);
+const templateOptions = ref<ChannelTemplateListItem[]>([])
+const assignTemplateDialogRef = ref<InstanceType<typeof AssignTemplateDialog> | null>(null)
+const asTemplateDialogRef = ref<InstanceType<typeof AsTemplateDialog> | null>(null)
 
 watch(
   tableData,
   (newVal) => {
     // 只有当数组长度发生变化时才更新loading状态，避免不必要的更新
     if (channelControlLoadings.value.length !== newVal.length) {
-      channelControlLoadings.value = newVal.map(() => [false, false]);
+      channelControlLoadings.value = newVal.map(() => [false, false])
     }
   },
   { deep: false },
-);
+)
 
 // 查看详情
 const handleDetail = (row: ChannelListItem) => {
-  channelDetailDialogRef.value?.open(row.id);
-};
+  channelDetailDialogRef.value?.open(row.id)
+}
 
 // 添加通道
 const addChannel = () => {
-  channelDetailDialogRef.value?.open(undefined);
-};
+  channelDetailDialogRef.value?.open(undefined)
+}
 
 // 处理 Points Tables
 const handlePointsTables = (row: ChannelListItem) => {
   router.push({
-    path: "/channelConfiguration/pointsTables",
+    path: '/channelConfiguration/pointsTables',
     query: {
       id: row.id,
       name: row.name,
       protocol: row.protocol,
     },
-  });
-};
+  })
+}
 
 const handleTemplateManagement = () => {
-  router.push("/channelConfiguration/templates");
-};
+  router.push('/channelConfiguration/templates')
+}
 
 const loadTemplateOptions = async (protocol?: string) => {
-  const res = await getTemplates((protocol || undefined) as any);
+  const res = await getTemplates((protocol || undefined) as any)
   if (res.success) {
-    templateOptions.value = Array.isArray(res.data) ? res.data : [];
+    templateOptions.value = Array.isArray(res.data) ? res.data : []
   }
-};
+}
 
 const openAssignTemplateDialog = async (row: ChannelListItem) => {
-  await loadTemplateOptions(String(row.protocol || ""));
+  await loadTemplateOptions(String(row.protocol || ''))
   assignTemplateDialogRef.value?.open({
     channel_id: Number(row.id),
     channel_name: String(row.name || row.id),
-    channel_protocol: String(row.protocol || ""),
-  });
-};
+    channel_protocol: String(row.protocol || ''),
+  })
+}
 
 const submitAssignTemplate = async (payload: {
-  channel_id: number;
-  channel_name: string;
-  template_id: number;
+  channel_id: number
+  channel_name: string
+  template_id: number
 }) => {
   try {
     await ElMessageBox.confirm(
       `Apply selected template to channel ${payload.channel_name}?`,
-      "Confirm",
+      'Confirm',
       {
-        type: "warning",
-        confirmButtonText: "Apply",
-        cancelButtonText: "Cancel",
+        type: 'warning',
+        confirmButtonText: 'Apply',
+        cancelButtonText: 'Cancel',
         center: true,
         showClose: false,
       },
-    );
+    )
   } catch {
-    return;
+    return
   }
-  const res = await applyTemplateToChannel(
-    payload.template_id,
-    payload.channel_id,
-    {
-      clear_existing: true,
-      slave_id_override: null,
-    },
-  );
+  const res = await applyTemplateToChannel(payload.template_id, payload.channel_id, {
+    clear_existing: true,
+    slave_id_override: null,
+  })
   if (res.success) {
-    ElMessage.success(
-      (res as any).data?.message || "Template applied successfully",
-    );
-    assignTemplateDialogRef.value?.close();
+    ElMessage.success((res as any).data?.message || 'Template applied successfully')
+    assignTemplateDialogRef.value?.close()
   }
-};
+}
 
 const openAsTemplateDialog = (row: ChannelListItem) => {
   asTemplateDialogRef.value?.open({
     channel_id: Number(row.id),
     channel_name: String(row.name || row.id),
-    protocol: String(row.protocol || ""),
-  });
-};
+    protocol: String(row.protocol || ''),
+  })
+}
 
 const submitAsTemplate = async (payload: {
-  channel_id: number;
-  channel_name: string;
-  name: string;
-  description: string;
-  protocol: string;
+  channel_id: number
+  channel_name: string
+  name: string
+  description: string
+  protocol: string
 }) => {
   const res = await createTemplateFromChannel(payload.channel_id, {
     name: payload.name,
     description: payload.description,
-  });
+  })
   if (res.success) {
-    ElMessage.success("Template created from channel successfully");
-    asTemplateDialogRef.value?.close();
+    ElMessage.success('Template created from channel successfully')
+    asTemplateDialogRef.value?.close()
   }
-};
+}
 
 // 处理启用状态变化
-const handleEnabledChange = async (
-  newState: boolean,
-  row: ChannelListItem,
-  index: number,
-) => {
-  channelControlLoadings.value[index][0] = true;
-  const originalState = row.enabled;
-  row.enabled = newState;
+const handleEnabledChange = async (newState: boolean, row: ChannelListItem, index: number) => {
+  channelControlLoadings.value[index][0] = true
+  const originalState = row.enabled
+  row.enabled = newState
   try {
-    const res = await ChangeChannelEnabled(row.id as number, newState);
+    const res = await ChangeChannelEnabled(row.id as number, newState)
     if (res.success) {
       // 更新成功后刷新数据，而不是直接修改row
-      await fetchTableData();
+      await fetchTableData()
     } else {
       // 如果失败，恢复原状态
-      row.enabled = originalState;
+      row.enabled = originalState
     }
   } catch (error) {
     // 发生错误时恢复原状态
-    row.enabled = originalState;
-    ElMessage.error(error as string);
+    row.enabled = originalState
+    ElMessage.error(error as string)
   } finally {
-    channelControlLoadings.value[index][0] = false;
+    channelControlLoadings.value[index][0] = false
   }
-};
+}
 
 const handleChannelDialogSubmit = () => {
-  fetchTableData(true);
-};
+  fetchTableData(true)
+}
 
 const handleChannelDialogCancel = () => {
   // 取消时不做额外处理，保持列表状态
-};
+}
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/components/management-list-layout' as listLayout;
+
 .voltage-class .rule-management {
   // position: relative;
   height: 100%;
   width: 100%;
   display: flex;
   flex-direction: column;
-
-  .rule-management__header {
-    height: 64px;
-    padding: 0 20px;
-    display: flex;
-    align-items: center;
-  }
 
   .rule-management__content {
     display: flex;
@@ -701,15 +614,7 @@ const handleChannelDialogCancel = () => {
     min-height: 0;
 
     .rule-management__search-form {
-      position: relative;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 0 20px 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid #dcdfe6;
+      @include listLayout.filter-row;
 
       //   padding-bottom: 20px;
       :deep(.el-form-item) {
@@ -743,6 +648,7 @@ const handleChannelDialogCancel = () => {
       }
 
       .rule-management__reload-icon {
+        color: var(--vt-color-primary);
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -760,9 +666,6 @@ const handleChannelDialogCancel = () => {
         img {
           width: 32px;
           height: 32px;
-          // 主题色 rgba(255, 105, 0, 1)
-          filter: brightness(0) saturate(100%) invert(48%) sepia(100%)
-            saturate(7498%) hue-rotate(1deg) brightness(102%) contrast(101%);
         }
       }
 
@@ -837,11 +740,7 @@ const handleChannelDialogCancel = () => {
     }
 
     .rule-management__search-form-second-row {
-      width: 100%;
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 12px;
-      padding: 0 20px;
+      @include listLayout.action-row;
     }
 
     .rule-management__table-operations {
@@ -864,11 +763,7 @@ const handleChannelDialogCancel = () => {
   }
 
   .rule-management__table {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    padding: 0 20px 22px;
+    @include listLayout.table-region;
 
     .rule-management__table-content {
       flex: 1;
@@ -899,7 +794,7 @@ const handleChannelDialogCancel = () => {
 
           .rule-management__operation-text {
             font-size: 14px;
-            color: #000000;
+            color: inherit;
           }
 
           .rule-management__operation-item.rule-management__operation-item--more {
@@ -910,7 +805,7 @@ const handleChannelDialogCancel = () => {
             :deep(.rule-management__more-icon) {
               width: 20px;
               height: 20px;
-              color: #606266;
+              color: var(--vt-text-secondary);
             }
           }
         }
@@ -924,8 +819,7 @@ const handleChannelDialogCancel = () => {
     }
 
     .rule-management__pagination {
-      display: flex;
-      justify-content: flex-end;
+      @include listLayout.pagination-row;
     }
   }
 

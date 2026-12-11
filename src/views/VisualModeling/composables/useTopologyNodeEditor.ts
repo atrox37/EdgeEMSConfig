@@ -1,6 +1,6 @@
 import { computed, inject, reactive, watch } from "vue";
 import { MODELING_EDITOR_KEY } from "../modelingEditorContext";
-import { getNodeInstanceId } from "@/utils/visualModeling";
+import { getNodeDisplayLabel, getNodeInstanceId } from "@/utils/visualModeling";
 import type { ModelNodeData } from "@/types/visualModeling";
 
 export interface TopologyNodeDraft {
@@ -42,7 +42,7 @@ export function useTopologyNodeEditor(props: {
   watch(
     () => props.data,
     (data) => {
-      draft.label = data.label || "";
+      draft.label = getNodeDisplayLabel(data);
       draft.description = data.description || "";
       draft.instanceId = getNodeInstanceId(data);
     },

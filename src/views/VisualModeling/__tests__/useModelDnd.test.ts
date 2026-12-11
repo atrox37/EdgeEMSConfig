@@ -40,6 +40,23 @@ beforeEach(() => {
 
 afterEach(() => wrapper.unmount())
 
+it('copies product metadata into the canvas node when dropping a template', () => {
+  dnd.onDragStart({} as DragEvent, {
+    id: 'inverter',
+    type: 'product',
+    label: 'AC Inverter (Single Phase)',
+    productName: 'Single_Phase_AC_Inverter',
+    productType: 'AC_Inverter',
+    description: '',
+  })
+  dnd.onDrop({ clientX: 0, clientY: 0 } as DragEvent)
+  expect(canvas.nodes[0].data).toMatchObject({
+    label: 'AC Inverter (Single Phase)',
+    productName: 'Single_Phase_AC_Inverter',
+    productType: 'AC_Inverter',
+  })
+})
+
 describe('Meter canvas limit', () => {
   it('allows the first Meter and blocks another before either is bound', () => {
     drop('Meter')

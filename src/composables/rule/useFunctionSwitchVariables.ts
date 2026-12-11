@@ -52,7 +52,9 @@ function buildPointOptionsFromData(
     return buildActionPointOptions(data)
   }
   if (pointType === 'property') {
-    const props = Object.values((data as { properties?: Record<string, unknown> })?.properties || {})
+    const props = Object.values(
+      (data as { properties?: Record<string, unknown> })?.properties || {},
+    )
     return props
       .filter((p: any) => p && p.property_id && p.name != null)
       .map((p: any) => ({
@@ -381,7 +383,9 @@ export function useFunctionSwitchVariables(options: UseFunctionSwitchVariablesOp
 
   function getNextVariableIndex(): number {
     const list = options.cardData.value?.config?.variables
-    const names: string[] = (Array.isArray(list) ? list : []).map((v: any) => v?.name).filter(Boolean)
+    const names: string[] = (Array.isArray(list) ? list : [])
+      .map((v: any) => v?.name)
+      .filter(Boolean)
     let max = 0
     for (const n of names) {
       const m = /^X(\d+)$/.exec(n)

@@ -7,12 +7,19 @@
     <div class="initial-config-page__container">
       <div class="initial-config-page__card">
         <div class="initial-config-page__logo">
-          <img src="@/assets/images/Monarch-logo.png" alt="Monarch Logo" />
+          <img :src="voltageMgsLogo" alt="Voltage MGS" />
         </div>
 
         <div class="initial-config-page__form">
-          <el-form @keyup.enter="handleLogin(formRef)" :model="form" label-position="right" ref="formRef"
-            :rules="formRules" label-width="100px">
+          <el-form
+            ref="formRef"
+            :model="form"
+            :rules="formRules"
+            label-position="right"
+            label-width="100px"
+            hide-required-asterisk
+            @keyup.enter="handleLogin(formRef)"
+          >
             <el-form-item label="Username:" prop="username">
               <el-input v-model="form.username" placeholder="Enter username..." class="initial-config-page__input" />
             </el-form-item>
@@ -45,6 +52,7 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { createApiConfig, saveApiConfig, setAxiosBaseURL, getApiConfig } from '@/utils/apiConfig'
 import { assertValidUserRole } from '@/utils/roleGuard'
+import voltageMgsLogo from '@/assets/icons/sidebar-v13/voltage-mgs.svg'
 const router = useRouter()
 const userStore = useUserStore()
 
@@ -164,7 +172,7 @@ const handleLogin = async (formEl: FormInstance | undefined) => {
 
   .initial-config-page__init-button {
     position: absolute;
-    top: 50px;
+    top: 20px;
     right: 30px;
     z-index: 10;
   }
@@ -189,7 +197,8 @@ const handleLogin = async (formEl: FormInstance | undefined) => {
     width: 100%;
 
     img {
-      max-width: 200px;
+      width: 200px;
+      max-width: 100%;
       height: auto;
       object-fit: contain;
     }
@@ -233,9 +242,6 @@ const handleLogin = async (formEl: FormInstance | undefined) => {
         padding: 0;
         line-height: var(--vt-control-height);
 
-        .el-form-item__label::before {
-          display: none !important;
-        }
       }
 
       .el-form-item__content {
@@ -246,40 +252,6 @@ const handleLogin = async (formEl: FormInstance | undefined) => {
 
     .initial-config-page__input {
       width: 100%;
-
-      :deep(.el-input__wrapper) {
-        background: var(--vt-bg-input);
-        border: var(--vt-border-width-base) solid var(--vt-border-color);
-        border-radius: var(--vt-radius-md);
-        padding: 0 var(--vt-space-4);
-        box-shadow: none;
-
-        :deep(.el-input__wrapper):hover {
-          border-color: var(--vt-color-primary);
-        }
-
-        :deep(.el-input__wrapper).is-focus {
-          border-color: var(--vt-color-primary);
-        }
-
-        .el-input__inner {
-          color: var(--vt-text-primary);
-          font-size: var(--vt-font-size-base);
-          height: var(--vt-control-height);
-
-          .el-input__inner::placeholder {
-            color: var(--vt-text-placeholder);
-          }
-        }
-
-        // Readonly input style
-        :deep(.el-input__wrapper).is-disabled {
-          .el-input__inner {
-            color: var(--vt-text-primary);
-            cursor: default;
-          }
-        }
-      }
     }
 
     // Login 按钮
@@ -316,7 +288,4 @@ const handleLogin = async (formEl: FormInstance | undefined) => {
 //     color: #fff !important;
 //   }
 // }
-:deep(.el-input) {
-  width: 100% !important;
-}
 </style>

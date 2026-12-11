@@ -72,6 +72,7 @@
       :reports="reportsList"
       :is-editing="isEditing"
       :mapping-addresses="mappingAddresses"
+      @update:reports="onReportsUpdate"
     />
   </div>
 </template>
@@ -147,6 +148,12 @@ const reportsList = computed(() => {
   }
   return params.reports as Iec61850ReportConfig[]
 })
+
+/** 子组件通过 emit 上报新数组，这里写回父级表单数据（保持单一数据源） */
+const onReportsUpdate = (reports: Iec61850ReportConfig[]) => {
+  const params = props.form.parameters as Record<string, unknown>
+  params.reports = reports
+}
 </script>
 
 <style scoped lang="scss">

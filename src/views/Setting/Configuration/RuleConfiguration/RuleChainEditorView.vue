@@ -54,7 +54,7 @@
         </div>
       </div>
 
-      <div ref="centerPanelRef" class="rule-chain-editor__center-panel">
+      <div class="rule-chain-editor__center-panel">
         <VueFlow
           fit-view-on-init
           :connection-mode="ConnectionMode.Strict"
@@ -83,6 +83,21 @@
           <template #node-custom="nodeProps">
             <div class="rf-node-with-vars">
               <CustomNode v-bind="nodeProps" :is-monitor-mode="isMonitorMode" />
+              <div v-if="isMonitorMode && nodeVarsById.has(nodeProps.id)" class="node-vars-bubble">
+                <div
+                  v-for="variable in nodeVarsById.get(nodeProps.id)"
+                  :key="`${variable.name}-${variable.instance}-${variable.point}`"
+                  class="node-vars-bubble__row"
+                >
+                  <span class="node-vars-bubble__label">
+                    {{ variable.point_name || variable.point || '-' }}
+                  </span>
+                  <div class="node-vars-bubble__value">
+                    <span>{{ formatNodeVarValue(variable.value) }}</span>
+                    <span v-if="variable.unit" class="node-vars-bubble__unit">{{ variable.unit }}</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </template>
           <template #node-start="nodeProps">
@@ -91,18 +106,18 @@
           <template #node-end="nodeProps">
             <EndNode v-bind="nodeProps" />
           </template>
-          <Background variant="lines" :gap="20" color="rgba(180, 180, 180, 0.35)" />
+          <Background variant="dots" :gap="24" :size="1.25" color="var(--vt-topology-grid)" />
           <MiniMap
             v-show="showMiniMap"
             class="rf-minimap-custom"
             :width="200"
             :height="200"
-            :node-stroke-color="'#2878ff'"
-            :node-color="'#edf4ff'"
+            :node-stroke-color="'var(--vt-topology-edge)'"
+            :node-color="'var(--vt-bg-elevated)'"
             :node-stroke-width="1.5"
             :node-border-radius="4"
-            mask-color="rgba(255, 105, 0, 0.06)"
-            mask-stroke-color="#ff6900"
+            mask-color="color-mix(in srgb, var(--vt-color-primary) 6%, transparent)"
+            mask-stroke-color="var(--vt-topology-edge-active)"
             :mask-stroke-width="2"
             :pannable="true"
             :zoomable="true"
@@ -132,31 +147,6 @@
             </button>
           </div>
         </VueFlow>
-        <Teleport to="body">
-          <template v-for="nodeId in Array.from(visibleVarsNodes)" :key="nodeId">
-            <div
-              v-if="isMonitorMode && nodeVarsPositions.has(nodeId) && getNodeVarsData(nodeId)"
-              class="node-vars-bubble-fixed"
-              :style="getBubbleStyle(nodeId)"
-            >
-              <div
-                class="node-vars-bubble__row"
-                v-for="v in getNodeVarsData(nodeId)"
-                :key="`${nodeId}-${v.name}-${v.instance}-${v.point}`"
-              >
-                <div class="node-vars-bubble__left">
-                  <span class="var-item">{{
-                    `${v.instance_name || v.instance || '-'}/${v.point_name || v.point || '-'}`
-                  }}</span>
-                </div>
-                <div class="node-vars-bubble__right">
-                  <span>{{ formatNodeVarValue(v.value) }}</span>
-                  <span v-if="v.unit" class="node-vars-bubble__unit">{{ v.unit }}</span>
-                </div>
-              </div>
-            </div>
-          </template>
-        </Teleport>
       </div>
     </div>
 
@@ -199,7 +189,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, onUnmounted, nextTick, markRaw, provide } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick, markRaw, provide } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Background } from '@vue-flow/background'
 import AppIcon from '@/components/AppIcon.vue'
@@ -266,7 +256,6 @@ const cardEditDialogVisible = ref(false)
 const editingCard = ref<RuleCard | null>(null)
 const importFileInput = ref<HTMLInputElement | null>(null)
 const showMiniMap = ref(true)
-const centerPanelRef = ref<HTMLElement | null>(null)
 
 const nodeTypes = {
   custom: markRaw(CustomNode),
@@ -288,12 +277,8 @@ const isFullscreen = computed(() => ruleChainStore.isFullscreen)
 const hasUnsavedChanges = computed(() => ruleChainStore.hasUnsavedChanges)
 
 const {
-  visibleVarsNodes,
-  nodeVarsPositions,
+  nodeVarsById,
   formatNodeVarValue,
-  getNodeVarsData,
-  getBubbleStyle,
-  updateAllBubblePositions,
   startMonitorSubscription,
   stopMonitorSubscription,
   startSimulation,
@@ -303,11 +288,9 @@ const {
 } = useRuleMonitorRuntime({
   currentChainId,
   isMonitorMode,
-  centerPanelRef,
   edges,
   ruleChainStore,
   findNode,
-  viewport,
   setNodes,
   setEdges,
   toObject,
@@ -392,7 +375,6 @@ const {
     stopMonitorSubscription,
     clearSimulation,
     resetRuntimeVisuals,
-    visibleVarsNodes,
     clearMonitorOverlay,
     startMonitorSubscription,
     startSimulation,
@@ -415,8 +397,6 @@ useRuleFlowChangeHandlers({
     ruleChainStore.hasUnsavedChanges = true
   },
   saveEditSnapshot,
-  visibleVarsNodes,
-  updateAllBubblePositions,
   onNodesChange,
   onConnect,
   onEdgeUpdate,
@@ -484,38 +464,6 @@ onUnmounted(() => {
   stopMonitorSubscription()
   clearSimulation()
 })
-
-watch(
-  () => [nodes.value, viewport.value],
-  () => {
-    if (isMonitorMode.value && visibleVarsNodes.value.size > 0) {
-      requestAnimationFrame(() => {
-        updateAllBubblePositions()
-      })
-    }
-  },
-  { deep: true },
-)
-
-watch(
-  () => viewport.value,
-  (newViewport, oldViewport) => {
-    if (!isMonitorMode.value || visibleVarsNodes.value.size === 0) return
-
-    if (
-      newViewport &&
-      oldViewport &&
-      (newViewport.zoom !== oldViewport.zoom ||
-        newViewport.x !== oldViewport.x ||
-        newViewport.y !== oldViewport.y)
-    ) {
-      requestAnimationFrame(() => {
-        updateAllBubblePositions()
-      })
-    }
-  },
-  { deep: true, immediate: false },
-)
 </script>
 
 <style lang="scss" scoped>

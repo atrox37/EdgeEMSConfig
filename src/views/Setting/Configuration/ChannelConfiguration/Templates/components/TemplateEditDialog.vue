@@ -52,7 +52,10 @@ const close = () => {
 }
 
 const submit = async () => {
-  const valid = await formRef.value?.validate().then(() => true).catch(() => false)
+  const valid = await formRef.value
+    ?.validate()
+    .then(() => true)
+    .catch(() => false)
   if (!valid) return
   emit('submit', {
     template_id: form.value.template_id,

@@ -165,7 +165,9 @@ describe('useUpdater', () => {
   })
 
   it('records a check error instead of treating it as up to date', async () => {
-    checkMock.mockRejectedValueOnce(new Error('the platform `darwin-aarch64` was not found in the response `platforms` object'))
+    checkMock.mockRejectedValueOnce(
+      new Error('the platform `darwin-aarch64` was not found in the response `platforms` object'),
+    )
 
     const updater = useUpdater()
     const result = await updater.checkUpdate(true)

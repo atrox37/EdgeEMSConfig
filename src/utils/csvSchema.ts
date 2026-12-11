@@ -14,7 +14,10 @@ export interface ParseCsvResult<T> {
   error?: string
 }
 
-const normalizeHeader = (value: string) => String(value || '').trim().toLowerCase()
+const normalizeHeader = (value: string) =>
+  String(value || '')
+    .trim()
+    .toLowerCase()
 
 export function parseCsvRows<T extends Record<string, any>>(
   schema: CsvFieldDef<T>[],

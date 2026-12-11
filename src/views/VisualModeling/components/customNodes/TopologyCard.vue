@@ -1,8 +1,5 @@
 <template>
-  <article
-    class="topology-card"
-    :class="{ 'topology-card--selected': selected }"
-  >
+  <article class="topology-card" :class="{ 'topology-card--selected': selected }">
     <header class="topology-card__header">
       <div class="topology-card__header-copy">
         <div class="topology-card__title" :title="label">{{ label }}</div>
@@ -50,8 +47,9 @@
             <span
               class="topology-card__description-value"
               :class="{ 'is-empty': !descriptionText }"
-              >{{ descriptionDisplay }}</span
             >
+              {{ descriptionDisplay }}
+            </span>
           </p>
         </el-tooltip>
         <div class="topology-card__scroll">
@@ -90,10 +88,7 @@
             placeholder="Not Bound"
             aria-label="Bind Instance"
             @update:model-value="
-              $emit(
-                'update:instanceId',
-                typeof $event === 'number' ? $event : null,
-              )
+              $emit('update:instanceId', typeof $event === 'number' ? $event : null)
             "
           >
             <el-option
@@ -110,78 +105,74 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
-import deleteIcon from "@/assets/icons/button-delete.svg";
-import topologyLinkIcon from "@/assets/icons/topology-link.svg";
-import type { DeviceInstanceBasic } from "@/types/deviceConfiguration";
-import type { TopologyNodeStatus } from "@/utils/topologyNodeStatus";
-import type { TopologyNodeDraft } from "../../composables/useTopologyNodeEditor";
-import TopologyNodeStatusBadge from "./TopologyNodeStatusBadge.vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import deleteIcon from '@/assets/icons/button-delete.svg'
+import topologyLinkIcon from '@/assets/icons/topology-link.svg'
+import type { DeviceInstanceBasic } from '@/types/deviceConfiguration'
+import type { TopologyNodeStatus } from '@/utils/topologyNodeStatus'
+import type { TopologyNodeDraft } from '../../composables/useTopologyNodeEditor'
+import TopologyNodeStatusBadge from './TopologyNodeStatusBadge.vue'
 
-const DESCRIPTION_EMPTY = "—";
+const DESCRIPTION_EMPTY = '—'
 
 const props = defineProps<{
-  label: string;
-  bindingLabel: string;
-  imageUrl?: string;
-  viewMode: boolean;
-  selected?: boolean;
-  draft: TopologyNodeDraft;
-  availableInstances: DeviceInstanceBasic[];
-  status?: TopologyNodeStatus | null;
-}>();
+  label: string
+  bindingLabel: string
+  imageUrl?: string
+  viewMode: boolean
+  selected?: boolean
+  draft: TopologyNodeDraft
+  availableInstances: DeviceInstanceBasic[]
+  status?: TopologyNodeStatus | null
+}>()
 
-const descriptionValueRef = ref<HTMLElement | null>(null);
-const descriptionOverflow = ref(false);
-const descriptionText = computed(() => props.draft.description.trim());
-const descriptionDisplay = computed(
-  () => descriptionText.value || DESCRIPTION_EMPTY,
-);
+const descriptionValueRef = ref<HTMLElement | null>(null)
+const descriptionOverflow = ref(false)
+const descriptionText = computed(() => props.draft.description.trim())
+const descriptionDisplay = computed(() => descriptionText.value || DESCRIPTION_EMPTY)
 
-let descriptionObserver: ResizeObserver | undefined;
+let descriptionObserver: ResizeObserver | undefined
 
 function syncDescriptionOverflow() {
-  const element = descriptionValueRef.value;
+  const element = descriptionValueRef.value
   descriptionOverflow.value = Boolean(
-    descriptionText.value &&
-      element &&
-      element.scrollWidth > element.clientWidth + 1,
-  );
+    descriptionText.value && element && element.scrollWidth > element.clientWidth + 1,
+  )
 }
 
 function bindDescriptionObserver() {
-  descriptionObserver?.disconnect();
-  descriptionObserver = undefined;
-  const element = descriptionValueRef.value;
-  if (!element || typeof ResizeObserver === "undefined") return;
-  descriptionObserver = new ResizeObserver(() => syncDescriptionOverflow());
-  descriptionObserver.observe(element);
+  descriptionObserver?.disconnect()
+  descriptionObserver = undefined
+  const element = descriptionValueRef.value
+  if (!element || typeof ResizeObserver === 'undefined') return
+  descriptionObserver = new ResizeObserver(() => syncDescriptionOverflow())
+  descriptionObserver.observe(element)
 }
 
 watch(
   () => [props.viewMode, descriptionDisplay.value] as const,
   async ([viewMode]) => {
     if (!viewMode) {
-      descriptionOverflow.value = false;
-      descriptionObserver?.disconnect();
-      descriptionObserver = undefined;
-      return;
+      descriptionOverflow.value = false
+      descriptionObserver?.disconnect()
+      descriptionObserver = undefined
+      return
     }
-    await nextTick();
-    bindDescriptionObserver();
-    syncDescriptionOverflow();
+    await nextTick()
+    bindDescriptionObserver()
+    syncDescriptionOverflow()
   },
   { immediate: true },
-);
+)
 
-onBeforeUnmount(() => descriptionObserver?.disconnect());
+onBeforeUnmount(() => descriptionObserver?.disconnect())
 
 defineEmits<{
-  delete: [];
-  "update:label": [value: string];
-  "update:description": [value: string];
-  "update:instanceId": [value: number | null];
-}>();
+  delete: []
+  'update:label': [value: string]
+  'update:description': [value: string]
+  'update:instanceId': [value: number | null]
+}>()
 </script>
 
 <style lang="scss" scoped>
@@ -193,12 +184,13 @@ defineEmits<{
   min-width: 0;
   box-sizing: border-box;
   overflow: hidden;
-  border: 2px solid $topology-accent-border;
+  border: 1px solid var(--vt-border-color-strong);
   border-radius: 8px;
-  background: $white-alpha-100;
+  background: var(--vt-bg-page);
 }
 .topology-card--selected {
-  border-color: $topology-accent;
+  border-color: var(--vt-topology-edge-active);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--vt-topology-edge-active) 28%, transparent);
 }
 .topology-card__header {
   display: flex;
@@ -253,7 +245,10 @@ defineEmits<{
   background: transparent;
   color: $topology-danger;
   cursor: pointer;
-  img { width: 14px; height: 14px; }
+  img {
+    width: 14px;
+    height: 14px;
+  }
 }
 .topology-card__delete:hover {
   background: $topology-danger-soft;
@@ -268,8 +263,8 @@ defineEmits<{
   overflow: hidden;
   border: 1px solid $topology-border-muted;
   border-radius: 6px;
-  background: $white-alpha-100 radial-gradient($topology-grid-dot 1px, transparent 1px);
-  background-size: 10px 10px;
+  background: var(--vt-bg-elevated) radial-gradient($topology-grid-dot 1px, transparent 1px);
+  background-size: 16px 16px;
   img {
     width: 96px;
     height: 96px;
@@ -304,8 +299,7 @@ defineEmits<{
 .topology-card__scroll {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
 }
 .topology-card__body :deep(.topology-realtime) {
   margin: 0;

@@ -73,9 +73,9 @@ export function useVisualModelingImportExport(options: UseVisualModelingImportEx
       return
     }
 
-    const edgePaths = Array.from(canvas.querySelectorAll<SVGPathElement>(
-      '.vue-flow__edge path, .vue-flow__edge-path',
-    ))
+    const edgePaths = Array.from(
+      canvas.querySelectorAll<SVGPathElement>('.vue-flow__edge path, .vue-flow__edge-path'),
+    )
     const originalEdgeStyles = edgePaths.map((path) => ({
       path,
       style: path.getAttribute('style'),
@@ -92,11 +92,13 @@ export function useVisualModelingImportExport(options: UseVisualModelingImportEx
         backgroundColor: '#fbfcff',
         cacheBust: false,
         pixelRatio: 2,
-        filter: (node) => !(node instanceof HTMLElement && (
-          node.classList.contains('modeling-editor__flow-controls')
-          || node.classList.contains('modeling-editor__minimap')
-          || node.classList.contains('modeling-editor__floating-actions')
-        )),
+        filter: (node) =>
+          !(
+            node instanceof HTMLElement &&
+            (node.classList.contains('modeling-editor__flow-controls') ||
+              node.classList.contains('modeling-editor__minimap') ||
+              node.classList.contains('modeling-editor__floating-actions'))
+          ),
       })
       if (!blob) throw new Error('Failed to create topology PNG blob')
       const bytes = new Uint8Array(await blob.arrayBuffer())
@@ -151,7 +153,10 @@ export function useVisualModelingImportExport(options: UseVisualModelingImportEx
         const importOptions = options.persistenceValidationOptions(false)
         const strictValidation = validateTopologyImport(flow, options.products(), importOptions)
         if (!strictValidation.canSave) {
-          void options.topologyIssuesDialogRef.value?.open({ mode: 'import', issues: strictValidation.issues })
+          void options.topologyIssuesDialogRef.value?.open({
+            mode: 'import',
+            issues: strictValidation.issues,
+          })
           return
         }
 

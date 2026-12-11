@@ -84,21 +84,6 @@
       padding: 9px 0;
     }
   }
-
-  :deep(.point-table--editing .point-table__table) {
-    .cell {
-      height: 32px;
-      line-height: 32px;
-    }
-
-    .cell:has(.point-table__cell-edit) {
-      height: auto;
-      min-height: 32px;
-      max-height: none;
-      overflow: visible;
-      line-height: normal;
-    }
-  }
 }
 
 @mixin points-tables-page-tabs-host() {

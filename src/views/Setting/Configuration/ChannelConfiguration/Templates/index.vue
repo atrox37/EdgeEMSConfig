@@ -2,7 +2,7 @@
   <div class="voltage-class channel-templates-page">
     <el-page-header @back="handleBack" class="channel-templates-page__header">
       <template #content>
-        <span class="channel-templates-page__title">Template Management</span>
+        <span class="channel-templates-page__title">Template Config</span>
       </template>
     </el-page-header>
 
@@ -51,13 +51,21 @@
       >
         <el-table-column prop="template_id" label="ID" width="80" />
         <el-table-column prop="name" label="Name" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="description" label="Description" min-width="220" show-overflow-tooltip />
+        <el-table-column
+          prop="description"
+          label="Description"
+          min-width="220"
+          show-overflow-tooltip
+        />
         <el-table-column prop="protocol" label="Protocol" width="130" />
         <el-table-column prop="created_at" label="Created At" min-width="180" />
         <el-table-column label="Operation" width="390" fixed="right">
           <template #default="{ row }">
             <div class="rule-management__operation">
-              <div class="rule-management__operation-item" @click="openEditDialog(templateRow(row))">
+              <div
+                class="rule-management__operation-item"
+                @click="openEditDialog(templateRow(row))"
+              >
                 <AppIcon name="i-tabler-edit" className="rule-management__inline-icon" />
                 <span class="rule-management__operation-text">Edit</span>
               </div>
@@ -65,7 +73,10 @@
                 <AppIcon name="i-tabler-transform-point" className="rule-management__inline-icon" />
                 <span class="rule-management__operation-text">Points/Mappings</span>
               </div>
-              <div class="rule-management__operation-item" @click="openApplyDialog(templateRow(row))">
+              <div
+                class="rule-management__operation-item"
+                @click="openApplyDialog(templateRow(row))"
+              >
                 <AppIcon name="i-tabler-send" className="rule-management__inline-icon" />
                 <span class="rule-management__operation-text">Apply</span>
               </div>
@@ -247,7 +258,7 @@ const openApplyDialog = (row: ChannelTemplateListItem) => {
 
 const submitApply = async (payload: { template_id: number; channel_id: number }) => {
   const templateName =
-    templateList.value.find(item => item.template_id === payload.template_id)?.name ||
+    templateList.value.find((item) => item.template_id === payload.template_id)?.name ||
     `#${payload.template_id}`
   try {
     await ElMessageBox.confirm(
@@ -384,8 +395,7 @@ onMounted(async () => {
     justify-content: flex-end;
     gap: 12px;
     margin-bottom: 12px;
-    padding:0 20px;
-    
+    padding: 0 20px;
   }
 
   .channel-templates-page__table {
@@ -430,13 +440,13 @@ onMounted(async () => {
 
       .rule-management__operation-text {
         font-size: 14px;
-        color: #000000;
+        color: inherit;
       }
-
     }
   }
 
   .rule-management__reload-icon {
+    color: var(--vt-color-primary);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -454,14 +464,12 @@ onMounted(async () => {
     img {
       width: 32px;
       height: 32px;
-      filter: brightness(0) saturate(100%) invert(48%) sepia(100%) saturate(7498%) hue-rotate(1deg)
-        brightness(102%) contrast(101%);
     }
   }
 
   .counts-text {
     font-size: 13px;
-    color: #000;
+    color: var(--vt-text-secondary);
   }
 }
 </style>

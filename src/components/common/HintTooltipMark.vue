@@ -27,7 +27,6 @@ withDefaults(
   font-weight: var(--vt-font-weight-semibold);
   line-height: 18px;
   white-space: nowrap;
-
 }
 
 .hint-tooltip-mark.hint-tooltip-mark--primary {

@@ -83,7 +83,7 @@
     </header>
     <div v-if="readonly" class="fixed-binding-card__body nowheel">
       <TopologyRealtimePoints
-        :product-name="modelValue?.productName || label"
+        :product-name="modelValue?.productName || productName || ''"
         :instance-id="modelValue?.instanceId"
         :max-visible="3"
       />
@@ -102,6 +102,7 @@ import type { ModelInstanceBinding } from "@/types/visualModeling";
 const props = defineProps<{
   kind: "station" | "environment";
   label: string;
+  productName?: string;
   iconImage: string;
   instances: DeviceInstanceBasic[];
   modelValue?: ModelInstanceBinding | null;
@@ -141,7 +142,7 @@ function onCommand(rawValue: string | number) {
   padding: 8px 12px;
   border: 1px solid $topology-border-card;
   border-radius: 10px;
-  background: $white-alpha-100;
+  background: var(--vt-bg-page);
   box-shadow: 0px 6px 12px 0px rgba(0, 0, 0, 0.05);
 }
 
@@ -180,8 +181,8 @@ function onCommand(rawValue: string | number) {
   width: 38px;
   height: 38px;
   flex-shrink: 0;
-  border-radius: 6px;
-  background: $topology-icon-bg;
+  border-radius: var(--vt-icon-frame-radius);
+  background: var(--vt-icon-frame-bg);
   color: $topology-accent-strong;
 }
 

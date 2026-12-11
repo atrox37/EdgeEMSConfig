@@ -1,4 +1,9 @@
-import { Position, type Edge as FlowEdge, type GraphNode, type Node as FlowNode } from '@vue-flow/core'
+import {
+  Position,
+  type Edge as FlowEdge,
+  type GraphNode,
+  type Node as FlowNode,
+} from '@vue-flow/core'
 import dagre from '@dagrejs/dagre'
 
 const DEFAULT_NODE_SIZE: Record<string, { width: number; height: number }> = {

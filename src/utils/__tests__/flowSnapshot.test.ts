@@ -25,13 +25,15 @@ describe('isFlowSnapshotEqual', () => {
 
   it('detects instance binding changes', () => {
     const changed: FlowSnapshot = {
-      nodes: [{
-        ...base.nodes[0],
-        data: {
-          ...base.nodes[0].data,
-          instanceId: 2,
+      nodes: [
+        {
+          ...base.nodes[0],
+          data: {
+            ...base.nodes[0].data,
+            instanceId: 2,
+          },
         },
-      }],
+      ],
       edges: base.edges,
     }
     expect(isFlowSnapshotEqual(base, changed)).toBe(false)
@@ -39,7 +41,7 @@ describe('isFlowSnapshotEqual', () => {
 
   it('ignores vue-flow runtime fields', () => {
     const withRuntime: FlowSnapshot = {
-      nodes: [{ ...base.nodes[0], selected: true, dragging: true } as typeof base.nodes[0]],
+      nodes: [{ ...base.nodes[0], selected: true, dragging: true } as (typeof base.nodes)[0]],
       edges: base.edges,
     }
     expect(isFlowSnapshotEqual(base, withRuntime)).toBe(true)

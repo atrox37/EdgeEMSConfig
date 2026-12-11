@@ -18,110 +18,103 @@
           />
         </el-form-item>
         <p class="config-backup-dialog__hint">
-          This restore point stays on the current site for quick recovery. If
-          the configuration has not changed, a duplicate restore point will not
-          be created.
+          This restore point stays on the current site for quick recovery. If the configuration has
+          not changed, a duplicate restore point will not be created.
         </p>
       </el-form>
     </template>
     <template #dialog-footer>
       <el-button :disabled="saving" @click="close">Cancel</el-button>
-      <el-button type="primary" :loading="saving" @click="handleBackup"
-        >Create Restore Point</el-button
-      >
+      <el-button type="primary" :loading="saving" @click="handleBackup">
+        Create Restore Point
+      </el-button>
     </template>
   </FormDialog>
 </template>
 
 <script setup lang="ts">
-import { ElMessage } from "element-plus";
-import FormDialog from "@/components/dialog/FormDialog.vue";
-import { createConfigBackup } from "@/api/systemConfig";
+import { ElMessage } from 'element-plus'
+import FormDialog from '@/components/dialog/FormDialog.vue'
+import { createConfigBackup } from '@/api/systemConfig'
 import {
   CONFIG_DESCRIPTION_MAX_CHARS,
   buildConfigDescriptionPayload,
   countUnicodeChars,
   getConfigErrorMessage,
   validateConfigDescription,
-} from "@/utils/configVersion";
+} from '@/utils/configVersion'
 
 const emit = defineEmits<{
-  (e: "busy-change", busy: boolean): void;
-  (e: "created"): void;
-}>();
+  (e: 'busy-change', busy: boolean): void
+  (e: 'created'): void
+}>()
 
-const dialogRef = ref<InstanceType<typeof FormDialog> | null>(null);
-const description = ref("");
-const saving = ref(false);
+const dialogRef = ref<InstanceType<typeof FormDialog> | null>(null)
+const description = ref('')
+const saving = ref(false)
 
 const setBusy = (busy: boolean) => {
-  saving.value = busy;
-  emit("busy-change", busy);
-};
+  saving.value = busy
+  emit('busy-change', busy)
+}
 
 const reset = () => {
-  description.value = "";
-};
+  description.value = ''
+}
 
 const open = () => {
-  reset();
-  if (dialogRef.value) dialogRef.value.dialogVisible = true;
-};
+  reset()
+  if (dialogRef.value) dialogRef.value.dialogVisible = true
+}
 
 const close = () => {
-  if (saving.value) return;
-  if (dialogRef.value) dialogRef.value.dialogVisible = false;
-};
+  if (saving.value) return
+  if (dialogRef.value) dialogRef.value.dialogVisible = false
+}
 
 const handleDialogBeforeClose = (done: () => void) => {
-  if (saving.value) return;
-  done();
-};
+  if (saving.value) return
+  done()
+}
 
 const handleBackup = async () => {
-  const descriptionError = validateConfigDescription(description.value);
+  const descriptionError = validateConfigDescription(description.value)
   if (descriptionError) {
-    ElMessage.warning(descriptionError);
-    return;
+    ElMessage.warning(descriptionError)
+    return
   }
 
-  setBusy(true);
+  setBusy(true)
   try {
-    const res = await createConfigBackup(
-      buildConfigDescriptionPayload(description.value),
-    );
+    const res = await createConfigBackup(buildConfigDescriptionPayload(description.value))
     if (!res.success) {
-      ElMessage.error("Failed to create restore point");
-      return;
+      ElMessage.error('Failed to create restore point')
+      return
     }
     if (res.data?.created) {
-      ElMessage.success("Restore point created");
-      emit("created");
-      if (dialogRef.value) dialogRef.value.dialogVisible = false;
-      return;
+      ElMessage.success('Restore point created')
+      emit('created')
+      if (dialogRef.value) dialogRef.value.dialogVisible = false
+      return
     }
-    if (res.data?.reason === "configuration_unchanged") {
-      ElMessage.info(
-        "Configuration unchanged; the latest restore point is already up to date",
-      );
-      if (dialogRef.value) dialogRef.value.dialogVisible = false;
-      return;
+    if (res.data?.reason === 'configuration_unchanged') {
+      ElMessage.info('Configuration unchanged; the latest restore point is already up to date')
+      if (dialogRef.value) dialogRef.value.dialogVisible = false
+      return
     }
-    ElMessage.info("No new restore point was created");
-    if (dialogRef.value) dialogRef.value.dialogVisible = false;
+    ElMessage.info('No new restore point was created')
+    if (dialogRef.value) dialogRef.value.dialogVisible = false
   } catch (error) {
-    ElMessage.error(
-      getConfigErrorMessage(error, "Failed to create restore point"),
-    );
+    ElMessage.error(getConfigErrorMessage(error, 'Failed to create restore point'))
   } finally {
-    setBusy(false);
+    setBusy(false)
   }
-};
+}
 
 defineExpose({
   open,
   close,
-});
+})
 </script>
 
 <style scoped lang="scss">

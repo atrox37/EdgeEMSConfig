@@ -2,11 +2,7 @@ import type { Ref } from 'vue'
 import type { PointInfo } from '@/types/channelConfiguration'
 import { getMappingCsvSchema } from '@/schemas/channelProtocols'
 import { buildCsv } from '@/utils/csvSchema'
-import {
-  buildChannelCsvFilename,
-  downloadCsv,
-  getTimestampCompact,
-} from '@/utils/csvExport'
+import { buildChannelCsvFilename, downloadCsv, getTimestampCompact } from '@/utils/csvExport'
 import type { ChannelProtocol, PointTabType } from '@/composables/useMappingEditor'
 
 interface UseMappingExportOptions {

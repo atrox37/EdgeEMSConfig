@@ -20,6 +20,8 @@ const formatOptionalNumber = (value: number | undefined): string => {
   return formatNumber(value)
 }
 
+const formatPeriodLabel = (period?: string): string => (period === 'yearly' ? '年' : period || '-')
+
 export const getHistoryDisplay = (row: RuleHistoryItem) => row.result?.display
 
 export const getHistorySummary = (row: RuleHistoryItem): string => {
@@ -121,7 +123,7 @@ export const formatExecutionGraphNodeDescription = (
     return node.calculations.map(formatCalculationDetail).join(' · ')
   }
   if (node.type === 'periodDelta') {
-    const period = node.period || '-'
+    const period = formatPeriodLabel(node.period)
     const input = formatPointSnapshot(node.input)
     const output = formatPointSnapshot(node.output)
     const delta = formatOptionalNumber(node.delta)
@@ -174,7 +176,7 @@ export const formatCalculationDetail = (item: RuleHistoryCalculationDetail): str
 }
 
 export const formatPeriodDeltaDetail = (step: RuleHistoryDisplayStep): string => {
-  const period = step.period || '-'
+  const period = formatPeriodLabel(step.period)
   const input = formatPointSnapshot(step.input)
   const output = formatPointSnapshot(step.output)
   const delta = formatOptionalNumber(step.delta)

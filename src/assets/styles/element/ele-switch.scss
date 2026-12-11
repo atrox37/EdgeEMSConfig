@@ -106,7 +106,7 @@
   .el-switch__core::after {
     content: '';
     position: absolute;
-    inset: -0.400px;
+    inset: -0.4px;
     z-index: -1;
     background: color-mix(in srgb, var(--vt-color-primary) 10%, transparent);
     border-radius: var(--vt-radius-round);
@@ -171,7 +171,6 @@
     margin: 0;
   }
 }
-
 
 @keyframes switch-loading {
   0% {

@@ -1,13 +1,13 @@
+import 'element-plus/theme-chalk/dark/css-vars.css'
+import 'element-plus/dist/index.css'
+import '@vue-flow/core/dist/style.css'
+import '@vue-flow/controls/dist/style.css'
+import '@vue-flow/minimap/dist/style.css'
 import './assets/main.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
-import 'element-plus/dist/index.css'
-import '@vue-flow/core/dist/style.css'
-import '@vue-flow/controls/dist/style.css'
-import '@vue-flow/minimap/dist/style.css'
-import './assets/styles/vueflow.scss'
 import App from './App.vue'
 import router from './router'
 import './router/guard' // 注册路由守卫
@@ -16,6 +16,8 @@ import { permissionDirective } from './utils/directives'
 import { installElMessage } from './plugins/elMessage'
 import { getApiConfig, setAxiosBaseURL } from './utils/apiConfig'
 import { installSelectOverflowTooltip } from './utils/selectTooltip'
+
+document.documentElement.classList.add('dark')
 
 const app = createApp(App)
 const pinia = createPinia()
@@ -59,12 +61,20 @@ async function initApp() {
     // 4. Auth restore succeeded but route may still stay on /login.
     // Auto-redirect after boot when user is already logged in.
     const currentRoute = router.currentRoute.value
-    if (userStore.isLoggedIn && (currentRoute.path === '/login' || currentRoute.path === '/setup')) {
-      const redirect = typeof currentRoute.query?.redirect === 'string' ? currentRoute.query.redirect : ''
-      const target = redirect && redirect !== '/login' && redirect !== '/setup'
-        ? redirect
-        : '/channelConfiguration'
-      await router.replace(target)
+    const publicEntryPaths = ['/login', '/setup', '/preview/setup-cloud-binding']
+    if (userStore.isLoggedIn && publicEntryPaths.includes(currentRoute.path)) {
+      const stayOnSetup =
+        currentRoute.path === '/setup' &&
+        (await import('@/utils/firstGatewaySetup')).isSetupRoutePreviewAllowed()
+      const stayOnCloudBindingPreview = currentRoute.path === '/preview/setup-cloud-binding'
+      if (!stayOnSetup && !stayOnCloudBindingPreview) {
+        const redirect = typeof currentRoute.query?.redirect === 'string' ? currentRoute.query.redirect : ''
+        const target =
+          redirect && !publicEntryPaths.includes(redirect)
+            ? redirect
+            : '/channelConfiguration'
+        await router.replace(target)
+      }
     }
   } catch (error) {
     console.error('App initialization failed:', error)

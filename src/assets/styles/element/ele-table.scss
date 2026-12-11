@@ -5,8 +5,8 @@
 // ============================================
 
 .el-table.el-table {
-  --el-table-bg-color: transparent;
-  --el-table-tr-bg-color: transparent;
+  --el-table-bg-color: var(--vt-bg-page);
+  --el-table-tr-bg-color: var(--vt-bg-page);
   --el-table-header-bg-color: var(--vt-table-header-bg);
   --el-table-header-text-color: var(--vt-text-secondary);
   --el-table-text-color: var(--vt-text-primary);
@@ -94,7 +94,7 @@
       }
 
       &.el-table-fixed-column--right {
-        background-color: #ffffff;
+        background-color: var(--vt-bg-page);
       }
 
       .cell {
@@ -171,7 +171,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #fbfcff;
+    background-color: var(--vt-bg-elevated);
     pointer-events: all;
   }
 
@@ -186,7 +186,7 @@
     width: auto;
     margin: 0;
     transform: none;
-    color: #395583;
+    color: var(--vt-text-secondary);
     font-size: 13px;
     letter-spacing: 0.02em;
 
@@ -296,8 +296,7 @@
       color: var(--vt-color-primary);
 
       img {
-        filter: invert(49%) sepia(79%) saturate(2476%) hue-rotate(359deg) brightness(103%)
-          contrast(104%);
+          filter: var(--vt-table-operation-icon-hover-filter);
       }
     }
   }

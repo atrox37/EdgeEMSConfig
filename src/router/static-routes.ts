@@ -1,11 +1,24 @@
 import type { RouteRecordRaw } from 'vue-router'
-import ChannelIcon from '@/assets/icons/sidebar-channel.svg'
-import InstanceIcon from '@/assets/icons/sidebar-model.svg'
-import RuleIcon from '@/assets/icons/sidebar-rule.svg'
-import SystemConfigIcon from '@/assets/icons/sidebar-system.svg'
-import HomeConfigIcon from '@/assets/icons/sidebar-home.svg'
-import ModelingIcon from '@/assets/icons/sidebar-topology.svg'
-import AuditIcon from '@/assets/icons/sidebar-audit.svg'
+import ModelingIcon from '@/assets/icons/sidebar-v13/device-setup.svg'
+import RuleIcon from '@/assets/icons/sidebar-v13/business-setup.svg'
+import SystemConfigIcon from '@/assets/icons/sidebar-v13/system-setup.svg'
+import type { PermissionLevel } from '@/utils/rolePermission'
+
+export const sidebarGroups = [
+  { id: 'acquisition', title: 'Device Setup', icon: ModelingIcon },
+  { id: 'application', title: 'Business Setup', icon: RuleIcon },
+  { id: 'system', title: 'System Setup', icon: SystemConfigIcon },
+] as const
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    activeNav?: string
+    hidden?: boolean
+    menuGroup?: (typeof sidebarGroups)[number]['id']
+    permission?: PermissionLevel
+    title?: string
+  }
+}
 
 export const staticRoutes: RouteRecordRaw[] = [
   {
@@ -25,6 +38,14 @@ export const staticRoutes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/preview/setup-cloud-binding',
+    name: 'setupCloudBindingPreview',
+    component: () => import('../views/SetupView/SetupCloudBindingPreviewView.vue'),
+    meta: {
+      activeNav: '/preview/setup-cloud-binding',
+    },
+  },
+  {
     name: 'main',
     path: '/',
     component: () => import('../layout/MainLayout.vue'),
@@ -41,7 +62,7 @@ export const staticRoutes: RouteRecordRaw[] = [
         meta: {
           title: 'Channel Config',
           activeNav: '/channelConfiguration',
-          icon: ChannelIcon,
+          menuGroup: 'acquisition',
         },
       },
       {
@@ -61,7 +82,7 @@ export const staticRoutes: RouteRecordRaw[] = [
         component: () =>
           import('@/views/Setting/Configuration/ChannelConfiguration/Templates/index.vue'),
         meta: {
-          title: 'Template Management',
+          title: 'Template Config',
           activeNav: '/channelConfiguration',
           hidden: true,
         },
@@ -85,7 +106,7 @@ export const staticRoutes: RouteRecordRaw[] = [
         meta: {
           title: 'Model Config',
           activeNav: '/modelConfiguration',
-          icon: InstanceIcon,
+          menuGroup: 'acquisition',
         },
       },
       {
@@ -106,7 +127,7 @@ export const staticRoutes: RouteRecordRaw[] = [
         meta: {
           title: 'Topology Config',
           activeNav: '/topologyConfig',
-          icon: ModelingIcon,
+          menuGroup: 'acquisition',
         },
       },
       {
@@ -120,9 +141,9 @@ export const staticRoutes: RouteRecordRaw[] = [
         component: () =>
           import('@/views/Setting/Configuration/RuleConfiguration/index.vue'),
         meta: {
-          title: 'Rule Config',
+          title: 'Rule Chain Config',
           activeNav: '/ruleConfiguration',
-          icon: RuleIcon,
+          menuGroup: 'application',
         },
         children: [
           {
@@ -134,10 +155,21 @@ export const staticRoutes: RouteRecordRaw[] = [
               ),
             meta: {
               title: 'Rule Chain',
+              hidden: true,
               activeNav: '/ruleConfiguration',
             },
           },
         ],
+      },
+      {
+        path: '/alarmManagement',
+        name: 'alarmManagement',
+        component: () => import('@/views/Setting/Configuration/AlarmManagement/index.vue'),
+        meta: {
+          title: 'Alarm Config',
+          activeNav: '/alarmManagement',
+          menuGroup: 'application',
+        },
       },
       {
         path: '/homeConfiguration',
@@ -146,17 +178,7 @@ export const staticRoutes: RouteRecordRaw[] = [
         meta: {
           title: 'Home Config',
           activeNav: '/homeConfiguration',
-          icon: HomeConfigIcon,
-        },
-      },
-      {
-        path: '/auditLog',
-        name: 'auditLog',
-        component: () => import('@/views/AuditLog/index.vue'),
-        meta: {
-          title: 'Audit Log',
-          activeNav: '/auditLog',
-          icon: AuditIcon,
+          menuGroup: 'application',
         },
       },
       {
@@ -168,7 +190,7 @@ export const staticRoutes: RouteRecordRaw[] = [
         meta: {
           title: 'System Config',
           activeNav: '/systemConfig',
-          icon: SystemConfigIcon,
+          menuGroup: 'system',
         },
         children: [
           {
@@ -208,6 +230,27 @@ export const staticRoutes: RouteRecordRaw[] = [
             },
           },
         ],
+      },
+      {
+        path: '/userManagement',
+        name: 'userManagement',
+        component: () => import('@/views/Setting/UserManagement/index.vue'),
+        meta: {
+          title: 'User Config',
+          activeNav: '/userManagement',
+          menuGroup: 'system',
+          permission: 'admin',
+        },
+      },
+      {
+        path: '/auditLog',
+        name: 'auditLog',
+        component: () => import('@/views/AuditLog/index.vue'),
+        meta: {
+          title: 'Audit Logs',
+          activeNav: '/auditLog',
+          menuGroup: 'system',
+        },
       },
     ],
   },

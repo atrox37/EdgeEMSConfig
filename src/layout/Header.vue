@@ -68,7 +68,6 @@ const userStore = useUserStore()
 
 const globalStore = useGlobalStore()
 
-
 // 切换通知
 const toggleNotifications = () => {
   router.push({ name: 'alarmCurrentRecords' })
@@ -91,7 +90,6 @@ const getAvatarName = (name: string): string => {
     return nameStr[0].charAt(0).toUpperCase() + nameStr[1].charAt(0).toUpperCase()
   }
 }
-
 </script>
 
 <style lang="scss" scoped>
@@ -120,7 +118,6 @@ const getAvatarName = (name: string): string => {
       color: #ffffff;
       // margin: 0 0 10px 0;
       line-height: 100%;
-
     }
 
     .header__left-status {
@@ -265,6 +262,7 @@ const getAvatarName = (name: string): string => {
   width: 100%;
   display: flex;
   align-items: center;
+  gap: 6px;
   color: var(--vt-text-primary);
   font-weight: var(--vt-font-weight-medium);
   font-size: var(--vt-font-size-base);
@@ -272,8 +270,10 @@ const getAvatarName = (name: string): string => {
   letter-spacing: 0%;
 
   .header__user-logoutIcon {
+    width: 14px;
+    height: 14px;
     object-fit: contain;
-    margin: 0 0 10px 0;
+    margin: 0;
   }
 }
 </style>

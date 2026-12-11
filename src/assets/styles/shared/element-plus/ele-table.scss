@@ -1,0 +1,283 @@
+@use './_table-row.scss' as table-row;
+
+// ============================================
+// Element Plus: Table (el-table)
+// ============================================
+
+// The table body owns scrolling. Suppress bars when the table layout fits on that axis.
+.el-table.el-table {
+  overflow: hidden;
+
+  &:not(.el-table--scrollable-x) > .el-table__inner-wrapper > .el-table__body-wrapper
+    > .el-scrollbar > .el-scrollbar__bar.is-horizontal,
+  &:not(.el-table--scrollable-y) > .el-table__inner-wrapper > .el-table__body-wrapper
+    > .el-scrollbar > .el-scrollbar__bar.is-vertical,
+  &[data-table-overflow-y='false'] > .el-table__inner-wrapper > .el-table__body-wrapper
+    > .el-scrollbar > .el-scrollbar__bar.is-vertical {
+    display: none;
+  }
+
+  > .el-table__inner-wrapper > .el-table__body-wrapper > .el-scrollbar > .el-scrollbar__wrap {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
+.el-table.el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: var(--vt-table-header-bg);
+  --el-table-header-text-color: var(--vt-text-secondary);
+  --el-table-text-color: var(--vt-text-primary);
+  --el-table-row-hover-bg-color: var(--vt-table-row-hover-bg);
+  --el-table-current-row-bg-color: var(--vt-table-row-hover-bg);
+  --el-table-border-color: var(--vt-border-color-soft);
+  --el-table-fixed-box-shadow: 3px 0 6px var(--vt-shadow-color-soft);
+  // EP default is --el-index-normal (1). Do NOT use toast/popper z-index here —
+  // fixed columns inherit this and would cover dialogs/overlays.
+  --el-table-index: var(--el-index-normal);
+
+  background-color: transparent;
+
+  // ---------- Inner wrapper ----------
+  .el-table__inner-wrapper {
+    &::before {
+      height: 1px;
+      background-color: var(--vt-bg-hover);
+    }
+
+    .el-table__fixed {
+      background-color: transparent;
+    }
+
+    .el-table__column-filter-trigger,
+    .el-table__column-resize-proxy {
+      border-color: var(--vt-text-disabled);
+    }
+  }
+
+  // ---------- Header ----------
+  .el-table__header-wrapper,
+  .el-table__body-header {
+    th {
+      @include table-row.vt-table-cell-shell;
+      color: var(--vt-text-regular);
+      font-weight: 400;
+
+      &:first-child {
+        border-left: none;
+      }
+
+      &:last-child {
+        border-right: none;
+      }
+
+      &.el-table-fixed-column--left,
+      &.el-table-fixed-column--right {
+        background-color: var(--vt-bg-page);
+      }
+
+      .cell {
+        @include table-row.vt-table-cell-inner;
+      }
+    }
+  }
+
+  // ---------- Body ----------
+  .el-table__body-wrapper {
+    .el-scrollbar__bar.is-horizontal {
+      left: 2px;
+      height: 6px;
+    }
+
+    .el-scrollbar__bar.is-vertical {
+      top: 2px;
+      width: 6px;
+    }
+
+    td {
+      @include table-row.vt-table-cell-shell;
+      color: var(--vt-text-primary);
+      border-color: var(--vt-bg-hover);
+
+      &:first-child {
+        border-left: none;
+      }
+
+      &:last-child {
+        border-right: none;
+      }
+
+      &.el-table__cell {
+        background: transparent;
+        border-bottom: 1px solid var(--vt-bg-hover);
+      }
+
+      &.el-table-fixed-column--left,
+      &.el-table-fixed-column--right {
+        background-color: var(--vt-bg-page);
+      }
+
+      .cell {
+        @include table-row.vt-table-cell-inner;
+      }
+    }
+  }
+
+  // ---------- Row ----------
+  .el-table__row {
+    transition:
+      background 0.2s,
+      box-shadow 0.2s,
+      color 0.2s;
+
+    &:hover {
+      background: var(--vt-table-row-hover-bg);
+
+      .el-table-fixed-column--left,
+      .el-table-fixed-column--right {
+        background: var(--vt-table-row-hover-bg);
+      }
+    }
+  }
+
+  // ---------- Expand ----------
+  .el-table__expand-icon {
+    height: var(--vt-table-cell-inner-height);
+    color: var(--vt-text-primary);
+    font-size: 14px;
+
+    > .el-icon {
+      font-size: 14px;
+    }
+  }
+
+  .el-table__expanded-cell.el-table__expanded-cell {
+    height: auto !important;
+    padding: 0;
+    background-color: transparent;
+
+    .cell {
+      display: block !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      padding: 0 !important;
+      overflow: visible;
+      white-space: normal !important;
+      line-height: var(--vt-table-cell-line-height);
+    }
+  }
+
+  // ---------- Empty ----------
+  .el-table__empty-block {
+    background-color: transparent;
+
+    .el-table__empty-text {
+      color: var(--vt-text-empty);
+      font-size: 14px;
+    }
+  }
+
+  // ---------- Sort ----------
+  .caret-wrapper {
+    .sort-caret {
+      border-color: var(--vt-text-disabled);
+
+      &.ascending {
+        border-bottom-color: var(--vt-table-sort-color);
+      }
+
+      &.descending {
+        border-top-color: var(--vt-table-sort-color);
+      }
+    }
+  }
+
+  // ---------- Ellipsis column ----------
+  .table-ellipsis {
+    .cell {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &__text {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  // ---------- Cell actions ----------
+  .table-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .el-button {
+      font-weight: 500;
+
+      &.is-small {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      &.is-text {
+        color: var(--vt-text-primary);
+        transition: color var(--vt-transition-fast);
+
+        &:hover {
+          color: var(--vt-color-primary);
+          background-color: transparent;
+        }
+      }
+    }
+  }
+
+  [class*='__operation-item'] {
+    display: inline-flex;
+    align-items: center;
+    color: var(--vt-text-primary);
+    cursor: pointer;
+    transition: none;
+
+    img {
+      width: 14px;
+      height: 14px;
+      margin-right: 4px;
+      object-fit: contain;
+      transition: none;
+    }
+
+    [class*='__operation-text'],
+    > span {
+      color: inherit;
+      font-size: 14px;
+      transition: none;
+    }
+
+    &:hover {
+      color: var(--vt-color-primary);
+
+      img {
+        filter: var(--vt-table-operation-icon-hover-filter);
+      }
+    }
+  }
+}
+
+// Keep the ellipsis on .cell. A nested block makes EP measure its box rather
+// than just the text and can falsely trigger overflow tooltips (notably Safari).
+.el-table.el-table .cell.el-tooltip > :is(.table-ellipsis__text, .vt-ellipsis) {
+  display: inline;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+}

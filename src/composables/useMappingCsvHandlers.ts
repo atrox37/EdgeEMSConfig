@@ -173,16 +173,30 @@ export function useMappingCsvHandlers(options: UseMappingCsvHandlersOptions) {
         const hasBitPos = bit_position !== undefined && !isNaN(bit_position as number)
         const hasBitLen = bit_length !== undefined
         const hasDataType = !!data_type
-        const filledCount = [hasCanId, hasByteOffset, hasBitPos, hasBitLen, hasDataType].filter(Boolean).length
+        const filledCount = [hasCanId, hasByteOffset, hasBitPos, hasBitLen, hasDataType].filter(
+          Boolean,
+        ).length
         if (filledCount > 0 && filledCount < 5) {
           isInvalid = true
         } else if (filledCount === 5) {
           const raw = String(can_id).trim()
-          const n = raw.startsWith('0x') || raw.startsWith('0X') ? parseInt(raw, 16) : parseInt(raw, 10)
+          const n =
+            raw.startsWith('0x') || raw.startsWith('0X') ? parseInt(raw, 16) : parseInt(raw, 10)
           if (isNaN(n) || n < 0) isInvalid = true
-          if (!isInvalid && (!Number.isInteger(byte_offset!) || byte_offset! < 0 || byte_offset! > 7)) isInvalid = true
-          if (!isInvalid && (!Number.isInteger(bit_position) || (bit_position as number) < 0 || (bit_position as number) > 63)) isInvalid = true
-          if (!isInvalid && (!Number.isInteger(bit_length!) || bit_length! < 1 || bit_length! > 64)) isInvalid = true
+          if (
+            !isInvalid &&
+            (!Number.isInteger(byte_offset!) || byte_offset! < 0 || byte_offset! > 7)
+          )
+            isInvalid = true
+          if (
+            !isInvalid &&
+            (!Number.isInteger(bit_position) ||
+              (bit_position as number) < 0 ||
+              (bit_position as number) > 63)
+          )
+            isInvalid = true
+          if (!isInvalid && (!Number.isInteger(bit_length!) || bit_length! < 1 || bit_length! > 64))
+            isInvalid = true
         }
       } else if (options.channelProtocol() === 'di_do') {
         if (gpio_number !== undefined && gpio_number !== null) {
@@ -218,9 +232,7 @@ export function useMappingCsvHandlers(options: UseMappingCsvHandlersOptions) {
 
         if (
           !isInvalid &&
-          (!Number.isInteger(register_address) ||
-            register_address < 0 ||
-            register_address > 65535)
+          (!Number.isInteger(register_address) || register_address < 0 || register_address > 65535)
         ) {
           isInvalid = true
         }
@@ -313,22 +325,33 @@ export function useMappingCsvHandlers(options: UseMappingCsvHandlersOptions) {
         if (isIec61850) {
           changes.push(...iec61850MappingFieldChanges(cur, origMap as any))
         } else if (isCan) {
-          if (normInt(cur?.can_id) !== normInt((origMap as any)?.can_id)) changes.push('mapping_can_id')
-          if (normInt(cur?.byte_offset) !== normInt((origMap as any)?.byte_offset)) changes.push('mapping_can_offset')
-          if (normInt(cur?.bit_position) !== normInt((origMap as any)?.bit_position)) changes.push('mapping_can_bit_position')
-          if (normInt(cur?.bit_length) !== normInt((origMap as any)?.bit_length)) changes.push('mapping_can_bit_length')
-          if (normStr(cur?.data_type || '') !== normStr((origMap as any)?.data_type || '')) changes.push('mapping_can_data_type')
+          if (normInt(cur?.can_id) !== normInt((origMap as any)?.can_id))
+            changes.push('mapping_can_id')
+          if (normInt(cur?.byte_offset) !== normInt((origMap as any)?.byte_offset))
+            changes.push('mapping_can_offset')
+          if (normInt(cur?.bit_position) !== normInt((origMap as any)?.bit_position))
+            changes.push('mapping_can_bit_position')
+          if (normInt(cur?.bit_length) !== normInt((origMap as any)?.bit_length))
+            changes.push('mapping_can_bit_length')
+          if (normStr(cur?.data_type || '') !== normStr((origMap as any)?.data_type || ''))
+            changes.push('mapping_can_data_type')
         } else if (options.channelProtocol() === 'di_do') {
           const curGpio = normInt((cur as any)?.gpio_number)
           const origGpio = normInt((origMap as any)?.gpio_number)
           if (curGpio !== origGpio) changes.push('mapping_gpio_number')
         } else {
-          if (normInt(cur?.slave_id) !== normInt(origMap?.slave_id)) changes.push('mapping_slave_id')
-          if (normInt(cur?.function_code) !== normInt(origMap?.function_code)) changes.push('mapping_function_code')
-          if (normInt(cur?.register_address) !== normInt(origMap?.register_address)) changes.push('mapping_register_address')
-          if (normStr(cur?.data_type || '') !== normStr(origMap?.data_type || '')) changes.push('mapping_data_type')
-          if (normStr(cur?.byte_order || '') !== normStr(origMap?.byte_order || '')) changes.push('mapping_byte_order')
-          if (normInt(cur?.bit_position) !== normInt(origMap?.bit_position)) changes.push('mapping_bit_position')
+          if (normInt(cur?.slave_id) !== normInt(origMap?.slave_id))
+            changes.push('mapping_slave_id')
+          if (normInt(cur?.function_code) !== normInt(origMap?.function_code))
+            changes.push('mapping_function_code')
+          if (normInt(cur?.register_address) !== normInt(origMap?.register_address))
+            changes.push('mapping_register_address')
+          if (normStr(cur?.data_type || '') !== normStr(origMap?.data_type || ''))
+            changes.push('mapping_data_type')
+          if (normStr(cur?.byte_order || '') !== normStr(origMap?.byte_order || ''))
+            changes.push('mapping_byte_order')
+          if (normInt(cur?.bit_position) !== normInt(origMap?.bit_position))
+            changes.push('mapping_bit_position')
         }
         if (changes.length > 0) {
           item.rowStatus = item.rowStatus === 'added' ? 'added' : 'modified'
@@ -383,23 +406,34 @@ export function useMappingCsvHandlers(options: UseMappingCsvHandlersOptions) {
         if (isIec61850) {
           changes.push(...iec61850MappingFieldChanges(cur, origMap as any))
         } else if (isCan) {
-          if (normInt(cur.can_id) !== normInt((origMap as any)?.can_id)) changes.push('mapping_can_id')
-          if (normInt(cur.byte_offset) !== normInt((origMap as any)?.byte_offset)) changes.push('mapping_can_offset')
-          if (normInt(cur.bit_position) !== normInt((origMap as any)?.bit_position)) changes.push('mapping_can_bit_position')
-          if (normInt(cur.bit_length) !== normInt((origMap as any)?.bit_length)) changes.push('mapping_can_bit_length')
-          if (normStr(cur.data_type || '') !== normStr((origMap as any)?.data_type || '')) changes.push('mapping_can_data_type')
+          if (normInt(cur.can_id) !== normInt((origMap as any)?.can_id))
+            changes.push('mapping_can_id')
+          if (normInt(cur.byte_offset) !== normInt((origMap as any)?.byte_offset))
+            changes.push('mapping_can_offset')
+          if (normInt(cur.bit_position) !== normInt((origMap as any)?.bit_position))
+            changes.push('mapping_can_bit_position')
+          if (normInt(cur.bit_length) !== normInt((origMap as any)?.bit_length))
+            changes.push('mapping_can_bit_length')
+          if (normStr(cur.data_type || '') !== normStr((origMap as any)?.data_type || ''))
+            changes.push('mapping_can_data_type')
         } else if (options.channelProtocol() === 'di_do') {
-          const normGpio = (v: any) => (v === '' || v === null || v === undefined ? null : Number(v))
+          const normGpio = (v: any) =>
+            v === '' || v === null || v === undefined ? null : Number(v)
           const curGpio = normGpio((cur as any).gpio_number)
           const origGpio = normGpio((origMap as any)?.gpio_number)
           if (curGpio !== origGpio) changes.push('mapping_gpio_number')
         } else {
           if (normInt(cur.slave_id) !== normInt(origMap.slave_id)) changes.push('mapping_slave_id')
-          if (normInt(cur.function_code) !== normInt(origMap.function_code)) changes.push('mapping_function_code')
-          if (normInt(cur.register_address) !== normInt(origMap.register_address)) changes.push('mapping_register_address')
-          if (normStr(cur.data_type || '') !== normStr(origMap.data_type || '')) changes.push('mapping_data_type')
-          if (normStr(cur.byte_order || '') !== normStr(origMap.byte_order || '')) changes.push('mapping_byte_order')
-          if (normInt(cur.bit_position) !== normInt(origMap.bit_position)) changes.push('mapping_bit_position')
+          if (normInt(cur.function_code) !== normInt(origMap.function_code))
+            changes.push('mapping_function_code')
+          if (normInt(cur.register_address) !== normInt(origMap.register_address))
+            changes.push('mapping_register_address')
+          if (normStr(cur.data_type || '') !== normStr(origMap.data_type || ''))
+            changes.push('mapping_data_type')
+          if (normStr(cur.byte_order || '') !== normStr(origMap.byte_order || ''))
+            changes.push('mapping_byte_order')
+          if (normInt(cur.bit_position) !== normInt(origMap.bit_position))
+            changes.push('mapping_bit_position')
         }
       }
       if (changes.length > 0) {

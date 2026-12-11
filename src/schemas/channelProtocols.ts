@@ -69,14 +69,13 @@ export function getPointCsvSchema(
     if (pointType === 'T') return [...POINT_BASE_FIELDS, ...POINT_CAN_TELEMETRY_FIELDS]
     return [...POINT_BASE_FIELDS]
   }
-  const isSignalOrControl =
-    pointType === 'S' || pointType === 'C' || protocol === 'di_do'
-  return isSignalOrControl ? [...POINT_BASE_FIELDS, ...POINT_SC_FIELDS] : [...POINT_BASE_FIELDS, ...POINT_TA_FIELDS]
+  const isSignalOrControl = pointType === 'S' || pointType === 'C' || protocol === 'di_do'
+  return isSignalOrControl
+    ? [...POINT_BASE_FIELDS, ...POINT_SC_FIELDS]
+    : [...POINT_BASE_FIELDS, ...POINT_TA_FIELDS]
 }
 
-export function getMappingCsvSchema(
-  protocol: ChannelProtocol,
-): CsvFieldDef<MappingCsvRow>[] {
+export function getMappingCsvSchema(protocol: ChannelProtocol): CsvFieldDef<MappingCsvRow>[] {
   if (protocol === 'can') {
     return [
       { key: 'point_id', header: 'point_id' },

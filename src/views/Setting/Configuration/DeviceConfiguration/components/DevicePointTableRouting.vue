@@ -25,29 +25,55 @@
     <el-table
       :data="paginatedData"
       :row-key="(row: any) => row.rowKey"
-      :row-class-name="getRowClass"
+      :row-class-name="getRoutingRowClass"
+      :expand-row-keys="visibleExpandedRowKeys"
+      @expand-change="onExpandChange"
       :height="tableBodyHeight"
-      stripe
       class="point-table__table"
       empty-text="no Data"
       v-loading="props.loading"
     >
+        <el-table-column v-if="hasEnumPoints" type="expand" width="36">
+          <template #default="{ row }">
+            <PointEnumDataEditor
+              v-if="isEnumPoint(row)"
+              :options="row.enumData"
+              :baseline="getOriginalBaselineByPointId(getPointId(row))?.enumData"
+              :editable="props.isEditing"
+              :error="props.isEditing ? getRoutingFieldError(row, 'enum_data') : ''"
+              :server-errors="props.isEditing ? row.serverErrors : undefined"
+              @change="(key: string) => onRoutingFieldChange(row, 'enum_data', key)"
+            />
+          </template>
+        </el-table-column>
         <el-table-column
           v-for="col in routingColumns"
           :key="col.key"
           :label="col.label"
           :min-width="col.minWidth"
           :class-name="col.className"
+          :show-overflow-tooltip="
+            !props.isEditing &&
+            (col.key === 'point_name' || col.key === 'channel' || col.key === 'channel_point')
+          "
         >
           <template #default="{ row }">
             <PointTableCell v-if="col.editor === 'readonly'">
-              <template #display>{{ col.display(row, columnCtx) }}</template>
+              <template #display>
+                <span :title="getPointError(row, col.key) || (props.isEditing && col.key === 'point_name' ? col.display(row, columnCtx) : undefined)">{{ col.display(row, columnCtx) }}</span>
+                <template v-if="getPointError(row, col.key)">
+                  <br />
+                  <span class="point-table__enum-error">{{ getPointError(row, col.key) }}</span>
+                </template>
+              </template>
             </PointTableCell>
             <PointTableCell
               v-else
               :is-editing="props.isEditing"
               :field-class="getFieldClass(row, col.fieldClassKey)"
-              :error="getRoutingFieldError(row, col.errorKey)"
+              :invalid="!!row.serverErrors?.routing"
+              :title="row.serverErrors?.routing"
+              :error="getRoutingFieldError(row, col.errorKey) || (col.editor === 'channel-point' ? row.serverErrors?.routing : '')"
             >
               <template #edit>
                 <el-select
@@ -138,11 +164,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, inject } from 'vue'
+import { ref, watch, computed, inject, nextTick } from 'vue'
 import PointTableShell from '@/components/pointTable/PointTableShell.vue'
 import PointTableToolbar from '@/components/pointTable/PointTableToolbar.vue'
 import PointTableCell from '@/components/pointTable/PointTableCell.vue'
 import PointTablePagination from '@/components/pointTable/PointTablePagination.vue'
+import type { RoutingFieldErrors } from '@/api/devicesManagement'
+import PointEnumDataEditor from '@/components/pointTable/PointEnumDataEditor.vue'
+import { isEnumPoint } from '@/utils/pointEnum'
 import { ElMessage } from 'element-plus'
 import type {
   InstanceActionItem,
@@ -189,6 +218,7 @@ const tableBodyHeight = usePointTableBodyHeight()
 
 const editPoints = ref<DeviceRoutingEditRow[]>([])
 const importedFileName = ref('')
+const expandedRowKeys = ref(new Set<string>())
 const injectedInstanceName = inject(InstanceNameKey, ref(''))
 
 const routingEditor = useDeviceRoutingEditor({
@@ -211,9 +241,25 @@ const {
   getRowClass,
   getFieldClass,
   getEditedData,
+  getEnumDataEdits,
+  applyServerErrors: applyRoutingServerErrors,
+  getOriginalBaselineByPointId,
   hasChanges,
   preloadChannelPointsForRows,
+  validateRoutingValidity,
 } = routingEditor
+
+/** 只有 M/A 枚举点可以展开配置设备实际值。 */
+const hasEnumPoints = computed(
+  () => props.category !== 'property' && editPoints.value.some((point) => isEnumPoint(point)),
+)
+
+function getRoutingRowClass(params: { row?: DeviceRoutingEditRow }) {
+  const base = getRowClass(params)
+  return hasEnumPoints.value && !isEnumPoint(params.row)
+    ? `${base} point-table__row--no-expand`
+    : base
+}
 
 const { handleRoutingCsvContent } = useDeviceRoutingCsvImport({
   category: () => props.category,
@@ -237,6 +283,7 @@ const {
   currentPage,
   pageSize,
   paginatedData,
+  filteredPoints,
   total,
 } = usePointTableFilters<DeviceRoutingEditRow>({
   listRef: editPoints,
@@ -244,11 +291,56 @@ const {
   getEditFilters: () => props.editFilters,
 })
 
+const visibleExpandedRowKeys = computed(() => paginatedData.value.flatMap(
+  (row) => row.rowKey && expandedRowKeys.value.has(row.rowKey) ? [row.rowKey] : [],
+))
+
+function onExpandChange(_row: DeviceRoutingEditRow, rows: DeviceRoutingEditRow[] | boolean) {
+  if (!Array.isArray(rows)) return
+  for (const row of paginatedData.value) {
+    if (row.rowKey) expandedRowKeys.value.delete(row.rowKey)
+  }
+  for (const row of rows) {
+    if (row.rowKey) expandedRowKeys.value.add(row.rowKey)
+  }
+}
+
+function applyServerErrors(errors: RoutingFieldErrors) {
+  const invalidRows = applyRoutingServerErrors(errors)
+  const [firstInvalidRow] = invalidRows
+  if (!firstInvalidRow) return false
+
+  signalNameFilterRaw.value = ''
+  signalNameFilter.value = ''
+  void nextTick(() => {
+    const index = filteredPoints.value.indexOf(firstInvalidRow)
+    if (index >= 0) currentPage.value = Math.floor(index / pageSize.value) + 1
+  })
+  for (const row of invalidRows) {
+    if (row.rowKey && isEnumPoint(row) &&
+        Object.keys(row.serverErrors ?? {}).some((field) => field.startsWith('enumData'))) {
+      expandedRowKeys.value.add(row.rowKey)
+    }
+  }
+  return true
+}
+
+function getPointError(row: DeviceRoutingEditRow, columnKey: string) {
+  if (!props.isEditing || columnKey !== 'point_name') return ''
+  const errors = row.serverErrors ?? {}
+  if (isEnumPoint(row)) return errors.point ?? ''
+  return Object.entries(errors)
+    .filter(([field]) => field !== 'routing')
+    .map(([, message]) => message)
+    .join(' · ')
+}
+
 watch(
   () => ({ points: props.points, isEditing: props.isEditing }),
   (val) => {
     if (!Array.isArray(val.points)) return
 
+    expandedRowKeys.value.clear()
     editPoints.value = val.points.map((item) => cloneDeviceRoutingEditRow(item))
 
     if (val.isEditing) {
@@ -309,15 +401,13 @@ const handleExport = async () => {
 
 defineExpose({
   getEditedData,
+  getEnumDataEdits,
+  applyServerErrors,
   clearImportedFileName,
   clearSignalNameFilter: () => {
     signalNameFilter.value = ''
   },
-  hasInvalid: () => {
-    return Array.isArray(editPoints.value)
-      ? editPoints.value.some((p) => p && p.isInvalid === true)
-      : false
-  },
+  hasInvalid: () => editPoints.value.some((row) => !validateRoutingValidity(row)),
   hasChanges,
 })
 </script>

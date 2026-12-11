@@ -46,22 +46,14 @@ export function validatePointRow(point: PointInfo, ctx: PointValidationContext):
   return valid
 }
 
-export function validatePointField(
-  item: any,
-  field: string,
-  ctx: PointValidationContext,
-): string {
+export function validatePointField(item: any, field: string, ctx: PointValidationContext): string {
   switch (field) {
     case 'point_id': {
       const n = Number(item.point_id)
       if (!Number.isInteger(n) || n <= 0) return 'must positive integer'
       if (Number.isInteger(n) && n > 0 && Array.isArray(ctx.points)) {
         const duplicateCount = ctx.points.filter((p: any) => {
-          return (
-            p !== item &&
-            (p as any).rowStatus !== 'deleted' &&
-            Number(p.point_id) === n
-          )
+          return p !== item && (p as any).rowStatus !== 'deleted' && Number(p.point_id) === n
         }).length
         if (duplicateCount > 0) return 'duplicate point_id'
       }

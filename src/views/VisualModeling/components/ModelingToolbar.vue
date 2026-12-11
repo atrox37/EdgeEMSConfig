@@ -1,6 +1,5 @@
 <template>
   <div class="modeling-editor__header">
-    <PageTitle title="Topology Config" />
     <EditorToolbar
       :is-view-mode="isViewMode"
       :is-fullscreen="isFullscreen"
@@ -18,7 +17,6 @@
 
 <script setup lang="ts">
 import EditorToolbar from '@/components/common/EditorToolbar.vue'
-import PageTitle from '@/components/common/PageTitle.vue'
 
 defineProps<{
   isViewMode: boolean
@@ -38,11 +36,11 @@ defineEmits<{
 
 <style scoped lang="scss">
 .modeling-editor__header {
-  height: 64px;
-  padding: 0 20px;
+  flex-shrink: 0;
+  padding: 8px 20px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   border-bottom: 1px solid $border-color-gray-light;
 }
 </style>

@@ -1,9 +1,20 @@
 <template>
-  <FormDialog ref="dialogRef" title="Add Template" width="860px" dialog-class="create-template-dialog">
+  <FormDialog
+    ref="dialogRef"
+    title="Add Template"
+    width="860px"
+    dialog-class="create-template-dialog"
+  >
     <template #dialog-body>
       <el-tabs v-model="mode" class="create-tabs">
         <el-tab-pane label="By JSON" name="json">
-          <el-form ref="jsonFormRef" :model="form" :rules="jsonRules" label-width="120px" class="create-mode-form">
+          <el-form
+            ref="jsonFormRef"
+            :model="form"
+            :rules="jsonRules"
+            label-width="120px"
+            class="create-mode-form"
+          >
             <el-form-item label="JSON Content:" prop="json_text" required>
               <el-input
                 v-model="form.json_text"
@@ -25,7 +36,9 @@
                 class="json-import-hint__file-input"
                 @change="handleJsonFileChange"
               />
-              <span class="json-import-hint__link" @click="triggerJsonFileSelect">select a file</span>
+              <span class="json-import-hint__link" @click="triggerJsonFileSelect">
+                select a file
+              </span>
               to import JSON content (will overwrite the above content).
             </span>
           </div>
@@ -148,7 +161,7 @@ const channelRules: FormRules = {
 }
 
 const syncProtocolByChannel = (channelId: number | null) => {
-  const selectedChannel = props.channelOptions.find(channel => channel.id === Number(channelId))
+  const selectedChannel = props.channelOptions.find((channel) => channel.id === Number(channelId))
   if (!selectedChannel) {
     form.value.protocol = props.defaultProtocol || 'modbus_tcp'
     return
@@ -156,7 +169,11 @@ const syncProtocolByChannel = (channelId: number | null) => {
   form.value.protocol = selectedChannel.protocol || props.defaultProtocol || 'modbus_tcp'
 }
 
-const open = (payload?: { protocol?: string; channel_id?: number | null; mode?: 'json' | 'channel' }) => {
+const open = (payload?: {
+  protocol?: string
+  channel_id?: number | null
+  mode?: 'json' | 'channel'
+}) => {
   form.value = {
     name: '',
     description: '',
@@ -196,9 +213,15 @@ const handleSourceChannelChange = (channelId: number | null) => {
 
 const validateCurrentTab = async () => {
   if (mode.value === 'json') {
-    return await jsonFormRef.value?.validate().then(() => true).catch(() => false)
+    return await jsonFormRef.value
+      ?.validate()
+      .then(() => true)
+      .catch(() => false)
   }
-  return await channelFormRef.value?.validate().then(() => true).catch(() => false)
+  return await channelFormRef.value
+    ?.validate()
+    .then(() => true)
+    .catch(() => false)
 }
 
 const submit = async () => {
@@ -264,17 +287,17 @@ defineExpose({
   gap: 8px;
   margin-top: 12px;
   padding: 10px 12px;
-  background-color: #f5f7fa;
+  background-color: var(--vt-bg-body);
   border-radius: 6px;
   font-size: 13px;
-  color: #606266;
+  color: var(--vt-text-regular);
 
   :deep(.json-import-hint__icon) {
     flex-shrink: 0;
     margin-top: 1px;
     width: 16px;
     height: 16px;
-    color: #909399;
+    color: var(--vt-text-secondary);
   }
 
   .json-import-hint__text {

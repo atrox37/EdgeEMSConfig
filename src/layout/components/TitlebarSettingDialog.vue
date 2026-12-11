@@ -5,7 +5,7 @@
     width="560px"
     :append-to-body="false"
     dialog-class="titlebar-setting-dialog__modal"
-    style="height: 500px;"
+    style="height: 500px"
   >
     <template #dialog-body>
       <div class="titlebar-setting-dialog">

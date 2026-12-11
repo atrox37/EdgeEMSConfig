@@ -41,7 +41,7 @@ pub fn run() {
             }
 
             let _ = window.set_size(Size::Logical(LogicalSize {
-                width: 1270.0,
+                width: 1280.0,
                 height: 750.0,
             }));
             let _ = window.center();

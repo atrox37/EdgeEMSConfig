@@ -31,5 +31,3 @@ declare module 'vue' {
     $message: typeof ElMessage
   }
 }
-
-

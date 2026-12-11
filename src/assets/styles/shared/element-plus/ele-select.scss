@@ -1,0 +1,247 @@
+@use './_select-trigger.scss' as select-trigger;
+@use './_popper-glass.scss' as popper;
+
+// ============================================
+// Element Plus: Select / Dropdown
+// ============================================
+
+// ---------- Shared placeholders ----------
+%select-menu-item {
+  height: var(--vt-control-height);
+  padding: 0 var(--vt-select-option-padding);
+  color: var(--vt-text-primary);
+  font-size: var(--vt-font-size-base);
+  font-weight: 300;
+  line-height: var(--vt-control-height);
+  background-color: transparent;
+  cursor: pointer;
+
+  &:hover,
+  &.is-hovering {
+    background-color: var(--vt-bg-hover);
+  }
+
+  &.is-disabled {
+    color: var(--vt-text-disabled);
+    cursor: not-allowed;
+
+    &:hover {
+      color: var(--vt-text-disabled);
+      background-color: transparent;
+    }
+  }
+}
+
+%select-empty-loading {
+  padding: var(--vt-card-padding);
+  color: var(--vt-text-secondary);
+  font-size: var(--vt-font-size-sm);
+  text-align: center;
+}
+
+%select-group-title {
+  padding: var(--vt-spacing-sm) var(--vt-spacing-md);
+  color: var(--vt-text-secondary);
+  font-size: var(--vt-font-size-sm);
+  font-weight: var(--vt-font-weight-medium);
+  background-color: color-mix(in srgb, var(--vt-bg-input) 50%, transparent);
+  border-bottom: 1px solid var(--vt-border-color);
+}
+
+// ---------- Select trigger ----------
+.el-select.el-select {
+  --el-select-input-color: var(--vt-text-placeholder);
+  --el-select-input-focus-border-color: var(--vt-border-color);
+  --el-select-border-color-hover: var(--vt-border-color);
+  --el-select-disabled-border: var(--vt-border-color);
+  --el-select-disabled-color: var(--vt-text-disabled);
+  --el-select-close-hover-color: var(--vt-text-regular);
+  --el-select-dropdown-bg-color: var(--vt-picker-popper-bg);
+  --el-select-option-hover-background: var(--vt-bg-hover);
+  --el-select-option-selected-text-color: var(--vt-text-primary);
+
+  @include select-trigger.vt-el-select-trigger;
+
+  // Keep the selected value and option text inside the trigger/dropdown width.
+  // Element Plus calculates the popper width from the trigger when
+  // `fit-input-width` is enabled on the component.
+  .el-select__selected-item,
+  .el-select__placeholder,
+  .el-select__input {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// ---------- Select dropdown (teleported) ----------
+.el-select__popper.el-popper.is-light {
+  @include popper.vt-popper-glass;
+  padding: 0;
+  max-width: calc(100vw - 2 * var(--vt-select-dropdown-viewport-gap));
+
+  .el-select-dropdown {
+    padding: 0;
+    overflow: hidden;
+    box-shadow: none;
+    border-radius: 0;
+
+    // ElScrollbar owns scrolling. Hide its native track; retain the custom bar
+    // only when content actually overflows.
+    .el-select-dropdown__wrap {
+      max-height: min(
+        var(--vt-select-dropdown-max-height),
+        calc(100dvh - var(--vt-control-height) - 2 * var(--vt-select-dropdown-viewport-gap))
+      );
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
+    }
+
+    .el-scrollbar {
+      --el-scrollbar-bg-color: var(--vt-scrollbar-thumb);
+      --el-scrollbar-hover-bg-color: var(--vt-scrollbar-thumb-hover);
+      --el-scrollbar-opacity: 1;
+      --el-scrollbar-hover-opacity: 1;
+    }
+
+    .el-scrollbar__bar.is-vertical {
+      width: var(--vt-select-scrollbar-width);
+    }
+
+    .el-scrollbar__bar.is-horizontal {
+      display: none;
+    }
+
+    .el-select-dropdown__list {
+      margin: 0;
+      padding: 0;
+
+      .el-select-dropdown__item {
+        @extend %select-menu-item;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        .select-option-text {
+          display: block;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        &.selected,
+        &.is-selected {
+          color: var(--vt-text-primary);
+          background-color: var(--vt-bg-hover);
+        }
+      }
+    }
+
+    .el-select-dropdown__empty,
+    .el-select-dropdown__loading {
+      @extend %select-empty-loading;
+    }
+
+    .el-select-group__wrap {
+      .el-select-group__title {
+        @extend %select-group-title;
+      }
+
+      .el-select-group__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+    }
+  }
+
+  .el-popper__arrow,
+  .el-popper__arrow::before {
+    display: none;
+  }
+}
+
+// ---------- Dropdown menu (teleported) ----------
+.el-dropdown__popper.is-light {
+  @include popper.vt-popper-glass;
+  padding: 0;
+
+  .el-dropdown__list {
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+
+    .el-dropdown-menu {
+      min-width: 150px;
+      max-height: 320px;
+      margin: 0;
+      padding: 20px 10px;
+      overflow-y: auto;
+      border-radius: 0;
+      background-color: transparent;
+      box-shadow: none;
+
+      .el-dropdown-menu__item {
+        display: flex;
+        align-items: center;
+        margin: 10px 0;
+        padding: 0 10px;
+        color: var(--vt-text-primary);
+        font-family: var(--vt-font-family-base);
+        font-size: var(--vt-font-size-base);
+        font-weight: var(--vt-font-weight-medium);
+        background-color: transparent;
+        border: 1px solid transparent;
+
+        &:first-child {
+          margin-top: 0;
+        }
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+
+        &:hover {
+          background-color: var(--vt-bg-hover);
+        }
+
+        &.selected,
+        &.is-active {
+          color: var(--vt-text-primary);
+          background-color: var(--vt-bg-hover);
+        }
+
+        &.is-disabled {
+          color: var(--vt-text-disabled);
+          cursor: not-allowed;
+
+          &:hover {
+            color: var(--vt-text-disabled);
+            background-color: transparent;
+          }
+        }
+      }
+    }
+  }
+
+  > .el-popper__arrow {
+    top: -5px;
+
+    &::before {
+      background-color: var(--vt-dialog-fixed-bg);
+      border-color: var(--vt-border-color-dashed);
+      border-width: 1px;
+      border-right: none;
+      border-bottom: none;
+      border-radius: 0;
+    }
+  }
+}

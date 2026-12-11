@@ -1,19 +1,15 @@
 <template>
   <div class="protocol-params">
     <el-form-item label="Device:" class="protocol-params__item" prop="parameters.device">
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).device || '-'
-      }}</span>
-      <el-input
-        v-else
-        v-model="(form.parameters as any).device"
-        placeholder="e.g. can0"
-      />
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).device || '-' }}
+      </span>
+      <el-input v-else v-model="(form.parameters as any).device" placeholder="e.g. can0" />
     </el-form-item>
     <el-form-item label="Bitrate:" class="protocol-params__item" prop="parameters.bitrate">
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).bitrate
-      }}</span>
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).bitrate }}
+      </span>
       <el-input-number
         v-else
         v-model="(form.parameters as any).bitrate"
@@ -24,10 +20,14 @@
         placeholder="e.g. 250000"
       />
     </el-form-item>
-    <el-form-item label="Connect Timeout (ms):" class="protocol-params__item" prop="parameters.connect_timeout_ms">
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).connect_timeout_ms
-      }}</span>
+    <el-form-item
+      label="Connect Timeout (ms):"
+      class="protocol-params__item"
+      prop="parameters.connect_timeout_ms"
+    >
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).connect_timeout_ms }}
+      </span>
       <el-input-number
         v-else
         v-model="(form.parameters as any).connect_timeout_ms"
@@ -38,10 +38,14 @@
         placeholder="e.g. 3000"
       />
     </el-form-item>
-    <el-form-item label="Data Read Interval (ms):" class="protocol-params__item" prop="parameters.data_read_interval_ms">
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).data_read_interval_ms
-      }}</span>
+    <el-form-item
+      label="Data Read Interval (ms):"
+      class="protocol-params__item"
+      prop="parameters.data_read_interval_ms"
+    >
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).data_read_interval_ms }}
+      </span>
       <el-input-number
         v-else
         v-model="(form.parameters as any).data_read_interval_ms"
@@ -52,10 +56,14 @@
         placeholder="e.g. 1000"
       />
     </el-form-item>
-    <el-form-item label="Read Timeout (ms):" class="protocol-params__item" prop="parameters.read_timeout_ms">
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).read_timeout_ms
-      }}</span>
+    <el-form-item
+      label="Read Timeout (ms):"
+      class="protocol-params__item"
+      prop="parameters.read_timeout_ms"
+    >
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).read_timeout_ms }}
+      </span>
       <el-input-number
         v-else
         v-model="(form.parameters as any).read_timeout_ms"
@@ -66,10 +74,14 @@
         placeholder="e.g. 3000"
       />
     </el-form-item>
-    <el-form-item label="Retry Interval (ms):" class="protocol-params__item" prop="parameters.retry_interval_ms">
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).retry_interval_ms
-      }}</span>
+    <el-form-item
+      label="Retry Interval (ms):"
+      class="protocol-params__item"
+      prop="parameters.retry_interval_ms"
+    >
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).retry_interval_ms }}
+      </span>
       <el-input-number
         v-else
         v-model="(form.parameters as any).retry_interval_ms"
@@ -80,10 +92,14 @@
         placeholder="e.g. 2000"
       />
     </el-form-item>
-    <el-form-item label="RX Poll Interval (ms):" class="protocol-params__item" prop="parameters.rx_poll_interval_ms">
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).rx_poll_interval_ms
-      }}</span>
+    <el-form-item
+      label="RX Poll Interval (ms):"
+      class="protocol-params__item"
+      prop="parameters.rx_poll_interval_ms"
+    >
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).rx_poll_interval_ms }}
+      </span>
       <el-input-number
         v-else
         v-model="(form.parameters as any).rx_poll_interval_ms"
@@ -101,9 +117,7 @@
 const requiredMsg = (name: string) => `${name} is required`
 
 export const validationRules: Record<string, any[]> = {
-  'parameters.device': [
-    { required: true, message: requiredMsg('Device'), trigger: 'blur' },
-  ],
+  'parameters.device': [{ required: true, message: requiredMsg('Device'), trigger: 'blur' }],
   'parameters.bitrate': [
     { required: true, message: requiredMsg('Bitrate'), trigger: 'blur' },
     {

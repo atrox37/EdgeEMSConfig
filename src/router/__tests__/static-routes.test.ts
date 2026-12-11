@@ -34,7 +34,9 @@ describe('Static Routes', () => {
 
   it('should contain channelConfiguration route', () => {
     const mainRoute = staticRoutes.find((route) => route.path === '/')
-    const channelRoute = mainRoute?.children?.find((route) => route.path === '/channelConfiguration')
+    const channelRoute = mainRoute?.children?.find(
+      (route) => route.path === '/channelConfiguration',
+    )
     expect(channelRoute).toBeDefined()
     expect(channelRoute?.name).toBe('channelConfiguration')
   })

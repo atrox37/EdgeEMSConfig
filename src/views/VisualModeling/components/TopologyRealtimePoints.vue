@@ -1,70 +1,50 @@
 <template>
   <section
     class="topology-realtime nodrag"
-    :class="{ 'topology-realtime--capped': maxVisible != null }"
-    :style="capStyle"
     aria-label="Realtime data"
   >
-    <div v-if="card.loading" class="topology-realtime__message">
-      Loading data…
-    </div>
-    <div
-      v-else-if="card.error"
-      class="topology-realtime__message topology-realtime__error"
-    >
+    <div v-if="card.loading" class="topology-realtime__message">Loading data…</div>
+    <div v-else-if="card.error" class="topology-realtime__message topology-realtime__error">
       <span>Could not load display points</span>
-      <button type="button" @click.stop="context?.retryProduct(productName)">
-        Retry
-      </button>
+      <button type="button" @click.stop="context?.retryProduct(productName)">Retry</button>
     </div>
-    <template v-else-if="card.points.length">
+    <template v-else-if="visiblePoints.length">
       <dl class="topology-realtime__list">
-        <div
-          v-for="point in card.points"
-          :key="point.id"
-          class="topology-realtime__row"
-        >
+        <div v-for="point in visiblePoints" :key="point.id" class="topology-realtime__row">
           <dt :title="point.name">{{ point.name }}</dt>
           <dd
             :class="{ 'is-missing': point.value === '--' }"
             :title="`${point.value} ${point.unit}`.trim()"
           >
             <span class="topology-realtime__value">{{ point.value }}</span>
-            <span v-if="point.unit" class="topology-realtime__unit">{{
-              point.unit
-            }}</span>
+            <span v-if="point.unit" class="topology-realtime__unit">{{ point.unit }}</span>
           </dd>
         </div>
       </dl>
-      <p v-if="!instanceId" class="topology-realtime__hint">
-        No instance bound
-      </p>
+      <p v-if="!instanceId" class="topology-realtime__hint">No instance bound</p>
     </template>
-    <div v-else class="topology-realtime__message">
-      No default display points
-    </div>
+    <div v-else class="topology-realtime__message">No default display points</div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from "vue";
-import { TOPOLOGY_REALTIME_KEY } from "../topologyRealtime";
+import { computed, inject } from 'vue'
+import { TOPOLOGY_REALTIME_KEY } from '../topologyRealtime'
 
 const props = defineProps<{
-  productName: string;
-  instanceId?: number | null;
-  maxVisible?: number;
-}>();
-const capStyle = computed(() =>
-  props.maxVisible == null
-    ? undefined
-    : { "--topology-realtime-rows": String(props.maxVisible) },
-);
-const context = inject(TOPOLOGY_REALTIME_KEY, undefined);
+  productName: string
+  instanceId?: number | null
+  maxVisible?: number
+}>()
+const context = inject(TOPOLOGY_REALTIME_KEY, undefined)
 const card = computed(
-  () =>
-    context?.getCardData(props) ?? { points: [], loading: false, error: false },
-);
+  () => context?.getCardData(props) ?? { points: [], loading: false, error: false },
+)
+const visiblePoints = computed(() =>
+  props.maxVisible == null
+    ? card.value.points
+    : card.value.points.slice(0, Math.max(0, Math.floor(props.maxVisible))),
+)
 </script>
 
 <style scoped lang="scss">
@@ -110,22 +90,6 @@ const card = computed(
   }
 }
 
-.topology-realtime--capped .topology-realtime__list {
-  max-height: calc(var(--topology-realtime-rows) * 28px);
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.topology-realtime--capped .topology-realtime__row {
-  height: 28px;
-  box-sizing: border-box;
-  align-items: center;
-  padding-top: 0;
-  padding-bottom: 0;
-}
-.topology-realtime--capped .topology-realtime__row dd {
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
 .topology-realtime__row dd.is-missing {
   color: $table-empty-color;
 }

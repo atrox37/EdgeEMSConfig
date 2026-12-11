@@ -164,6 +164,12 @@ export function useChannelPointsTablesHost(options: UseChannelPointsTablesHostOp
   const pointsData = ref<PointInfoResponse>(emptyPointsData())
   const originalPointsData = ref<PointInfoResponse>(emptyPointsData())
   const pageId = ref('')
+  /**
+   * 本页点表数据自己的加载态。
+   * 不用 globalStore.loading：那是「全站任意请求在途」的并集，
+   * 后台轮询/告警刷新都会点亮它，导致无关的转圈和表格重挂载。
+   */
+  const pointsLoading = ref(false)
 
   const getTableInstance = (tab: ChannelTabName) => channelTabsRef.value?.getTableInstance(tab)
   const resetPublishForTab = (tab: ChannelTabName) => channelTabsRef.value?.resetPublishForTab(tab)
@@ -207,6 +213,7 @@ export function useChannelPointsTablesHost(options: UseChannelPointsTablesHostOp
   const getHasChanges = () => anyTableInstance((instance) => instance.hasChanges?.())
 
   const refreshPointsBaseline = async () => {
+    pointsLoading.value = true
     try {
       const res = await getPointsTables(channelId.value)
       if (res.success) {
@@ -215,6 +222,8 @@ export function useChannelPointsTablesHost(options: UseChannelPointsTablesHostOp
       }
     } catch {
       console.error('Failed to refresh points baseline')
+    } finally {
+      pointsLoading.value = false
     }
   }
 
@@ -489,6 +498,7 @@ export function useChannelPointsTablesHost(options: UseChannelPointsTablesHostOp
     pointsData,
     originalPointsData,
     pageId,
+    pointsLoading,
     getHasChanges,
     handleEdit,
     handleSubmit,

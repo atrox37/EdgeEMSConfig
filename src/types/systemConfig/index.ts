@@ -138,12 +138,6 @@ export interface HisConfigResponse {
   [key: string]: any
 }
 
-export interface InstSyncResponse {
-  success: boolean
-  message: string
-  data?: { msgId: string }
-}
-
 export type ConfigVersionOrigin =
   | 'initial'
   | 'manual_backup'

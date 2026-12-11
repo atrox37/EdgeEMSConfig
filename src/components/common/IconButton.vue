@@ -1,5 +1,11 @@
 <template>
-  <el-button :type="type" class="icon-button" :class="customClass" :loading="loading" @click="handleClick">
+  <el-button
+    :type="type"
+    class="icon-button"
+    :class="customClass"
+    :loading="loading"
+    @click="handleClick"
+  >
     <AppIcon v-if="isIconifyName" :name="icon" className="icon-button__icon" :class="iconClass" />
     <img v-else :src="icon" class="icon-button__icon" :class="iconClass" />
     {{ text }}
@@ -40,7 +46,6 @@ const handleClick = () => {
 </script>
 
 <style scoped lang="scss">
-
 .voltage-class {
   display: flex;
   align-items: center;

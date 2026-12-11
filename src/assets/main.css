@@ -1,7 +1,10 @@
+@import './styles/ems-colors.css';
+@import './styles/ems-components.css';
 @import './styles/tokens.css';
-@import './styles/element/css-vars.css';
+@import './styles/shared/element-plus/css-vars.css';
 @import './styles/base.css';
-/* @import './styles/patterns.css'; */
+@import './styles/shared/patterns.css';
+@import './styles/patterns.css';
 @import './styles/fonts/index.scss';
 @import './styles/element/index.scss';
 @import './styles/vueflow.scss';
@@ -37,7 +40,7 @@ body {
   height: 100vh;
   margin: 0;
   padding: 0;
-  color: #000000; /* 黑色文字 */
+  color: var(--vt-text-primary);
   transition:
     color 0.5s,
     background-color 0.5s;
@@ -103,69 +106,4 @@ ol {
   margin: 0;
   padding: 0;
   font-weight: normal;
-}
-
-
-
-/* 变量浮层样式（全局） */
-.node-vars-bubble-fixed {
-  background: rgba(255, 255, 255, 0.95); /* 白色背景 */
-  border: 1px solid rgba(200, 200, 200, 0.5); /* 浅灰色边框 */
-  border-radius: 6px;
-  padding: 8px 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  width: 250px;
-  max-height: 300px;
-  overflow-y: auto;
-  pointer-events: none;
-  z-index: 99999;
-}
-
-.node-vars-bubble__row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.node-vars-bubble__row+.node-vars-bubble__row {
-  margin-top: 6px;
-}
-
-.node-vars-bubble__left {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  flex: 1;
-  width: calc(100% - 100px);
-}
-
-.node-vars-bubble__left .var-item {
-  font-size: 12px;
-  color: #000000; /* 黑色文字 */
-  opacity: 0.9;
-  word-break: break-word;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  white-space: normal;
-  line-height: 1.4;
-}
-
-.node-vars-bubble__right {
-  font-size: 12px;
-  color: #000000; /* 黑色文字 */
-  opacity: 0.95;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  flex-shrink: 0;
-  width: 80px;
-  text-align: right;
-}
-
-.node-vars-bubble__unit {
-  font-size: 10px;
-  color: rgba(255, 105, 0, 0.8); /* 橙色单位文字 */
-  opacity: 0.8;
 }

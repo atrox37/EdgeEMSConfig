@@ -8,28 +8,28 @@
     width: 200px;
     height: 200px;
     padding: 0;
-    background: #fff7f2;
-    border: 1px solid #e5e7eb !important;
+    background: var(--vt-bg-body);
+    border: 1px solid var(--vt-border-color) !important;
     border-radius: 8px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
     overflow: hidden;
   }
 
   .vue-flow__minimap-mask {
-    fill: #ffffff;
-    stroke: #ff6900;
+    fill: var(--vt-bg-body);
+    stroke: var(--vt-color-primary);
     stroke-width: 10px;
   }
 
   .vue-flow__minimap-node {
-    fill: #edf4ff;
-    stroke: #2878ff;
+    fill: var(--vt-table-fixed-bg);
+    stroke: var(--vt-topology-edge);
     stroke-width: 1px;
   }
 
   .vue-flow__edge-path {
     fill: none !important;
-    stroke: #b3cefa !important;
+    stroke: var(--vt-topology-edge) !important;
     stroke-width: 3px !important;
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -72,13 +72,13 @@
 
   &.modeling-editor__flow--view .vue-flow__edge.selected .vue-flow__edge-path {
     stroke-width: 3px !important;
-    stroke: #b3cefa !important;
+    stroke: var(--vt-topology-edge) !important;
     filter: none !important;
   }
 
   .vue-flow__edge.selected .vue-flow__edge-path {
     stroke-width: 6px !important;
-    stroke: #035def !important;
+    stroke: var(--vt-topology-edge-active) !important;
     filter: none;
   }
 }
@@ -152,8 +152,8 @@
   align-items: center;
   width: 200px;
   height: 44px;
-  background: #ffffff;
-  border: 1px solid #eeeeee;
+  background: var(--vt-bg-page);
+  border: 1px solid var(--vt-border-color);
   border-radius: 10px;
   box-shadow: 0 6px 12px 0 #0000000d;
 }
@@ -168,14 +168,14 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #333333;
+  color: var(--vt-text-primary);
   cursor: pointer;
 }
 
 .flow-control-button:hover,
 .flow-control-button:active,
 .flow-control-button.is-active {
-  background: #e8e8f3;
+  background: var(--vt-bg-elevated);
 }
 
 .flow-control-button__icon {
@@ -188,13 +188,15 @@
   width: 1px;
   height: 24px;
   margin: 0 4px;
-  background: #e5e7eb;
+  background: var(--vt-border-color);
 }
 
 .flow-control-zoom {
   min-width: 48px;
-  color: #333333;
+  color: var(--vt-text-primary);
   font-size: 16px;
   line-height: 1;
   text-align: center;
 }
+
+.flow-control-button__icon { filter: var(--vt-chrome-icon-filter); }

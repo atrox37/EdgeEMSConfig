@@ -169,6 +169,9 @@ export default function useDragAndDrop() {
 // 简单深拷贝，保证初始化不污染 cardCategories 源数据
 function deepClone<T>(obj: T): T {
   try {
+    // structuredClone 在旧运行时可能缺失，这是特性探测后的回退路径
+    // （该行本身类型合法，故不能用 @ts-expect-error，否则会报 "Unused directive"）
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     if (typeof structuredClone === 'function') return structuredClone(obj)
   } catch {}

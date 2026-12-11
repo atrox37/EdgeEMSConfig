@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { staticRoutes } from './static-routes'
 
 export const router = createRouter({
-  history: createWebHistory( '/'),
+  history: createWebHistory('/'),
   routes: staticRoutes,
 })
 

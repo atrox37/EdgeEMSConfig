@@ -33,7 +33,8 @@
           {{ message }}
         </li>
       </ul>
-    </div>  </el-popover>
+    </div>
+  </el-popover>
 </template>
 
 <script setup lang="ts">
@@ -62,7 +63,7 @@ defineProps<{
   width: 10px;
   height: 10px;
   border-radius: 999px;
-  box-shadow: 0 0 0 2px #ffffff;
+  box-shadow: 0 0 0 2px var(--vt-bg-page);
 }
 
 .topology-node-status-badge--ok .topology-node-status-badge__dot {
@@ -81,7 +82,7 @@ defineProps<{
 <style lang="scss">
 .topology-node-status-tooltip.el-popover.el-popper {
   padding: 12px 14px;
-  border: 1px solid #e8edf5;
+  border: 1px solid var(--vt-border-color);
   border-radius: 8px;
   box-shadow: 0 8px 20px rgba(15, 31, 61, 0.12);
 }
@@ -120,20 +121,20 @@ defineProps<{
 }
 
 .topology-node-status-tooltip__content--ok .topology-node-status-tooltip__title {
-  color: #027a48;
+  color: #a6e992;
 }
 
 .topology-node-status-tooltip__content--ok .topology-node-status-tooltip__summary {
-  color: #027a48;
+  color: #a6e992;
   background: rgba(18, 183, 106, 0.1);
 }
 
 .topology-node-status-tooltip__content--warning .topology-node-status-tooltip__title {
-  color: #b54708;
+  color: #ffca82;
 }
 
 .topology-node-status-tooltip__content--warning .topology-node-status-tooltip__issues {
-  color: #b54708;
+  color: #ffca82;
   background: rgba(247, 144, 9, 0.12);
 
   li::marker {
@@ -142,11 +143,11 @@ defineProps<{
 }
 
 .topology-node-status-tooltip__content--error .topology-node-status-tooltip__title {
-  color: #b42318;
+  color: #ff9c9d;
 }
 
 .topology-node-status-tooltip__content--error .topology-node-status-tooltip__issues {
-  color: #b42318;
+  color: #ff9c9d;
   background: rgba(240, 68, 56, 0.1);
 
   li::marker {

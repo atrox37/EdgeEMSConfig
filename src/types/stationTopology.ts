@@ -13,7 +13,6 @@ export interface StationTopology {
 export interface StationTopologySavePayload {
   station_id: string
   station_name: string
-  description?: string
   flow_json: ModelFlowData
 }
 

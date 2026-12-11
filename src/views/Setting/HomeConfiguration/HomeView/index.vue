@@ -1,6 +1,5 @@
 <template>
   <div class="voltage-class home" :class="{ 'home--editing': props.isEditing }">
-    <!-- <EnergyBgCopy></EnergyBgCopy> -->
     <div class="home-left">
       <div class="home-left-top">
         <div
@@ -19,19 +18,16 @@
         </div>
       </div>
       <div class="home-left-middle">
-        <!-- <img :src="tuopuSvg" alt="">
-          -->
         <HomeBg
           :data="tuopuData"
           :isEditing="props.isEditing"
-          :pointIndexMap="props.pointIndexMap"
           :pointConfigs="props.pointConfigs"
           @metricClick="(p) => onCardClick(p.id, p.title)"
         />
       </div>
       <div class="home-left-bottom">
         <div class="home-left-LineChart">
-          <ModuleCard title="Power Curve">
+          <ModuleCard class="vt-module-panel" title="Power Curve">
             <LineChart
               :xAxiosOption="xAxiosOption"
               :yAxiosOption="lineChartYAxiosOption"
@@ -40,7 +36,7 @@
           </ModuleCard>
         </div>
         <div class="home-left-EnergyChart">
-          <ModuleCard title="Energy Chart">
+          <ModuleCard class="vt-module-panel" title="Energy Chart">
             <StackedBarChart
               :xAxiosOption="xAxiosOption"
               :yAxiosOption="yAxiosOption"
@@ -52,7 +48,7 @@
     </div>
     <div class="home-right">
       <div class="home-station">
-        <ModuleCard title="Station infomation">
+        <ModuleCard class="vt-module-panel" title="Station Information">
           <div class="home-stationList">
             <div v-for="item in stationInfoList" :key="item.pointId" class="home-stationItem">
               <div
@@ -72,80 +68,41 @@
         </ModuleCard>
       </div>
       <div class="home-device">
-        <ModuleCard title="Device infomation">
-          <!-- <div class="home-deviceValue">
-              <div class="home-deviceValue-item" v-for="item in deviceInfoList" :key="item.title">
-                <span class="deviceValue-item-title">{{ item.title }}:</span>
-                <span class="deviceValue-item-value">{{ item.value }}</span>
-                &nbsp;
-                <span class="deviceValue-item-unit">{{ item.unit }}</span>
-              </div>
-            </div> -->
-          <div class="home-decice-Carousel">
-            <el-carousel
-              ref="carouselRef"
-              :autoplay="false"
-              arrow="never"
-              indicator-position="none"
-              style="width: 100%; height: 100%"
-            >
-              <el-carousel-item
-                v-for="(item, index) in deviceInfoList"
-                :key="index"
-                style="width: 100%; height: 100%"
+        <ModuleCard class="vt-module-panel" title="Device Information">
+          <template #extra>
+            <span class="home-device-health__total">{{ deviceHealthTotal }} devices</span>
+          </template>
+          <div class="home-device-health">
+            <ul class="home-device-health__groups">
+              <li
+                v-for="group in deviceHealthGroups"
+                :key="group.label"
+                class="home-device-health__group"
               >
-                <div class="home-decice-Carousel-item">
-                  <div class="home-deviceValue">
-                    <div
-                      class="home-deviceValue-item"
-                      v-for="dataItem in item.data"
-                      :key="dataItem.title"
-                      :class="{
-                        'edit-ring': props.isEditing && isDeviceMetricConfigurable(dataItem.title),
-                        'edit-ring--device': props.isEditing && isDeviceMetricConfigurable(dataItem.title),
-                        'edit-ring--device-left': props.isEditing && dataItem.title === 'P',
-                        'edit-ring--device-right': props.isEditing && dataItem.title === 'U',
-                      }"
-                      @click="onDeviceMetricClick(item.name, dataItem.title, dataItem.pointId)"
-                    >
-                      <span class="deviceValue-item-title">{{
-                        getPointLabel(String(dataItem.pointId), dataItem.title)
-                      }}:</span>
-                      <span class="deviceValue-item-value">{{ dataItem.value }}</span>
-                      &nbsp;
-                      <span class="deviceValue-item-unit">{{
-                        getPointUnit(String(dataItem.pointId), dataItem.unit)
-                      }}</span>
-                    </div>
-                  </div>
-                  <img :src="item.icon" />
-                  <div class="item-name">{{ item.name }}</div>
-                </div>
-              </el-carousel-item>
-            </el-carousel>
-
-            <!-- 自定义左右切换按钮 -->
-            <div class="custom-carousel-controls">
-              <div class="custom-arrow custom-arrow-left" @click="handlePrev">
-                <img :src="arrowLeftImg" alt="Previous" />
-              </div>
-              <div class="custom-arrow custom-arrow-right" @click="handleNext">
-                <img :src="arrowRightImg" alt="Next" />
-              </div>
-            </div>
+                <span class="home-device-health__glyph">
+                  <img :src="group.icon" alt="" />
+                </span>
+                <span class="home-device-health__label">{{ group.label }}</span>
+                <span class="home-device-health__dots">
+                  <span
+                    v-for="(state, index) in group.states"
+                    :key="`${group.label}-${index}`"
+                    class="home-device-health__dot"
+                    :class="`is-${state}`"
+                  />
+                </span>
+                <span class="home-device-health__count">
+                  <strong>{{ group.connected }}</strong>/{{ group.total }}
+                </span>
+              </li>
+            </ul>
           </div>
         </ModuleCard>
       </div>
-      <div class="home-alters">
-        <ModuleCard title="Alters infomation">
-          <div class="home-altersList">
-            <!-- <div class="home-altersItem" v-for="item in alterInfoList" :key="item.id">
-              <div class="alters__item-name">{{ item.deviceName }}</div>
-              <img v-if="item.alterLevel == 'Critical Alarm'" :src="alterL1" class="alters__item-icon" />
-              <img v-else-if="item.alterLevel == 'Warning Alarm'" :src="alterL2" class="alters__item-icon" />
-              <img v-else-if="item.alterLevel == 'Info Alarm'" :src="alterL3" class="alters__item-icon" />
-              <div class="alters__item-msg">{{ item.alterMsg }}</div>
-            </div> -->
+      <div class="home-alarms">
+        <ModuleCard class="vt-module-panel" title="Alarm Information">
+          <div class="home-alarmsList">
+            <div class="home-alarmsEmpty">No current alarms</div>
           </div>
         </ModuleCard>
       </div>
@@ -155,6 +112,7 @@
 
 <script setup lang="ts">
 import type { EnergyCard } from '@/types/home'
+import { computed, reactive } from 'vue'
 
 import ModuleCard from '@/components/card/ModuleCard.vue'
 import StackedBarChart from '@/components/charts/StackedBarChart.vue'
@@ -164,14 +122,11 @@ import LineChart from '@/components/charts/lineChart.vue'
 // import alterL2 from '@/assets/icons/home-alter-L2.svg'
 // import alterL3 from '@/assets/icons/home-alter-L3.svg'
 
-import arrowLeftImg from '@/assets/icons/arrow-left.svg'
-import arrowRightImg from '@/assets/icons/arrow-right.svg'
-
-import devicePV from '@/assets/icons/device-pv.svg'
-import deviceDiesel from '@/assets/icons/device-diesel.svg'
-// import deviceBMS from '@/assets/icons/device-BMS.svg'
-// import devicePCS from '@/assets/icons/device-PCS.svg'
-import deviceBattery from '@/assets/icons/device-battery.svg'
+import deviceHybridInverter from '@/assets/images/device-HybridInverter.png'
+import deviceBattery from '@/assets/images/device-Battery.png'
+import deviceDiesel from '@/assets/images/device-Diesel.png'
+import deviceMeter from '@/assets/images/device-Meter.png'
+import deviceLoad from '@/assets/images/device-ThreePhaseLoad.png'
 
 import iconPvEnergy from '@/assets/icons/icon-pv-energy.svg'
 import iconDieselEnergy from '@/assets/icons/icon-diesel-energy.svg'
@@ -188,7 +143,6 @@ import { HOMEPAGE_POINT_IDS } from '@/types/homeConfiguration'
 const props = withDefaults(
   defineProps<{
     isEditing?: boolean
-    pointIndexMap?: Record<string, number>
     pointConfigs?: Record<string, { label: string; unit: string; icon?: string }>
   }>(),
   {
@@ -232,24 +186,8 @@ const getPointIcon = (id: string, fallback: string): string => {
   return fallback
 }
 
-const isDeviceMetricConfigurable = (title: string): boolean => {
-  return title === 'P' || title === 'U'
-}
-
-const onDeviceMetricClick = (deviceName: string, metricTitle: string, pointId: number) => {
-  if (!props.isEditing) return
-  if (!isDeviceMetricConfigurable(metricTitle)) return
-  emit('cardClick', { id: String(pointId), title: `${deviceName} ${metricTitle}` })
-}
-
 const buildPointRecords = () => {
   const points: PointRecord[] = []
-
-  const deviceIconMap: Record<string, string> = {
-    PV: 'device-pv',
-    'Diesel Generator': 'device-diesel',
-    ESS: 'device-battery',
-  }
 
   for (const item of energyDashboardList) {
     points.push({
@@ -271,101 +209,174 @@ const buildPointRecords = () => {
     })
   }
 
-  for (const device of deviceInfoList as any[]) {
-    const deviceIcon = deviceIconMap[device.name] ?? ''
-    for (const m of device.data as any[]) {
-      if (!isDeviceMetricConfigurable(m.title)) continue
-      points.push({
-        id: String(m.pointId),
-        module: 'Device Information',
-        context: String(device.name),
-        defaultLabel: String(m.title),
-        defaultUnit: String(m.unit ?? ''),
-        defaultIcon: deviceIcon || undefined,
-      })
-    }
-  }
-
   points.push(
-    { id: String(HOMEPAGE_POINT_IDS.TOPOLOGY_PV_FIRST), module: 'Topology', context: 'PV', defaultLabel: 'P', defaultUnit: 'kw' },
-    { id: String(HOMEPAGE_POINT_IDS.TOPOLOGY_LOAD_FIRST), module: 'Topology', context: 'Load', defaultLabel: 'P', defaultUnit: 'kw' },
-    { id: String(HOMEPAGE_POINT_IDS.TOPOLOGY_DIESEL_FIRST), module: 'Topology', context: 'Diesel', defaultLabel: 'P', defaultUnit: 'kw' },
-    { id: String(HOMEPAGE_POINT_IDS.TOPOLOGY_DIESEL_SECOND), module: 'Topology', context: 'Diesel', defaultLabel: 'Oil', defaultUnit: '%' },
-    { id: String(HOMEPAGE_POINT_IDS.TOPOLOGY_ESS_FIRST), module: 'Topology', context: 'ESS', defaultLabel: 'P', defaultUnit: 'kw' },
-    { id: String(HOMEPAGE_POINT_IDS.TOPOLOGY_ESS_SECOND), module: 'Topology', context: 'ESS', defaultLabel: 'SOC', defaultUnit: '%' },
+    {
+      id: String(HOMEPAGE_POINT_IDS.TOPOLOGY_PV_FIRST),
+      module: 'Topology',
+      context: 'PV',
+      defaultLabel: 'P',
+      defaultUnit: 'kw',
+    },
+    {
+      id: String(HOMEPAGE_POINT_IDS.TOPOLOGY_LOAD_FIRST),
+      module: 'Topology',
+      context: 'Load',
+      defaultLabel: 'P',
+      defaultUnit: 'kw',
+    },
+    {
+      id: String(HOMEPAGE_POINT_IDS.TOPOLOGY_DIESEL_FIRST),
+      module: 'Topology',
+      context: 'Diesel',
+      defaultLabel: 'P',
+      defaultUnit: 'kw',
+    },
+    {
+      id: String(HOMEPAGE_POINT_IDS.TOPOLOGY_DIESEL_SECOND),
+      module: 'Topology',
+      context: 'Diesel',
+      defaultLabel: 'Oil',
+      defaultUnit: '%',
+    },
+    {
+      id: String(HOMEPAGE_POINT_IDS.TOPOLOGY_ESS_FIRST),
+      module: 'Topology',
+      context: 'ESS',
+      defaultLabel: 'P',
+      defaultUnit: 'kw',
+    },
+    {
+      id: String(HOMEPAGE_POINT_IDS.TOPOLOGY_ESS_SECOND),
+      module: 'Topology',
+      context: 'ESS',
+      defaultLabel: 'SOC',
+      defaultUnit: '%',
+    },
   )
 
   emit('pointsReady', points)
 }
 
-const tuopuData = ref({
+const tuopuData = computed(() => ({
   pv: {
-    P: '-',
+    P: {
+      id: HOMEPAGE_POINT_IDS.TOPOLOGY_PV_FIRST,
+      name: 'P',
+      value: '-',
+      unit: 'kW',
+    },
   },
   ess: {
-    p: '-',
-    soc: '-',
+    p: {
+      id: HOMEPAGE_POINT_IDS.TOPOLOGY_ESS_FIRST,
+      name: 'P',
+      value: '-',
+      unit: 'kW',
+    },
+    soc: {
+      id: HOMEPAGE_POINT_IDS.TOPOLOGY_ESS_SECOND,
+      name: 'SOC',
+      value: '-',
+      unit: '%',
+    },
   },
   load: {
-    P: '-',
+    P: {
+      id: HOMEPAGE_POINT_IDS.TOPOLOGY_LOAD_FIRST,
+      name: 'P',
+      value: '-',
+      unit: 'kW',
+    },
   },
   diesel: {
-    p: '-',
-    oil: '-',
+    p: {
+      id: HOMEPAGE_POINT_IDS.TOPOLOGY_DIESEL_FIRST,
+      name: 'P',
+      value: '-',
+      unit: 'kW',
+    },
+    oil: {
+      id: HOMEPAGE_POINT_IDS.TOPOLOGY_DIESEL_SECOND,
+      name: 'Oil',
+      value: '-',
+      unit: '%',
+    },
   },
-})
-const deviceInfoList = reactive([
-  {
-    data: [
-      { title: 'P', value: '-', unit: 'KW', pointId: HOMEPAGE_POINT_IDS.DEVICE_PV_LEFT },
-      { title: 'U', value: '-', unit: 'V', pointId: HOMEPAGE_POINT_IDS.DEVICE_PV_RIGHT },
-    ],
-    icon: devicePV,
-    name: 'PV',
-  },
-  {
-    data: [
-      { title: 'P', value: '-', unit: 'KW', pointId: HOMEPAGE_POINT_IDS.DEVICE_DIESEL_LEFT },
-      { title: 'U', value: '-', unit: 'V', pointId: HOMEPAGE_POINT_IDS.DEVICE_DIESEL_RIGHT },
-    ],
-    icon: deviceDiesel,
-    name: 'Diesel Generator',
-  },
-  {
-    data: [
-      { title: 'P', value: '-', unit: 'KW', pointId: HOMEPAGE_POINT_IDS.DEVICE_ESS_LEFT },
-      { title: 'U', value: '-', unit: 'V', pointId: HOMEPAGE_POINT_IDS.DEVICE_ESS_RIGHT },
-    ],
-    icon: deviceBattery,
-    name: 'ESS',
-  },
-  // {
-  //   data: [
-  //     {
-  //       title: 'P',
-  //       value: 45,
-  //       unit: 'KW',
-  //     },
-  //     {
-  //       title: 'U',
-  //       value: 22,
-  //       unit: 'V',
-  //     },
-  //   ],
-  //   icon: devicePCS,
-  //   name: 'ESS',
-  // },
-])
+}))
+type DeviceStatus = 'connected' | 'partial' | 'disconnected'
+const deviceHealthGroups: Array<{
+  label: string
+  icon: string
+  states: DeviceStatus[]
+  connected: number
+  total: number
+}> = [
+  { label: 'Inverter', icon: deviceHybridInverter, states: ['connected'], connected: 1, total: 1 },
+  { label: 'ESS', icon: deviceBattery, states: ['connected', 'connected'], connected: 2, total: 2 },
+  { label: 'Generator', icon: deviceDiesel, states: ['connected'], connected: 1, total: 1 },
+  { label: 'Meter', icon: deviceMeter, states: ['connected'], connected: 1, total: 1 },
+  { label: 'Load', icon: deviceLoad, states: ['connected'], connected: 1, total: 1 },
+]
+const deviceHealthTotal = deviceHealthGroups.reduce((total, group) => total + group.total, 0)
 const energyDashboardList = reactive<(EnergyCard & { iconName: string; pointId: number })[]>([
-  { title: 'PV Energy', icon: iconPvEnergy, iconName: 'icon-pv-energy', value: '-', unit: 'kWh', pointId: HOMEPAGE_POINT_IDS.ENERGY_FIRST },
-  { title: 'Diesel Energy', icon: iconDieselEnergy, iconName: 'icon-diesel-energy', value: '-', unit: 'KWh', pointId: HOMEPAGE_POINT_IDS.ENERGY_SECOND },
-  { title: 'Energy Used', icon: iconEnergyUsed, iconName: 'icon-energy-used', value: '-', unit: 'kWh', pointId: HOMEPAGE_POINT_IDS.ENERGY_THIRD },
-  { title: 'Saving Billing', icon: iconSavingBilling, iconName: 'icon-saving-billing', value: '-', pointId: HOMEPAGE_POINT_IDS.ENERGY_FOURTH },
+  {
+    title: 'PV Energy',
+    icon: iconPvEnergy,
+    iconName: 'icon-pv-energy',
+    value: '-',
+    unit: 'kWh',
+    pointId: HOMEPAGE_POINT_IDS.ENERGY_FIRST,
+  },
+  {
+    title: 'DG Energy',
+    icon: iconDieselEnergy,
+    iconName: 'icon-diesel-energy',
+    value: '-',
+    unit: 'kWh',
+    pointId: HOMEPAGE_POINT_IDS.ENERGY_SECOND,
+  },
+  {
+    title: 'Energy Used',
+    icon: iconEnergyUsed,
+    iconName: 'icon-energy-used',
+    value: '-',
+    unit: 'kWh',
+    pointId: HOMEPAGE_POINT_IDS.ENERGY_THIRD,
+  },
+  {
+    title: 'Saving Billing',
+    icon: iconSavingBilling,
+    iconName: 'icon-saving-billing',
+    value: '-',
+    unit: '$',
+    pointId: HOMEPAGE_POINT_IDS.ENERGY_FOURTH,
+  },
 ])
 const stationInfoList = reactive<(EnergyCard & { iconName: string; pointId: number })[]>([
-  { title: 'PV', icon: iconPvEnergy, iconName: 'icon-pv-energy', value: '-', unit: 'kW', pointId: HOMEPAGE_POINT_IDS.STATION_FIRST },
-  { title: 'Diesel', icon: iconDieselEnergy, iconName: 'icon-diesel-energy', value: '-', unit: 'kW', pointId: HOMEPAGE_POINT_IDS.STATION_SECOND },
-  { title: 'ESS', icon: iconEssEnergy, iconName: 'icon-ess-energy', value: '-', unit: 'KWh', pointId: HOMEPAGE_POINT_IDS.STATION_THIRD },
+  {
+    title: 'PV Power',
+    icon: iconPvEnergy,
+    iconName: 'icon-pv-energy',
+    value: '-',
+    unit: 'kW',
+    pointId: HOMEPAGE_POINT_IDS.STATION_FIRST,
+  },
+  {
+    title: 'Diesel generator power',
+    icon: iconDieselEnergy,
+    iconName: 'icon-diesel-energy',
+    value: '-',
+    unit: 'kW',
+    pointId: HOMEPAGE_POINT_IDS.STATION_SECOND,
+  },
+  {
+    title: 'ESS Power',
+    icon: iconEssEnergy,
+    iconName: 'icon-ess-energy',
+    value: '-',
+    unit: 'kWh',
+    pointId: HOMEPAGE_POINT_IDS.STATION_THIRD,
+  },
 ])
 
 // Expose all configurable points (index starts from 1 in parent)
@@ -450,81 +461,61 @@ const lineChartYAxiosOption = {
   yUnit: 'kW',
 }
 
-// Device Information interactions (carousel)
-const carouselRef = ref()
-
-const handlePrev = () => {
-  carouselRef.value?.prev()
-}
-
-const handleNext = () => {
-  carouselRef.value?.next()
-}
 </script>
 
 <style scoped lang="scss">
+.home-chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--vt-text-secondary);
+  font-size: 0.14rem;
+}
+
 .home {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 20px;
+  /* Keep the highlighted homepage panels in the same state as VoltageEMS. */
+  --vt-bg-module: linear-gradient(90deg, rgba(0, 53, 162, 0.15), rgba(4, 20, 42, 0));
+  --vt-border-module: linear-gradient(90deg, rgba(199, 199, 199, 0.4), rgba(0, 53, 162, 0.58));
+  --vt-shadow-module: inset 0 0 16px rgba(255, 255, 255, 0.25);
+  --vt-bg-topology-card: rgba(199, 199, 199, 0.15);
   display: flex;
   justify-content: space-between;
   z-index: 2;
 
-  .home::before {
-    content: '';
-    position: absolute;
-    top: -20px;
-    left: -20px;
-    width: calc(100% + 40px);
-    height: calc(100% + 40px);
-    background: url('@/assets/images/home-bg.png') no-repeat center center;
-    background-size: 100% 100%;
-    z-index: 1;
-  }
-
   .home-left {
     position: relative;
     z-index: 2;
-    width: calc(100% - 390px);
+    flex: 1 1 0;
     height: 100%;
-    margin-right: 20px;
+    min-width: 0;
+    min-height: 0;
+    margin-right: 0.2rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
 
     .home-left-top {
       width: 100%;
-      height: 80px;
-      padding-top: 10px;
-      display: flex;
-      justify-content: space-between;
+      height: 0.8rem;
+      padding-top: 0.2rem;
+      display: grid;
+      grid-template-columns: repeat(3, 27%) minmax(0, 1fr);
       z-index: 1;
 
       .home-left-top-item {
-       max-width: 25%;
-       padding-right: 10px;
-        height: 70px;
-        box-sizing: border-box;
-
-        /* Add a bit of inner padding only for the top-left dashboard cards */
-        :deep(.card__container) {
-          width: 100%;
-          padding: 8px 12px;
-          box-sizing: border-box;
-        }
+        height: 0.7rem;
       }
     }
 
     .home-left-middle {
       width: 100%;
-      height: calc(69% - 120px);
+      height: calc(69% - 1.2rem);
       flex: 1;
-      // background-image: url('@/assets/images/tuopu.png');
-      // background-size: 100% 100%;
-      // background-repeat: no-repeat;
-      // background-position: center;
+      min-height: 0;
 
       img {
         width: 100%;
@@ -539,13 +530,9 @@ const handleNext = () => {
       display: flex;
       justify-content: space-between;
 
-      .home-left-EnergyChart {
-        width: calc((100% - 20px) / 2);
-        height: 100%;
-      }
-
+      .home-left-EnergyChart,
       .home-left-LineChart {
-        width: calc((100% - 20px) / 2);
+        width: calc((100% - 0.2rem) / 2);
         height: 100%;
       }
     }
@@ -554,31 +541,41 @@ const handleNext = () => {
   .home-right {
     position: relative;
     z-index: 2;
-
-    width: 370px;
+    width: 3.6rem;
+    flex: none;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 20px;
+    gap: 0.2rem;
 
     .home-station {
       width: 100%;
       height: 36.75%;
+      min-height: 0;
+      overflow: hidden;
 
       .home-stationList {
         height: 100%;
-        padding-top: 20px;
+        min-height: 0;
+        padding-top: 0.08rem;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
 
         .home-stationItem {
-          height: 33.33%;
-          padding-top: 12px;
-          padding-bottom: 13px;
-          border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+          height: auto;
+          min-height: 0;
+          flex: 1 1 0;
+          overflow: hidden;
+          padding-top: 0.12rem;
+          padding-bottom: 0.13rem;
+          border-bottom: 0.01rem dashed var(--vt-border-color-dashed);
 
-          .home-stationItem:last-child {
+          &:last-child {
             border-bottom: none;
-            // padding-bottom: 0;
             margin-bottom: 0;
           }
         }
@@ -588,146 +585,44 @@ const handleNext = () => {
     .home-device {
       width: 100%;
       height: 28.27%;
-
-      .home-decice-Carousel {
-        height: 100%;
-        width: 100%;
-
-        .home-decice-Carousel-item {
-          height: 100%;
-          width: 100%;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-
-          .home-deviceValue {
-            width: 100%;
-            padding: 15px 0;
-            margin-bottom: 20px;
-            border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
-            display: flex;
-            justify-content: space-between;
-
-            .home-deviceValue-item {
-              width: 50%;
-              display: flex;
-              align-items: flex-end;
-              justify-content: center;
-              font-size: 16px;
-              font-weight: 400;
-              color: rgba(255, 255, 255, 0.6);
-              height: 16px;
-
-              .deviceValue-item-title {
-                font-size: 16px;
-                font-weight: 600;
-                margin-right: 9px;
-              }
-
-              .deviceValue-item-value {
-                font-size: 22px;
-                font-weight: 700;
-                color: #fff;
-                line-height: 26px;
-              }
-
-              .deviceValue-item-unit {
-                font-size: 14px;
-                font-weight: 400;
-              }
-            }
-          }
-
-          img {
-            width: 120px;
-            height: 73px;
-            object-fit: contain;
-            margin-bottom: 5px;
-          }
-
-          .item-name {
-            font-size: 18px;
-            font-weight: 500;
-            line-height: 100%;
-            letter-spacing: 0%;
-            color: #fff;
-          }
-        }
-      }
+      min-height: 0;
+      overflow: hidden;
     }
 
-    .home-alters {
+    .home-alarms {
       height: 30.89%;
       width: 100%;
+      min-height: 0;
+      overflow: hidden;
 
-      .home-altersList {
+      .home-alarmsList {
         height: 100%;
-        overflow-y: scroll;
-        // 默认隐藏滚动条
-        scrollbar-width: none;
-        /* Firefox */
-        -ms-overflow-style: none;
-        /* IE and Edge */
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
 
-        // Webkit浏览器隐藏滚动条
-        .home-altersList::-webkit-scrollbar {
-          width: 0;
-          height: 0;
+        &::-webkit-scrollbar {
+          width: 0.02rem;
+          height: 0.02rem;
         }
 
-        // 鼠标悬停时显示滚动条
-        .home-altersList:hover {
-          scrollbar-width: auto;
-          /* Firefox */
-          -ms-overflow-style: auto;
-          /* IE and Edge */
-
-          .home-altersList:hover::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-          }
-
-          .home-altersList:hover::-webkit-scrollbar-thumb {
-            border-radius: 2px;
-          }
+        &::-webkit-scrollbar-track {
+          background: transparent;
         }
 
-        .home-altersItem {
-          min-height: 90px;
-          border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
-          display: flex;
-          align-items: center;
-
-          .alters__item-name {
-            width: 40px;
-            font-size: 16px;
-            font-weight: 700;
-            line-height: 16px;
-            margin-right: 17px;
-          }
-
-          .alters__item-icon {
-            width: 46px;
-            height: 20px;
-            object-fit: contain;
-            margin-right: 10px;
-          }
-
-          .alters__item-msg {
-            font-size: 14px;
-            line-height: 16px;
-            font-weight: 400;
-
-            .alters__item-msg:last-child {
-              border-bottom: none;
-            }
-          }
-
-          .home-altersItem:last-child {
-            border-bottom: none;
-          }
+        &::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.28);
+          border-radius: 999px;
         }
+      }
+
+      .home-alarmsEmpty {
+        min-height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--vt-text-secondary);
+        font-size: var(--vt-font-size-base);
       }
     }
   }
@@ -741,113 +636,134 @@ const handleNext = () => {
   .edit-ring {
     cursor: pointer;
     position: relative;
+    background-color: color-mix(in srgb, var(--vt-brand-sky-bright) 50%, transparent);
+    transition: background-color var(--vt-transition-fast);
   }
 
-  /* Normal mark: outline aligns to the target element */
   .edit-ring::after {
     content: '';
     position: absolute;
-    inset: 0;
-    border: 1px solid var(--vt-color-primary);
-    border-radius: inherit;
+    top: 18%;
+    bottom: 18%;
+    right: 0.06rem;
+    width: 0.08rem;
+    border-radius: var(--vt-radius-round);
+    background: var(--vt-brand-sky-bright);
+    box-shadow: 0 0 0.1rem color-mix(in srgb, var(--vt-brand-sky-bright) 75%, transparent);
     pointer-events: none;
-    box-sizing: border-box;
-    inset: -10px -20px;
   }
 
-  /* Device Information: 2x height; keep one side "normal" depending on left/right column */
-  .edit-ring--device-left::after, .edit-ring--device-right::after {
-    inset: -15px 0; /* top right bottom left */
-  }
-  .edit-ring--device-left::after {
-    border-right-width: 1px;
-  }
-  .edit-ring--device-right::after {
-    border-left-width: 1px;
+  .edit-ring:hover {
+    background-color: color-mix(in srgb, var(--vt-brand-sky-bright) 65%, transparent);
   }
 }
 
-:deep(.el-carousel, .el-carousel .el-carousel__container) {
-  height: 100% !important;
-}
-
-:deep(.el-carousel .el-carousel__container) {
-  height: 100% !important;
-}
-
-:deep(.el-carousel__item) {
+.home-device-health {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-}
+  flex-direction: column;
+  padding-top: 0.12rem;
 
-// 自定义carousel控制按钮样式
-.custom-carousel-controls {
-  width: 100%;
-  height: 32px;
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  transform: translateY(-50%);
-  z-index: 999;
-}
-
-.custom-arrow {
-  position: absolute;
-  width: 32px;
-  height: 32px;
-  cursor: pointer;
-
-  img {
-    width: 32px;
-    height: 32px;
-    object-fit: contain;
+  &__total {
+    white-space: nowrap;
+    color: var(--vt-text-secondary);
+    font-size: var(--vt-font-size-xs);
   }
 
-  // &:hover {
-  //   background-color: rgba(84, 98, 140, 1);
-  // }
-}
+  &__groups {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 
-.custom-arrow-left {
-  left: 10px;
-}
+  &__group {
+    flex: 1 1 0;
+    min-height: 0.34rem;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    padding: 0 0.06rem;
+    border-bottom: 1px solid var(--vt-border-color-soft);
 
-.custom-arrow-right {
-  right: 10px;
-}
+    &:last-child {
+      border-bottom: none;
+    }
+  }
 
-/* 修复被错误嵌套导致失效的首页样式选择器 */
-.home::before {
-  content: '';
-  position: absolute;
-  top: -20px;
-  left: -20px;
-  width: calc(100% + 40px);
-  height: calc(100% + 40px);
-  background: url('@/assets/images/home-bg.png') no-repeat center center;
-  background-size: 100% 100%;
-  z-index: 1;
-}
+  &__glyph {
+    width: 0.26rem;
+    height: 0.26rem;
+    padding: 0.03rem;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--vt-icon-frame-bg);
+    border-radius: var(--vt-icon-frame-radius);
 
-.home .home-right .home-station .home-stationList .home-stationItem:last-child {
-  border-bottom: none;
-  margin-bottom: 0;
-}
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
 
-.home .home-right .home-alters .home-altersList::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-}
+  &__label {
+    width: 0.72rem;
+    flex: none;
+    color: var(--vt-text-primary);
+    font-size: var(--vt-font-size-base);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
-.home .home-right .home-alters .home-altersList:hover::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
+  &__dots {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.06rem;
+    overflow: hidden;
+  }
 
-.home .home-right .home-alters .home-altersList:hover::-webkit-scrollbar-thumb {
-  border-radius: 2px;
-}
+  &__dot {
+    width: 0.1rem;
+    height: 0.1rem;
+    flex: none;
+    border-radius: 50%;
 
+    &.is-connected {
+      background: var(--vt-color-success);
+    }
+
+    &.is-partial {
+      background: var(--vt-color-warning);
+    }
+
+    &.is-disconnected {
+      background: var(--vt-color-danger);
+    }
+  }
+
+  &__count {
+    flex: none;
+    color: var(--vt-text-secondary);
+    font-size: var(--vt-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    strong {
+      color: var(--vt-text-primary);
+      font-weight: var(--vt-font-weight-semibold);
+    }
+  }
+}
 </style>

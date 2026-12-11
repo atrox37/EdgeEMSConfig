@@ -1,11 +1,17 @@
 import { ref, type Ref } from 'vue'
-import type { InstancePointRouting } from '@/types/deviceConfiguration'
+import type {
+  EnumDataUpdateRequest,
+  InstancePointRouting,
+  PointEnumOption,
+} from '@/types/deviceConfiguration'
+import { findDuplicateEnumValues, isEnumPoint } from '@/utils/pointEnum'
 import type { PointInfoResponse, PointType } from '@/types/channelConfiguration'
 import {
   getDeviceRoutingTypeOptions,
   validateDeviceRoutingField,
   validateDeviceRoutingRow,
 } from '@/validators/deviceRouting'
+import type { RoutingFieldErrors } from '@/api/devicesManagement'
 import { getPointsTables } from '@/api/channelsManagement'
 import type { DevicePointCategory } from '@/schemas/deviceTableColumns'
 
@@ -28,7 +34,11 @@ export interface DeviceRoutingEditRow {
   isInvalid?: boolean
   modifiedFields?: string[]
   fieldErrors?: Record<string, string>
+  serverErrors?: Record<string, string>
   routing?: DeviceRoutingEditState
+  type?: string
+  /** 编辑态草稿：value 为空表示使用产品模板值。 */
+  enumData?: PointEnumOption[]
   __routingMeta?: {
     channelExists?: boolean
     pointExists?: boolean
@@ -63,15 +73,33 @@ export function createEmptyDeviceRouting(): DeviceRoutingEditState {
   }
 }
 
+export interface DeviceEnumDataEdit {
+  point_id: number
+  enumData: EnumDataUpdateRequest['enumData']
+}
+
+const ENUM_DATA_FIELD = 'enum_data'
+
+function cloneEnumOptions(options?: PointEnumOption[] | null): PointEnumOption[] | undefined {
+  if (!Array.isArray(options)) return undefined
+  return options.map((option) => ({
+    key: String(option.key),
+    label: String(option.label ?? ''),
+    value: String(option.value ?? ''),
+  }))
+}
+
 export function cloneDeviceRoutingEditRow(item: any): DeviceRoutingEditRow {
   return {
     ...item,
+    enumData: cloneEnumOptions(item.enumData),
     routing: item.routing ? { ...item.routing } : createEmptyDeviceRouting(),
     rowStatus: 'normal',
     isEditing: false,
     isInvalid: false,
     modifiedFields: [],
     fieldErrors: {},
+    serverErrors: {},
     rowKey: item.rowKey || createDeviceRoutingRowKey(),
   }
 }
@@ -135,8 +163,55 @@ export function useDeviceRoutingEditor(options: UseDeviceRoutingEditorOptions) {
     return validateDeviceRoutingField(item, field, options.category(), meta)
   }
 
+  /**
+   * 枚举实际值校验（空值 = 未配置，不校验）：
+   * - M 点：不同选项的值互不重复
+   * - A 点：值必须是数字；绑定到 C（遥控）时只能是 0 或 1
+   */
+  function getEnumDataError(item: DeviceRoutingEditRow): string {
+    if (!isEnumPoint(item)) return ''
+    const values = (item.enumData ?? []).map((option) => option.value.trim()).filter(Boolean)
+
+    if (options.category() === 'measurement') {
+      const duplicates = findDuplicateEnumValues(item.enumData ?? [])
+      return duplicates.length ? `Device values must be unique: ${duplicates.join(', ')}` : ''
+    }
+
+    if (options.category() === 'action') {
+      const notNumeric = values.filter((value) => !Number.isFinite(Number(value)))
+      if (notNumeric.length) return `Device values must be numeric: ${notNumeric.join(', ')}`
+      const channelType = String(item.routing?.channel_type || '').toUpperCase()
+      if (channelType === 'C') {
+        const invalid = values.filter((value) => Number(value) !== 0 && Number(value) !== 1)
+        if (invalid.length) return `Control point only accepts 0 or 1: ${invalid.join(', ')}`
+      }
+    }
+    return ''
+  }
+
+  function validateEnumData(item: DeviceRoutingEditRow): boolean {
+    const error = getEnumDataError(item)
+    setRoutingFieldError(item, ENUM_DATA_FIELD, error)
+    return !error
+  }
+
   function validateRoutingValidity(item: DeviceRoutingEditRow) {
-    return validateDeviceRoutingRow(item, options.category(), item.__routingMeta)
+    const routingValid = validateDeviceRoutingRow(item, options.category(), item.__routingMeta)
+    const enumValid = validateEnumData(item)
+    item.isInvalid = !(routingValid && enumValid) || Object.keys(item.serverErrors ?? {}).length > 0
+    return routingValid && enumValid
+  }
+
+  function isEnumDataChanged(item: DeviceRoutingEditRow): boolean {
+    if (!isEnumPoint(item)) return false
+    const baseline = new Map(
+      (getOriginalBaselineByPointId(getPointId(item))?.enumData ?? []).map(
+        (option: PointEnumOption) => [String(option.key), String(option.value ?? '').trim()],
+      ),
+    )
+    return (item.enumData ?? []).some(
+      (option) => option.value.trim() !== (baseline.get(option.key) ?? ''),
+    )
   }
 
   function refreshRoutingFieldErrorsForRow(item: DeviceRoutingEditRow) {
@@ -228,6 +303,9 @@ export function useDeviceRoutingEditor(options: UseDeviceRoutingEditorOptions) {
     if (normBool(cur.enabled) !== normBool(prev.routing_enabled)) {
       changes.push('routing_enabled')
     }
+    if (isEnumDataChanged(item)) {
+      changes.push(ENUM_DATA_FIELD)
+    }
 
     if (changes.length > 0) {
       item.rowStatus = 'modified'
@@ -242,7 +320,13 @@ export function useDeviceRoutingEditor(options: UseDeviceRoutingEditorOptions) {
     updateRoutingChangeStatus(item)
   }
 
-  function onRoutingFieldChange(item: DeviceRoutingEditRow, _field: string) {
+  function onRoutingFieldChange(item: DeviceRoutingEditRow, field: string, optionKey?: string) {
+    if (field === ENUM_DATA_FIELD && optionKey !== undefined && item.serverErrors) {
+      delete item.serverErrors[`enumData.${optionKey}`]
+      delete item.serverErrors.enumData
+    } else {
+      item.serverErrors = {}
+    }
     recomputeRoutingMeta(item)
     updateRoutingChangeStatus(item)
     validateRoutingValidity(item)
@@ -372,6 +456,39 @@ export function useDeviceRoutingEditor(options: UseDeviceRoutingEditorOptions) {
     return updates
   }
 
+  /**
+   * 每个改动的枚举点提交整套覆盖值：
+   * 留空的选项不提交（恢复模板值），全部留空即提交 []（清除全部覆盖）。
+   */
+  function getEnumDataEdits(): DeviceEnumDataEdit[] {
+    return options.editPoints.value.flatMap((item) => {
+      if (!item.modifiedFields?.includes(ENUM_DATA_FIELD)) return []
+      const pointId = getPointId(item)
+      if (!(pointId > 0)) return []
+      const enumData = (item.enumData ?? [])
+        .filter((option) => option.value.trim() !== '')
+        .map((option) => ({ key: option.key, value: option.value.trim() }))
+      return [{ point_id: pointId, enumData }]
+    })
+  }
+
+  function applyServerErrors(errors: RoutingFieldErrors) {
+    const rows = new Map(options.editPoints.value.map((row) => [getPointId(row), row]))
+    for (const row of rows.values()) row.serverErrors = {}
+    for (const [path, messages] of Object.entries(errors)) {
+      const [pointType, pointId, ...field] = path.split('.')
+      if (pointType !== getPointTypeChar() || !messages.length) continue
+      const row = rows.get(Number(pointId))
+      if (row?.serverErrors) row.serverErrors[field.join('.') || 'point'] = messages.join(' · ')
+    }
+
+    const invalidRows = options.editPoints.value.filter(
+      (row) => Object.keys(row.serverErrors ?? {}).length > 0,
+    )
+    for (const row of options.editPoints.value) validateRoutingValidity(row)
+    return invalidRows
+  }
+
   function hasChanges() {
     return options.editPoints.value.some((row) => row?.rowStatus === 'modified')
   }
@@ -411,6 +528,8 @@ export function useDeviceRoutingEditor(options: UseDeviceRoutingEditorOptions) {
     getRowClass,
     getFieldClass,
     getEditedData,
+    getEnumDataEdits,
+    applyServerErrors,
     hasChanges,
     preloadChannelPointsForRows,
   }

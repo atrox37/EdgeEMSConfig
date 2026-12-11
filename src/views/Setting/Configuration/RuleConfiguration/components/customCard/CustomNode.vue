@@ -25,12 +25,15 @@
     <div
       class="custom-node__content"
       :style="{
-        marginRight:
-          data.type === 'function-switch' && data.config.rule.length > 0 ? '26px' : '0',
+        marginRight: data.type === 'function-switch' && data.config.rule.length > 0 ? '26px' : '0',
       }"
     >
       <div class="custom-node__icon" :class="`icon--${data.type}`">
-        <AppIcon name="i-tabler-git-fork" className="custom-node__icon-svg" v-if="data.type === 'function-switch'" />
+        <AppIcon
+          name="i-tabler-git-fork"
+          className="custom-node__icon-svg"
+          v-if="data.type === 'function-switch'"
+        />
         <AppIcon
           name="i-tabler-adjustments"
           className="custom-node__icon-svg"
@@ -65,7 +68,9 @@
         :position="Position.Right"
         :id="item.name"
         class="custom-node__handle custom-node__handle--right"
-        :style="{ top: `calc(${((Number(idx) + 1) / (data.config.rule.length + 1)) * 100}% - 6px)` }"
+        :style="{
+          top: `calc(${((Number(idx) + 1) / (data.config.rule.length + 1)) * 100}% - 6px)`,
+        }"
       >
         <div class="custom-node__handle__text">{{ item.name }}</div>
       </Handle>
@@ -129,26 +134,28 @@ watch(
 
 <style lang="scss" scoped>
 .custom-node {
+  --rule-node-accent: var(--vt-color-primary);
   display: flex;
   align-items: center;
   padding: 12px;
-  background-color: #ffffff;
+  background-color: color-mix(in srgb, var(--vt-bg-page) 92%, var(--rule-node-accent));
   border-radius: 8px;
   cursor: grab;
   transition: all 0.2s ease;
   width: 250px;
-  border: 1px solid rgba(179, 206, 250, 0.9);
+  border: 1px solid var(--vt-border-color-strong);
+  border-left: 3px solid var(--rule-node-accent);
   box-shadow: none;
   position: relative;
 }
 
 .custom-node:hover {
-  border-color: #035def;
+  border-color: var(--rule-node-accent);
 }
 
 .custom-node--selected {
-  border-color: #035def;
-  box-shadow: 0 0 0 1px rgba(3, 93, 239, 0.15);
+  border-color: var(--rule-node-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rule-node-accent) 28%, transparent);
 }
 
 .custom-node:active {
@@ -156,44 +163,35 @@ watch(
 }
 
 .custom-node.custom-node--function-switch {
-  background-color: #81c784;
+  --rule-node-accent: var(--vt-color-success);
 }
 
 .custom-node.custom-node--action-changeValue {
-  background-color: #4fc3f7;
+  --rule-node-accent: var(--vt-color-primary);
 }
 
 .custom-node.custom-node--action-periodDelta {
-  background-color: #9c27b0;
-}
-
-.custom-node.custom-node--function-switch .custom-node__name,
-.custom-node.custom-node--function-switch .custom-node__description,
-.custom-node.custom-node--action-changeValue .custom-node__name,
-.custom-node.custom-node--action-changeValue .custom-node__description,
-.custom-node.custom-node--action-periodDelta .custom-node__name,
-.custom-node.custom-node--action-periodDelta .custom-node__description {
-  color: #ffffff;
+  --rule-node-accent: var(--vt-color-chart-pv);
 }
 
 .custom-node__icon.icon--function-switch {
-  background-color: #66bb6a;
+  background-color: color-mix(in srgb, var(--vt-color-success) 18%, var(--vt-bg-page));
 }
 
 .custom-node__icon.icon--action-changeValue {
-  background-color: #29b6f6;
+  background-color: color-mix(in srgb, var(--vt-color-primary) 18%, var(--vt-bg-page));
 }
 
 .custom-node__icon.icon--action-periodDelta {
-  background-color: #7b1fa2;
+  background-color: color-mix(in srgb, var(--vt-color-chart-pv) 18%, var(--vt-bg-page));
 }
 
 .custom-node__handle {
   width: 15px;
   height: 15px;
   box-sizing: border-box;
-  background-color: #ffffff;
-  border: 1px solid #b3cefa;
+  background-color: var(--vt-bg-page);
+  border: 1px solid var(--vt-topology-edge);
   border-radius: 50%;
   position: absolute;
   top: 50%;
@@ -212,7 +210,7 @@ watch(
 
 .custom-node__handle__text {
   font-size: 10px;
-  color: #035def;
+  color: var(--rule-node-accent);
   position: absolute;
   top: 50%;
   right: 16px;
@@ -221,12 +219,12 @@ watch(
 }
 
 .custom-node__handle:hover {
-  background-color: #035def;
+  background-color: var(--rule-node-accent);
   transform: translateY(-50%) scale(1.2);
 }
 
 .custom-node__handle.connecting {
-  background-color: #035def;
+  background-color: var(--rule-node-accent);
 }
 
 .custom-node__content {
@@ -242,7 +240,7 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #fff2e6;
+  background-color: color-mix(in srgb, var(--rule-node-accent) 18%, var(--vt-bg-page));
   border-radius: 6px;
   margin-right: 12px;
 }
@@ -250,7 +248,7 @@ watch(
 .custom-node__icon :deep(svg) {
   width: 20px;
   height: 20px;
-  color: #ffffff !important;
+  color: var(--rule-node-accent) !important;
 }
 
 .custom-node__icon-svg,
@@ -265,7 +263,7 @@ watch(
 
 .custom-node__name {
   font-weight: 600;
-  color: #2c3e50;
+  color: var(--vt-text-primary);
   margin-bottom: 4px;
   font-size: 14px;
   word-break: break-word;
@@ -274,7 +272,7 @@ watch(
 
 .custom-node__description {
   font-size: 12px;
-  color: #909399;
+  color: var(--vt-text-secondary);
   line-height: 1.4;
   word-break: break-word;
   overflow-wrap: break-word;

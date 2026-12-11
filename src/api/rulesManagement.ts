@@ -1,5 +1,10 @@
 import Request from '@/utils/request'
-import type { Rule, CreateRulePayload, UpdateRulePayload, TriggerConfig } from '@/types/ruleConfiguration'
+import type {
+  Rule,
+  CreateRulePayload,
+  UpdateRulePayload,
+  TriggerConfig,
+} from '@/types/ruleConfiguration'
 import type { RuleChainPayload } from '@/types/ruleConfiguration'
 import type { RequestConfig } from '@/utils/request'
 import type { PaginatedList, RuleHistoryItem } from '@/types/controlRule'
@@ -24,7 +29,7 @@ export const createRule = async (payload: CreateRulePayload) => {
 }
 
 export const updateRule = async (
-  payload: (RuleChainPayload | UpdateRulePayload & { id: string }) & {
+  payload: (RuleChainPayload | (UpdateRulePayload & { id: string })) & {
     trigger_config?: TriggerConfig
   },
   config?: RequestConfig,
@@ -73,10 +78,7 @@ export const listRuleHistoryRecords = async (params: RuleHistoryListQuery = {}) 
 }
 
 /** @deprecated Prefer listRuleHistoryRecords({ rule_id }) — rule_id is a query param */
-export const getModRuleHistory = async (
-  id: string | number,
-  params: ModRuleHistoryQuery = {},
-) => {
+export const getModRuleHistory = async (id: string | number, params: ModRuleHistoryQuery = {}) => {
   return await listRuleHistoryRecords({
     ...params,
     rule_id: id,

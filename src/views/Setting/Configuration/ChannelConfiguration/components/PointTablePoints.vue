@@ -8,7 +8,10 @@
       >
         <template #actions>
           <template v-if="!props.isEditing && props.showActions">
-            <el-button :type="props.publishMode ? 'default' : 'primary'" @click="emit('toggle-publish')">
+            <el-button
+              :type="props.publishMode ? 'default' : 'primary'"
+              @click="emit('toggle-publish')"
+            >
               {{ props.publishMode ? 'Cancel Publish' : 'Batch Publish' }}
             </el-button>
             <el-button v-if="!props.publishMode" type="primary" @click="handleExport">
@@ -16,7 +19,9 @@
             </el-button>
           </template>
           <template v-else-if="props.showActions">
-            <span v-if="importedFileName" class="point-table__import-name">{{ importedFileName }}</span>
+            <span v-if="importedFileName" class="point-table__import-name">
+              {{ importedFileName }}
+            </span>
             <el-button type="primary" @mousedown="handleImportClick">Import</el-button>
           </template>
         </template>
@@ -38,132 +43,143 @@
       :row-key="(row: any) => row.rowKey"
       :row-class-name="getRowClass"
       :height="tableBodyHeight"
-      stripe
       class="point-table__table"
       empty-text="no Data"
       v-loading="props.loading"
     >
-        <el-table-column
-          v-for="col in pointColumns"
-          :key="col.key"
-          :prop="col.prop"
-          :label="col.label"
-          :min-width="col.minWidth"
-          :class-name="col.className"
-          :show-overflow-tooltip="(props.isEditing && col.key === 'signal_name') ? false : (col.showOverflow ?? false)"
-        >
-          <template #default="{ row: rawRow }">
-            <PointTableCell
-              :is-editing="
-                !!(col.isEditable && (!col.canEdit || col.canEdit(pointRow(rawRow))) && props.isEditing && pointRow(rawRow).rowStatus !== 'deleted')
-              "
-              :field-class="getFieldClass(pointRow(rawRow), col.fieldClassKey)"
-              :error="
+      <el-table-column
+        v-for="col in pointColumns"
+        :key="col.key"
+        :prop="col.prop"
+        :label="col.label"
+        :min-width="col.minWidth"
+        :class-name="col.className"
+        :show-overflow-tooltip="
+          props.isEditing && col.key === 'signal_name' ? false : (col.showOverflow ?? false)
+        "
+      >
+        <template #default="{ row: rawRow }">
+          <PointTableCell
+            :is-editing="
+              !!(
+                col.isEditable &&
+                (!col.canEdit || col.canEdit(pointRow(rawRow))) &&
+                props.isEditing &&
                 pointRow(rawRow).rowStatus !== 'deleted'
-                  ? getFieldError(pointRow(rawRow), col.errorKey)
-                  : ''
-              "
-            >
-              <template #edit>
-                <el-input
-                  size="small"
-                  v-if="col.editor === 'input'"
-                  :model-value="getCellInputValue(pointRow(rawRow), col)"
-                  :placeholder="col.placeholder || ''"
-                  style="width: 100% !important"
-                  @input="(val: string) => handleNumberOrTextInput(pointRow(rawRow), col, val)"
-                  @blur="() => handleNumberOrTextBlur(pointRow(rawRow), col)"
+              )
+            "
+            :field-class="getFieldClass(pointRow(rawRow), col.fieldClassKey)"
+            :error="
+              pointRow(rawRow).rowStatus !== 'deleted'
+                ? getFieldError(pointRow(rawRow), col.errorKey)
+                : ''
+            "
+          >
+            <template #edit>
+              <el-input
+                size="small"
+                v-if="col.editor === 'input'"
+                :model-value="getCellInputValue(pointRow(rawRow), col)"
+                :placeholder="col.placeholder || ''"
+                style="width: 100% !important"
+                @input="(val: string) => handleNumberOrTextInput(pointRow(rawRow), col, val)"
+                @blur="() => {
+                  const item = pointRow(rawRow)
+                  handleNumberOrTextBlur(item, col)
+                  handleFieldBlur(item, col.errorKey)
+                }"
+              />
+              <el-select
+                size="small"
+                v-else-if="col.editor === 'select'"
+                v-model="(pointRow(rawRow) as any)[col.key]"
+                :fit-input-width="true"
+                filterable
+                :placeholder="col.placeholder || ''"
+                :popper-class="col.popperClass"
+                @change="() => col.onChange?.(pointRow(rawRow))"
+                @blur="() => handleFieldBlur(pointRow(rawRow), col.errorKey)"
+              >
+                <el-option
+                  v-for="option in col.getOptions ? col.getOptions(pointRow(rawRow)) : []"
+                  :key="option.value"
+                  :label="option.label"
+                  :value="option.value"
                 />
-                <el-select
-                  size="small"
-                  v-else-if="col.editor === 'select'"
-                  v-model="(pointRow(rawRow) as any)[col.key]"
-                  :fit-input-width="true"
-                  filterable
-                  :placeholder="col.placeholder || ''"
-                  :popper-class="col.popperClass"
-                  @change="() => col.onChange && col.onChange(pointRow(rawRow))"
-                >
-                  <el-option
-                    v-for="option in col.getOptions ? col.getOptions(pointRow(rawRow)) : []"
-                    :key="option.value"
-                    :label="option.label"
-                    :value="option.value"
-                  />
-                </el-select>
-              </template>
-              <template #display>{{ col.display(pointRow(rawRow)) }}</template>
-            </PointTableCell>
-          </template>
-        </el-table-column>
+              </el-select>
+            </template>
+            <template #display>{{ col.display(pointRow(rawRow)) }}</template>
+          </PointTableCell>
+        </template>
+      </el-table-column>
 
-        <el-table-column
-          v-if="props.showOperationColumn && !props.publishMode"
-          label="Operation"
-          width="169"
-          fixed="right"
-          :class-name="POINT_TABLE_COL.operation"
-        >
-          <template #header>
-            <PointTableOpBtn
-              v-if="props.isEditing"
-              variant="add"
-              icon="i-tabler-plus"
-              label="Add"
-              @click="handleAddNewPoint"
-            />
-            <span v-else>Operation</span>
-          </template>
-          <template #default="{ row: rawRow }">
-            <PointTableOpCell>
-              <template v-if="props.isEditing">
-                <PointTableOpBtn
-                  v-if="pointRow(rawRow).rowStatus === 'deleted'"
-                  variant="restore"
-                  icon="i-tabler-refresh"
-                  label="Restore"
-                  @click="handleRestorePoint(pointRow(rawRow))"
-                />
-                <PointTableOpBtn
-                  v-else
-                  variant="delete"
-                  icon="i-tabler-trash"
-                  label="Delete"
-                  @click="handleDeletePoint(pointRow(rawRow))"
-                />
-              </template>
+      <el-table-column
+        v-if="props.showOperationColumn && !props.publishMode"
+        label="Operation"
+        width="169"
+        fixed="right"
+        :class-name="POINT_TABLE_COL.operation"
+      >
+        <template #header>
+          <PointTableOpBtn
+            v-if="props.isEditing"
+            variant="add"
+            icon="i-tabler-plus"
+            label="Add"
+            @click="handleAddNewPoint"
+          />
+          <span v-else>Operation</span>
+        </template>
+        <template #default="{ row: rawRow }">
+          <PointTableOpCell>
+            <template v-if="props.isEditing">
+              <PointTableOpBtn
+                v-if="pointRow(rawRow).rowStatus === 'deleted'"
+                variant="restore"
+                icon="i-tabler-refresh"
+                label="Restore"
+                @click="handleRestorePoint(pointRow(rawRow))"
+              />
               <PointTableOpBtn
                 v-else
-                variant="publish"
-                icon="i-tabler-send"
-                label="Publish"
-                @click="handlePublish(pointRow(rawRow))"
+                variant="delete"
+                icon="i-tabler-trash"
+                label="Delete"
+                @click="handleDeletePoint(pointRow(rawRow))"
               />
-            </PointTableOpCell>
-          </template>
-        </el-table-column>
-
-        <el-table-column
-          v-else-if="props.showOperationColumn"
-          label="Publish Value"
-          min-width="169"
-          fixed="right"
-          :class-name="POINT_TABLE_COL.publishValue"
-        >
-          <template #default="{ row }">
-            <PointTablePublishCell
-              :kind="
-                props.pointType === 'C' || props.pointType === 'S'
-                  ? 'channel-binary'
-                  : props.pointType === 'A' || props.pointType === 'T'
-                    ? 'channel-numeric'
-                    : 'empty'
-              "
-              v-model="publishValues[row.point_id]"
-              @change="notifyPublishChange"
+            </template>
+            <PointTableOpBtn
+              v-else
+              variant="publish"
+              icon="i-tabler-send"
+              label="Publish"
+              @click="handlePublish(pointRow(rawRow))"
             />
-          </template>
-        </el-table-column>
+          </PointTableOpCell>
+        </template>
+      </el-table-column>
+
+      <el-table-column
+        v-else-if="props.showOperationColumn"
+        label="Publish Value"
+        min-width="169"
+        fixed="right"
+        :class-name="POINT_TABLE_COL.publishValue"
+      >
+        <template #default="{ row }">
+          <PointTablePublishCell
+            :kind="
+              props.pointType === 'C' || props.pointType === 'S'
+                ? 'channel-binary'
+                : props.pointType === 'A' || props.pointType === 'T'
+                  ? 'channel-numeric'
+                  : 'empty'
+            "
+            v-model="publishValues[row.point_id]"
+            @change="notifyPublishChange"
+          />
+        </template>
+      </el-table-column>
     </el-table>
 
     <template #pagination>
@@ -251,6 +267,7 @@ const {
   handleNumberOrTextInput,
   handleNumberOrTextBlur,
   getFieldError,
+  handleFieldBlur,
   handleDeletePoint,
   handleRestorePoint,
   handleAddNewPoint,

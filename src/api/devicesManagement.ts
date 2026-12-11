@@ -1,6 +1,7 @@
 import { Request, type RequestConfig } from '@/utils/request'
 import type { ApiResponse } from '@/types/user'
 import type {
+  DeviceInstanceBasic,
   DeviceInstanceDetailResponse,
   ProductListResponse,
   DeviceInstanceDetail,
@@ -9,6 +10,10 @@ import type {
   InstanceMappingList,
   DeviceInstanceListResponse,
   ProductPointsResponse,
+  ExecuteActionRequest,
+  ExecuteActionResponse,
+  EnumDataUpdateRequest,
+  EnumDataUpdateResponse,
 } from '@/types/deviceConfiguration'
 
 export const getInstanceDetail = (
@@ -25,22 +30,28 @@ export interface ProductListQuery {
 
 export const getProducts = (
   params?: ProductListQuery,
+  options?: Pick<RequestConfig, 'showErrorMessage' | 'skipGlobalLoading'>,
 ): Promise<ApiResponse<ProductListResponse>> => {
-  return Request.get('/modApi/api/products', params)
+  return Request.get('/modApi/api/products', params, options)
 }
 
 /** 获取产品点位及默认展示元数据。 */
 export const getProductPoints = (
   productName: string,
+  options?: Pick<RequestConfig, 'skipGlobalLoading'>,
 ): Promise<ApiResponse<ProductPointsResponse>> => {
   return Request.get(`/modApi/api/products/${encodeURIComponent(productName)}/points`, undefined, {
     showErrorMessage: false,
+    ...options,
   })
 }
 export const createInstance = (data: AddDeviceInstanceDetail) => {
   return Request.post('/modApi/api/instances', data)
 }
-export const updateInstance = (data: DeviceInstanceDetail) => {
+export const updateInstance = (
+  data: Pick<DeviceInstanceBasic, 'instance_id'> &
+    Partial<Pick<DeviceInstanceDetail, 'instance_name' | 'properties'>>,
+): Promise<ApiResponse<DeviceInstanceDetailResponse>> => {
   return Request.put(`/modApi/api/instances/${data.instance_id}`, data)
 }
 /*
@@ -50,11 +61,36 @@ export const getInstancePoints = (instanceId: number): Promise<ApiResponse<Insta
   return Request.get(`/modApi/api/instances/${instanceId}/points`)
 }
 
+/** 执行动作：数值动作传 value，枚举动作传 enum_key（后端按实例配置换算实际值）。 */
 export const executeAction = (
   instanceId: number,
-  data: { value: string | number; point_id: string },
-): Promise<ApiResponse<any>> => {
+  data: ExecuteActionRequest,
+): Promise<ApiResponse<ExecuteActionResponse>> => {
   return Request.post(`/modApi/api/instances/${instanceId}/action`, data)
+}
+
+/** 替换测量点的整套实例枚举覆盖值；省略的选项恢复模板值，[] 清除全部覆盖。 */
+export const updateMeasurementEnumData = (
+  instanceId: number,
+  pointId: number | string,
+  data: EnumDataUpdateRequest,
+): Promise<ApiResponse<EnumDataUpdateResponse>> => {
+  return Request.put(
+    `/modApi/api/instances/${instanceId}/measurements/${encodeURIComponent(String(pointId))}/enum-data`,
+    data,
+  )
+}
+
+/** 替换动作点的整套实例枚举覆盖值；省略的选项恢复模板值，[] 清除全部覆盖。 */
+export const updateActionEnumData = (
+  instanceId: number,
+  pointId: number | string,
+  data: EnumDataUpdateRequest,
+): Promise<ApiResponse<EnumDataUpdateResponse>> => {
+  return Request.put(
+    `/modApi/api/instances/${instanceId}/actions/${encodeURIComponent(String(pointId))}/enum-data`,
+    data,
+  )
 }
 
 /** 下发测量值 */
@@ -89,19 +125,38 @@ export const updateInstanceMappings = (
   return Request.put(`/modApi/api/instances/${instanceId}/mappings`, data)
 }
 
-/** 批量更新设备实例路由（新接口） */
+export interface InstanceRoutingItem {
+  channel_id: number
+  channel_point_id: number
+  four_remote: string
+  point_id: number
+  point_type: 'M' | 'A'
+  enabled: boolean
+}
+
+interface InstanceRoutingUpdate {
+  routing?: InstanceRoutingItem[]
+  enumData?: Array<EnumDataUpdateRequest & Pick<InstanceRoutingItem, 'point_id' | 'point_type'>>
+}
+
+interface InstanceRoutingUpdateResult {
+  message: string
+  routing_updated: number
+  enum_points_updated: number
+}
+
+export type RoutingFieldErrors = Record<string, string[]>
+
 export const updateInstanceRouting = (
   instanceId: number,
-  data: Array<{
-    channel_id: number
-    channel_point_id: number
-    four_remote: string
-    point_id: number
-    point_type: 'M' | 'A'
-    enabled: boolean
-  }>,
-): Promise<ApiResponse<any>> => {
-  return Request.put(`/ruleApi/api/instances/${instanceId}/routing`, data)
+  data: InstanceRoutingItem[] | InstanceRoutingUpdate,
+): Promise<ApiResponse<InstanceRoutingUpdateResult>> => {
+  const path = `/api/instances/${instanceId}/routing`
+  if (Array.isArray(data)) return Request.put(`/ruleApi${path}`, data)
+  return Request.put(`/modApi${path}`, data, {
+    requireSuccess200: true,
+    showErrorMessage: false,
+  })
 }
 
 export const getAllInstances = (config?: RequestConfig): Promise<ApiResponse<DeviceInstanceListResponse>> => {

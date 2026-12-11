@@ -1,9 +1,5 @@
 <template>
-  <div
-    v-if="hintVisible"
-    class="topology-connection-hint nodrag nopan"
-    :style="hintStyle"
-  >
+  <div v-if="hintVisible" class="topology-connection-hint nodrag nopan" :style="hintStyle">
     <div
       class="topology-connection-hint__bubble"
       :class="`topology-connection-hint__bubble--${hintTone}`"
@@ -43,20 +39,20 @@ const hintStyle = computed(() => hint?.hintStyle.value ?? {})
 }
 
 .topology-connection-hint__bubble--neutral {
-  color: #1d4fbf;
-  background: #ffffff;
-  border: 1px solid #b3cefa;
+  color: var(--vt-accent-text);
+  background: var(--vt-bg-page);
+  border: 1px solid var(--vt-topology-edge);
 }
 
 .topology-connection-hint__bubble--valid {
-  color: #027a48;
-  background: #ecfdf3;
+  color: #a6e992;
+  background: var(--vt-notification-success-bg);
   border: 1px solid rgba(18, 183, 106, 0.35);
 }
 
 .topology-connection-hint__bubble--invalid {
-  color: #b42318;
-  background: #fef3f2;
+  color: #ff9c9d;
+  background: var(--vt-notification-error-bg);
   border: 1px solid rgba(240, 68, 56, 0.35);
 }
 </style>

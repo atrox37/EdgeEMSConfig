@@ -1,0 +1,8 @@
+// Shared chrome for teleported Element Plus poppers.
+@mixin vt-popper-glass {
+  border: 1px solid;
+  border-image: var(--vt-border-gradient-popper);
+  box-shadow: var(--vt-popper-shadow);
+  backdrop-filter: var(--vt-popper-blur);
+  background-color: transparent;
+}

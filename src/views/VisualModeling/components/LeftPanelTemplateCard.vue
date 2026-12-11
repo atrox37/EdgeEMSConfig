@@ -60,6 +60,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import type { ModelNodeTemplate } from '@/types/visualModeling'
+import { useProductCatalogStore } from '@/stores/productCatalog'
 import { buildConnectionRequirementViews } from '@/utils/topologyConnectionDisplay'
 
 const TOOLTIP_SUPPRESS_MS = 400
@@ -76,7 +77,8 @@ const tooltipVisible = ref(false)
 const tooltipSuppressed = ref(false)
 let suppressTimer: number | undefined
 
-const requirements = computed(() => buildConnectionRequirementViews(props.template.connections))
+const catalog = useProductCatalogStore()
+const requirements = computed(() => buildConnectionRequirementViews(props.template.connections, catalog.displayName))
 
 function clearSuppressTimer() {
   if (suppressTimer) {
@@ -116,18 +118,18 @@ onBeforeUnmount(clearSuppressTimer)
   padding: 8px;
   border-radius: 8px;
   cursor: grab;
-  border: 1px solid #eeeeee;
+  border: 1px solid var(--vt-border-color);
   transition: all 300ms ease-out;
 }
 
 .left-panel__image-item:hover {
-  border-color: #b3cefa;
+  border-color: var(--vt-topology-edge);
 }
 
 .left-panel__image-item:active {
-  border-color: #b3cefa;
+  border-color: var(--vt-topology-edge);
   box-shadow: 0 6px 12px 0 #0000001a;
-  background-color: #f8f9fb;
+  background-color: var(--vt-bg-elevated);
 }
 
 .left-panel__image-type {
@@ -138,14 +140,14 @@ onBeforeUnmount(clearSuppressTimer)
   padding: 4px 6px;
   border-radius: 4px;
   background: rgba(3, 93, 239, 0.1);
-  color: #035def;
+  color: var(--vt-accent-text);
   font-size: 12px;
   line-height: 1;
 }
 
 .left-panel__image-type--product {
   background: rgba(3, 93, 239, 0.1);
-  color: #035def;
+  color: var(--vt-accent-text);
 }
 
 .left-panel__image-content {
@@ -179,7 +181,7 @@ onBeforeUnmount(clearSuppressTimer)
 
   .left-panel__image-label {
     font-size: 14px;
-    color: #333333;
+    color: var(--vt-text-primary);
     text-align: center;
     line-height: 1;
     text-overflow: ellipsis;
@@ -192,10 +194,13 @@ onBeforeUnmount(clearSuppressTimer)
 
 <style lang="scss">
 .left-panel-template-tooltip.el-popover.el-popper {
+  --el-popover-bg-color: var(--vt-bg-page);
+  --el-popover-border-color: var(--vt-border-color-strong);
   padding: 16px 18px;
-  border: 1px solid #e8edf5;
+  border: 1px solid var(--vt-border-color-strong);
   border-radius: 10px;
-  box-shadow: 0 10px 24px rgba(15, 31, 61, 0.12);
+  background-color: var(--vt-bg-page);
+  box-shadow: var(--vt-shadow-dialog);
 }
 
 .left-panel-template-tooltip__content {
@@ -207,7 +212,7 @@ onBeforeUnmount(clearSuppressTimer)
 .left-panel-template-tooltip__title {
   font-size: 18px;
   font-weight: 700;
-  color: #1a2438;
+  color: var(--vt-text-primary);
   line-height: 1.3;
 }
 
@@ -215,7 +220,7 @@ onBeforeUnmount(clearSuppressTimer)
   margin-top: -4px;
   font-size: 13px;
   font-weight: 600;
-  color: #667085;
+  color: var(--vt-text-secondary);
 }
 
 .left-panel-template-tooltip__rule {
@@ -227,17 +232,17 @@ onBeforeUnmount(clearSuppressTimer)
 .left-panel-template-tooltip__rule-title {
   font-size: 14px;
   font-weight: 700;
-  color: #1a2438;
+  color: var(--vt-text-primary);
 }
 
 .left-panel-template-tooltip__rule-detail {
   font-size: 13px;
-  color: #667085;
+  color: var(--vt-text-secondary);
 }
 
 .left-panel-template-tooltip__empty {
   font-size: 13px;
-  color: #98a2b3;
+  color: var(--vt-text-secondary);
 }
 
 .left-panel-template-tooltip__hint {
@@ -247,7 +252,7 @@ onBeforeUnmount(clearSuppressTimer)
   padding: 10px 12px;
   border-radius: 8px;
   background: rgba(3, 93, 239, 0.08);
-  color: #1d4fbf;
+  color: var(--vt-accent-text);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -256,6 +261,6 @@ onBeforeUnmount(clearSuppressTimer)
   flex-shrink: 0;
   margin-top: 2px;
   font-size: 16px;
-  color: #035def;
+  color: var(--vt-accent-text);
 }
 </style>

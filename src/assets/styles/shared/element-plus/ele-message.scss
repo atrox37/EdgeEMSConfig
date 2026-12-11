@@ -1,0 +1,117 @@
+// ============================================
+// Element Plus: MessageBox Overlay (el-overlay)
+// ============================================
+
+// --- MessageBox overlay ---
+// Element Plus 2.x renders the wrapper as `.is-message-box` and the overlay node as
+// `.el-overlay-message-box`, so the selector must match that structure.
+.is-message-box {
+  .el-overlay-message-box {
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .el-message-box.el-message-box {
+    --el-messagebox-bg-color: var(--vt-message-box-bg);
+    --el-messagebox-title-color: var(--vt-text-primary);
+    --el-messagebox-width: 450px;
+    --el-messagebox-font-size: var(--vt-font-size-base);
+    --el-messagebox-font-line-height: var(--vt-line-height-relaxed);
+    --el-messagebox-padding-primary: var(--vt-space-3);
+
+    width: 450px;
+    padding: 12px;
+    background-color: var(--vt-message-box-bg);
+    border-radius: 4px;
+    font-size: 16px;
+    box-shadow: none;
+
+    .el-message-box__header {
+      max-width: 420px;
+      padding: 12px;
+      color: var(--vt-text-primary);
+      font-size: 18px;
+      font-weight: 700;
+
+      .el-message-box__title {
+        color: var(--vt-text-primary);
+        font-size: 18px;
+        line-height: 24px;
+      }
+
+      .el-message-box__headerbtn {
+        width: 14px;
+        height: 14px;
+        font-size: 16px;
+
+        .el-icon.el-message-box__close {
+          top: 12px;
+          right: 12px;
+          color: var(--vt-text-primary);
+        }
+      }
+    }
+
+    .el-message-box__content {
+      .el-message-box__container {
+        gap: 12px;
+
+        .el-message-box__message {
+          color: var(--vt-text-primary);
+          font-size: 16px;
+          line-height: 24px;
+          font-weight: 400;
+        }
+      }
+    }
+
+    .el-message-box__btns {
+      padding-top: 12px;
+    }
+  }
+}
+
+// ============================================
+// Element Plus: Message Toast (el-message)
+// ============================================
+
+// --- Message base ---
+.el-message.el-message {
+  --el-message-bg-color: var(--vt-message-bg);
+  --el-message-border-color: var(--vt-border-color);
+  --el-message-close-size: var(--vt-font-size-md);
+  --el-message-close-icon-color: var(--vt-text-secondary);
+  --el-message-close-hover-color: var(--vt-text-primary);
+
+  top: 100px;
+  gap: 8px;
+  padding: 11px 15px;
+  border-width: 1px;
+  border-radius: 4px;
+  background-color: var(--el-message-bg-color);
+  border-color: var(--el-message-border-color);
+  box-shadow: var(--vt-shadow-base);
+  z-index: var(--vt-z-toast);
+
+  .el-icon.el-message__icon {
+    font-size: 24px;
+  }
+
+  .el-message__content {
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  .el-icon.el-message__closeBtn {
+    font-size: 16px;
+  }
+}
+
+// --- Message error ---
+.el-message--error {
+  .el-message__content {
+    color: var(--vt-color-danger);
+  }
+}

@@ -26,15 +26,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { getTopologyPanelGroups } from '@/constants/deviceProducts'
-import { useVisualModelingStore } from '@/stores/visualModeling'
+import { useProductCatalogStore } from '@/stores/productCatalog'
 import LeftPanelTemplateCard from './LeftPanelTemplateCard.vue'
 import useModelDnd from '../useModelDnd'
 
 const { onDragStart } = useModelDnd()
 const activeGroups = ref<string[]>([])
 const hasInitializedActiveGroup = ref(false)
-const modelingStore = useVisualModelingStore()
-const panelGroups = computed(() => getTopologyPanelGroups(modelingStore.products))
+const catalog = useProductCatalogStore()
+const panelGroups = computed(() => getTopologyPanelGroups(catalog.products))
 
 watch(
   panelGroups,
@@ -68,14 +68,14 @@ watch(
   border-top-left-radius: 10px;
   border-bottom-left-radius: 10px;
   box-shadow: 6px 0 12px rgba(15, 31, 61, 0.08);
-  background: #ffffff;
-  border: 2px solid #E3E6E9;
+  background: var(--vt-bg-page);
+  border: 2px solid var(--vt-border-color);
   border-radius: 4px;
 
   .left-panel__title {
     padding: 14px 16px;
-    color: #354C7B;
-    background: #EDEDF6;
+    color: var(--vt-text-primary);
+    background: var(--vt-bg-elevated);
     // border-bottom: 1px solid #e4e9f1;
     font-size: 16px;
     font-weight: 700;
@@ -94,64 +94,59 @@ watch(
 
   .left-panel__collapse {
     border: none;
+    background: transparent;
 
-    :deep(.el-collapse) {
+    :deep(.left-panel__collapse-item .el-collapse-item__header) {
+      height: calc(var(--vt-control-height-lg) - var(--vt-space-1));
+      min-height: calc(var(--vt-control-height-lg) - var(--vt-space-1));
+      padding: 0 var(--vt-space-2);
+      margin-bottom: 0;
+      gap: var(--vt-space-2);
+      justify-content: flex-start;
+      color: var(--vt-text-primary);
+      background: transparent;
       border: none;
+      border-radius: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+      font-size: var(--vt-font-size-base);
+      font-weight: var(--vt-font-weight-semibold);
+      line-height: var(--vt-line-height-normal);
+      cursor: pointer;
     }
 
-    :deep(.el-collapse-item__wrap) {
+    :deep(.left-panel__collapse-item .el-collapse-item__header:hover) {
+      color: var(--vt-color-primary);
+      background: transparent;
+    }
+
+    :deep(.left-panel__collapse-item .el-collapse-item__title) {
+      padding-left: 0;
+    }
+
+    :deep(.left-panel__collapse-item .el-collapse-item__arrow) {
+      margin: 0;
+      color: var(--vt-text-secondary);
+      font-size: var(--vt-font-size-sm);
+    }
+
+    :deep(.left-panel__collapse-item .el-collapse-item__wrap) {
       border-bottom: none;
-      border-bottom-left-radius: 8px;
-      border-bottom-right-radius: 8px;
+      border-radius: 0;
+      background: transparent;
     }
 
-    // :deep(.el-collapse-item__header) {
-    //   padding: 0 4px;
-    //   font-size: 14px;
-    //   font-weight: 600;
-    //   color: var(--vt-color-secondary);
-    //   background: color-mix(in srgb, var(--vt-color-secondary) 12%, transparent);
-    //   border: 1px solid color-mix(in srgb, var(--vt-color-secondary) 35%, transparent);
-    //   border-radius: 6px;
-    //   height: 16px;
-    //   min-height: 36px;
-    //   line-height: 1.4;
-    // }
-
-    // :deep(.el-collapse-item__header.is-active) {
-    //   border-bottom-left-radius: 0;
-    //   border-bottom-right-radius: 0;
-    //   color: var(--vt-color-primary);
-    //   background: color-mix(in srgb, var(--vt-color-primary) 20%, transparent);
-    //   border-color: color-mix(in srgb, var(--vt-color-primary) 35%, transparent);
-    // }
-
-    // :deep(.el-collapse-item__header.is-active .el-collapse-item__arrow) {
-    //   color: var(--vt-color-primary);
-    // }
-
-    // :deep(.el-collapse-item__arrow) {
-    //   font-size: 12px;
-    //   color: var(--vt-color-secondary);
-    // }
-
-    // :deep(.el-collapse-item__title) {
-    //   padding-left: 4px;
-    // }
-
-    // :deep(.el-collapse-item__content) {
-    //   padding: 8px 8px 10px;
-    //   border-radius: 0 0 8px 8px;
-    //   background: rgba(255, 255, 255, 0.7);
-    //   border: 1px solid rgba(255, 138, 0, 0.12);
-    //   border-top: none;
-    // }
+    :deep(.left-panel__collapse-item .el-collapse-item__wrap .el-collapse-item__content) {
+      padding: var(--vt-space-2);
+      color: var(--vt-text-regular);
+      background: transparent;
+    }
   }
 
   .left-panel__collapse-item {
-    margin-bottom: 8px;
+    margin-bottom: var(--vt-space-2);
 
-    .left-panel__collapse-item:last-child {
+    &:last-child {
       margin-bottom: 0;
     }
   }
@@ -162,7 +157,7 @@ watch(
     gap: 6px;
     padding: 8px 4px;
     font-size: 12px;
-    color: #909399;
+    color: var(--vt-text-secondary);
   }
 
   .left-panel__node-list {
@@ -181,7 +176,7 @@ watch(
   .left-panel__device-filter-label {
     font-size: 12px;
     font-weight: 600;
-    color: #3d5a80;
+    color: var(--vt-text-regular);
     flex-shrink: 0;
   }
 
@@ -233,7 +228,7 @@ watch(
   .left-panel__node-name {
     font-size: 12px;
     font-weight: 600;
-    color: #1a2438;
+    color: var(--vt-text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -241,7 +236,7 @@ watch(
 
   .left-panel__node-desc {
     font-size: 10px;
-    color: #909399;
+    color: var(--vt-text-secondary);
     margin-top: 1px;
     white-space: nowrap;
     overflow: hidden;
@@ -250,8 +245,8 @@ watch(
 
   .left-panel__image-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--vt-space-3);
   }
 
   .left-panel__tips {
@@ -262,7 +257,7 @@ watch(
     background: rgba(74, 144, 217, 0.06);
     border-top: 1px solid rgba(15, 31, 61, 0.06);
     font-size: 11px;
-    color: #7f8c9a;
+    color: var(--vt-text-secondary);
     line-height: 1.6;
     flex-shrink: 0;
 
@@ -273,14 +268,14 @@ watch(
       :deep(svg) {
         width: 14px;
         height: 14px;
-        color: #7f8c9a !important;
+        color: var(--vt-text-secondary) !important;
       }
     }
   }
 }
 
 // .left-panel {
-//   background: #ffffff;
+//   background: var(--vt-bg-page);
 
 
 
@@ -291,7 +286,7 @@ watch(
 //     //   min-height: 40px;
 //     //   padding: 0 8px;
 //     //   color: #1f1f1f;
-//     //   background: #ffffff;
+//     //   background: var(--vt-bg-page);
 //     //   border: 0;
 //     //   border-bottom: 1px solid #edf1f6;
 //     //   border-radius: 0;
@@ -299,7 +294,7 @@ watch(
 
 //     // :deep(.el-collapse-item__content) {
 //     //   padding: 10px 0 14px;
-//     //   background: #ffffff;
+//     //   background: var(--vt-bg-page);
 //     //   border: 0;
 //     // }
 //   }
@@ -313,7 +308,7 @@ watch(
 //     padding: 10px 8px;
 //     border: 1px solid #e5eaf2;
 //     border-radius: 8px;
-//     background: #ffffff;
+//     background: var(--vt-bg-page);
 //     box-shadow: 0 2px 6px rgba(31, 57, 100, 0.03);
 //   }
 

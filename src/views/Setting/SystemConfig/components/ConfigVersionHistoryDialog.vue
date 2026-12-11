@@ -12,12 +12,8 @@
         <div class="config-history-dialog__body">
           <div v-if="storage" class="config-history-dialog__storage">
             <div class="config-history-dialog__storage-header">
-              <span class="config-history-dialog__storage-label"
-                >Backup Storage:</span
-              >
-              <span class="config-history-dialog__storage-value">{{
-                backupStorageLabel
-              }}</span>
+              <span class="config-history-dialog__storage-label">Backup Storage:</span>
+              <span class="config-history-dialog__storage-value">{{ backupStorageLabel }}</span>
             </div>
             <el-progress
               :percentage="backupStoragePercent"
@@ -29,7 +25,6 @@
           </div>
 
           <el-table
-            stripe
             v-loading="loading || deleting"
             :data="tableRows"
             :tooltip-options="tableTooltipOptions"
@@ -45,17 +40,9 @@
               <template #default="{ row }">
                 <span
                   class="config-history-dialog__status"
-                  :class="
-                    historyRow(row).status === 'current'
-                      ? 'is-current'
-                      : 'is-history'
-                  "
+                  :class="historyRow(row).status === 'current' ? 'is-current' : 'is-history'"
                 >
-                  {{
-                    historyRow(row).status === "current"
-                      ? "Current"
-                      : "Available"
-                  }}
+                  {{ historyRow(row).status === 'current' ? 'Current' : 'Available' }}
                 </span>
               </template>
             </el-table-column>
@@ -98,11 +85,7 @@
                       className="config-history-dialog__inline-icon"
                     />
                     <span class="config-history-dialog__operation-text">
-                      {{
-                        exportingId === historyRow(row).id
-                          ? "Exporting..."
-                          : "Export"
-                      }}
+                      {{ exportingId === historyRow(row).id ? 'Exporting...' : 'Export' }}
                     </span>
                   </div>
                   <div
@@ -113,8 +96,7 @@
                         historyRow(row).status === 'current' ||
                         (restoring && restoringId !== historyRow(row).id) ||
                         (deleting && deletingId !== historyRow(row).id),
-                      'is-loading':
-                        restoring && restoringId === historyRow(row).id,
+                      'is-loading': restoring && restoringId === historyRow(row).id,
                     }"
                     @click="handleRestore(historyRow(row))"
                   >
@@ -124,9 +106,7 @@
                     />
                     <span class="config-history-dialog__operation-text">
                       {{
-                        restoring && restoringId === historyRow(row).id
-                          ? "Restoring..."
-                          : "Restore"
+                        restoring && restoringId === historyRow(row).id ? 'Restoring...' : 'Restore'
                       }}
                     </span>
                   </div>
@@ -138,21 +118,13 @@
                         historyRow(row).status === 'current' ||
                         (deleting && deletingId !== historyRow(row).id) ||
                         (restoring && restoringId !== historyRow(row).id),
-                      'is-loading':
-                        deleting && deletingId === historyRow(row).id,
+                      'is-loading': deleting && deletingId === historyRow(row).id,
                     }"
                     @click="handleDelete(historyRow(row))"
                   >
-                    <AppIcon
-                      name="i-tabler-trash"
-                      className="config-history-dialog__inline-icon"
-                    />
+                    <AppIcon name="i-tabler-trash" className="config-history-dialog__inline-icon" />
                     <span class="config-history-dialog__operation-text">
-                      {{
-                        deleting && deletingId === historyRow(row).id
-                          ? "Deleting..."
-                          : "Delete"
-                      }}
+                      {{ deleting && deletingId === historyRow(row).id ? 'Deleting...' : 'Delete' }}
                     </span>
                   </div>
                 </div>
@@ -200,10 +172,7 @@
         </el-form-item>
       </el-form>
       <div class="config-restore-dialog__hint">
-        <AppIcon
-          name="i-tabler-info-circle"
-          className="config-restore-dialog__hint-icon"
-        />
+        <AppIcon name="i-tabler-info-circle" className="config-restore-dialog__hint-icon" />
         <span>Record why you are restoring this version for future reference.</span>
       </div>
     </template>
@@ -215,22 +184,22 @@
 </template>
 
 <script setup lang="ts">
-import { ConfigOperationError } from '@/utils/configOperation';
-import { ElMessage, ElMessageBox } from "element-plus";
-import FormDialog from "@/components/dialog/FormDialog.vue";
+import { ConfigOperationError } from '@/utils/configOperation'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import FormDialog from '@/components/dialog/FormDialog.vue'
 import {
   deleteConfigVersion,
   downloadConfigVersionExport,
   restoreConfigVersion,
-} from "@/api/systemConfig";
+} from '@/api/systemConfig'
 import type {
   ConfigVersionListData,
   ConfigVersionListItem,
   ConfigVersionStorage,
-} from "@/types/systemConfig";
-import { useTableData } from "@/composables/useTableData";
-import { asTableRow } from "@/utils/tableRow";
-import { formatDateTime } from "@/utils/date";
+} from '@/types/systemConfig'
+import { useTableData } from '@/composables/useTableData'
+import { asTableRow } from '@/utils/tableRow'
+import { formatDateTime } from '@/utils/date'
 import {
   CONFIG_DESCRIPTION_MAX_CHARS,
   countUnicodeChars,
@@ -243,29 +212,29 @@ import {
   getConfigOriginLabel,
   normalizeBackupStoragePercent,
   validateConfigDescription,
-} from "@/utils/configVersion";
+} from '@/utils/configVersion'
 
 interface ConfigVersionTableRow extends ConfigVersionListItem {
-  restorePointLabel: string;
-  originLabel: string;
-  operatorDisplay: string;
-  descriptionDisplay: string;
+  restorePointLabel: string
+  originLabel: string
+  operatorDisplay: string
+  descriptionDisplay: string
 }
 
 const emit = defineEmits<{
-  (e: "busy-change", busy: boolean): void;
-}>();
+  (e: 'busy-change', busy: boolean): void
+}>()
 
-const dialogRef = ref<InstanceType<typeof FormDialog> | null>(null);
-const restoreDialogRef = ref<InstanceType<typeof FormDialog> | null>(null);
-const restoreTarget = ref<ConfigVersionListItem | null>(null);
-const restoreDescription = ref("");
-const restoreDescriptionError = ref("");
-const restoring = ref(false);
-const restoringId = ref("");
-const deleting = ref(false);
-const deletingId = ref("");
-const exportingId = ref("");
+const dialogRef = ref<InstanceType<typeof FormDialog> | null>(null)
+const restoreDialogRef = ref<InstanceType<typeof FormDialog> | null>(null)
+const restoreTarget = ref<ConfigVersionListItem | null>(null)
+const restoreDescription = ref('')
+const restoreDescriptionError = ref('')
+const restoring = ref(false)
+const restoringId = ref('')
+const deleting = ref(false)
+const deletingId = ref('')
+const exportingId = ref('')
 const {
   loading,
   tableData: items,
@@ -275,188 +244,166 @@ const {
   handlePageSizeChange,
   handlePageChange,
 } = useTableData<ConfigVersionListItem, ConfigVersionListData>({
-  listUrl: "/api/v1/config/versions",
+  listUrl: '/api/v1/config/versions',
   defaultPageSize: 20,
   autoLoad: false,
   requestConfig: { skipGlobalLoading: true },
-});
-const storage = computed<ConfigVersionStorage | null>(
-  () => responseData.value?.storage ?? null,
-);
+})
+const storage = computed<ConfigVersionStorage | null>(() => responseData.value?.storage ?? null)
 
 const busy = computed(
-  () =>
-    loading.value ||
-    restoring.value ||
-    deleting.value ||
-    Boolean(exportingId.value),
-);
+  () => loading.value || restoring.value || deleting.value || Boolean(exportingId.value),
+)
 
-const historyRow = (row: unknown): ConfigVersionListItem =>
-  asTableRow<ConfigVersionListItem>(row);
+const historyRow = (row: unknown): ConfigVersionListItem => asTableRow<ConfigVersionListItem>(row)
 
 const toTableRow = (item: ConfigVersionListItem): ConfigVersionTableRow => ({
   ...item,
   restorePointLabel: formatRestorePointLabel(item.version),
   originLabel: getConfigOriginLabel(item.origin),
-  operatorDisplay: item.operator?.trim() || "-",
-  descriptionDisplay: item.description?.trim() || "-",
-});
+  operatorDisplay: item.operator?.trim() || '-',
+  descriptionDisplay: item.description?.trim() || '-',
+})
 
-const tableRows = computed(() => items.value.map(toTableRow));
-const backupStorageLabel = computed(() =>
-  formatBackupStorageLabel(storage.value),
-);
+const tableRows = computed(() => items.value.map(toTableRow))
+const backupStorageLabel = computed(() => formatBackupStorageLabel(storage.value))
 const backupStoragePercent = computed(() =>
   normalizeBackupStoragePercent(storage.value?.used_percent),
-);
+)
 const backupStorageStatus = computed(() =>
   getBackupStorageProgressStatus(storage.value?.used_percent),
-);
+)
 
 // Element Plus mounts table overflow tooltips inside the table by default.
 // This dialog is transformed for centering and its table can scroll horizontally,
 // which makes that positioning context inaccurate. Mount the popper at the page
 // root instead so it uses the cell's viewport coordinates.
 const tableTooltipOptions = {
-  appendTo: "body",
-  placement: "top",
-} as const;
+  appendTo: 'body',
+  placement: 'top',
+} as const
 
 const emitBusy = () => {
-  emit(
-    "busy-change",
-    restoring.value || deleting.value || Boolean(exportingId.value),
-  );
-};
+  emit('busy-change', restoring.value || deleting.value || Boolean(exportingId.value))
+}
 
 const open = () => {
-  if (dialogRef.value) dialogRef.value.dialogVisible = true;
-  void fetchVersions(true);
-};
+  if (dialogRef.value) dialogRef.value.dialogVisible = true
+  void fetchVersions(true)
+}
 
 const close = () => {
-  if (restoring.value || deleting.value) return;
-  if (dialogRef.value) dialogRef.value.dialogVisible = false;
-};
+  if (restoring.value || deleting.value) return
+  if (dialogRef.value) dialogRef.value.dialogVisible = false
+}
 
 const handleDialogBeforeClose = (done: () => void) => {
-  if (restoring.value || deleting.value) return;
-  done();
-};
+  if (restoring.value || deleting.value) return
+  done()
+}
 
 const handleExport = async (row: ConfigVersionListItem) => {
-  if (!row.id || busy.value) return;
-  exportingId.value = row.id;
-  emitBusy();
+  if (!row.id || busy.value) return
+  exportingId.value = row.id
+  emitBusy()
   try {
-    await downloadConfigVersionExport(
-      row.id,
-      buildConfigExportFilename(row.version),
-    );
+    await downloadConfigVersionExport(row.id, buildConfigExportFilename(row.version))
   } catch (error) {
-    ElMessage.error(getConfigErrorMessage(error, "Failed to export restore point"));
+    ElMessage.error(getConfigErrorMessage(error, 'Failed to export restore point'))
   } finally {
-    exportingId.value = "";
-    emitBusy();
+    exportingId.value = ''
+    emitBusy()
   }
-};
+}
 
 const handleRestore = (row: ConfigVersionListItem) => {
-  if (!row.id || row.status === "current" || busy.value) return;
-  restoreTarget.value = row;
-  restoreDescription.value = "";
-  restoreDescriptionError.value = "";
-  if (restoreDialogRef.value) restoreDialogRef.value.dialogVisible = true;
-};
+  if (!row.id || row.status === 'current' || busy.value) return
+  restoreTarget.value = row
+  restoreDescription.value = ''
+  restoreDescriptionError.value = ''
+  if (restoreDialogRef.value) restoreDialogRef.value.dialogVisible = true
+}
 
 const closeRestoreDialog = () => {
-  if (restoreDialogRef.value) restoreDialogRef.value.dialogVisible = false;
-};
+  if (restoreDialogRef.value) restoreDialogRef.value.dialogVisible = false
+}
 
 const confirmRestore = async () => {
-  const row = restoreTarget.value;
-  if (!row?.id || row.status === "current" || busy.value) return;
-  const description = restoreDescription.value;
+  const row = restoreTarget.value
+  if (!row?.id || row.status === 'current' || busy.value) return
+  const description = restoreDescription.value
   restoreDescriptionError.value = description.trim()
-    ? validateConfigDescription(description) || ""
-    : "Please enter a reason for restoring this version";
-  if (restoreDescriptionError.value) return;
+    ? validateConfigDescription(description) || ''
+    : 'Please enter a reason for restoring this version'
+  if (restoreDescriptionError.value) return
 
-  closeRestoreDialog();
-  restoring.value = true;
-  restoringId.value = row.id;
-  emitBusy();
+  closeRestoreDialog()
+  restoring.value = true
+  restoringId.value = row.id
+  emitBusy()
   try {
-    const res = await restoreConfigVersion(
-      row.id,
-      buildConfigDescriptionPayload(description),
-    );
+    const res = await restoreConfigVersion(row.id, buildConfigDescriptionPayload(description))
     if (!res.success) {
-      ElMessage.error("Failed to restore configuration");
-      return;
+      ElMessage.error('Failed to restore configuration')
+      return
     }
-    void fetchVersions();
+    void fetchVersions()
   } catch (error) {
     if (error instanceof ConfigOperationError) {
-      if (error.result.status === 'recovered') void fetchVersions();
+      if (error.result.status === 'recovered') void fetchVersions()
     } else {
-      ElMessage.error(getConfigErrorMessage(error, "Failed to restore configuration"));
+      ElMessage.error(getConfigErrorMessage(error, 'Failed to restore configuration'))
     }
   } finally {
-    restoring.value = false;
-    restoringId.value = "";
-    emitBusy();
+    restoring.value = false
+    restoringId.value = ''
+    emitBusy()
   }
-};
+}
 
 const handleDelete = async (row: ConfigVersionListItem) => {
-  if (!row.id || row.status === "current" || busy.value) return;
+  if (!row.id || row.status === 'current' || busy.value) return
 
   try {
     await ElMessageBox.confirm(
-      "This permanently removes the restore point archive. This action cannot be undone.",
+      'This permanently removes the restore point archive. This action cannot be undone.',
       `Delete Restore Point ${formatRestorePointLabel(row.version)}`,
       {
-        confirmButtonText: "Delete",
-        cancelButtonText: "Cancel",
-        type: "warning",
+        confirmButtonText: 'Delete',
+        cancelButtonText: 'Cancel',
+        type: 'warning',
         center: true,
         customClass: 'delete-confirm-box',
       },
-    );
+    )
   } catch {
-    return;
+    return
   }
 
-  deleting.value = true;
-  deletingId.value = row.id;
-  emitBusy();
+  deleting.value = true
+  deletingId.value = row.id
+  emitBusy()
   try {
-    const res = await deleteConfigVersion(row.id);
+    const res = await deleteConfigVersion(row.id)
     if (!res.success) {
-      ElMessage.error("Failed to delete restore point");
-      return;
+      ElMessage.error('Failed to delete restore point')
+      return
     }
-    ElMessage.success(
-      `Restore point ${formatRestorePointLabel(row.version)} deleted`,
-    );
-    await fetchVersions();
+    ElMessage.success(`Restore point ${formatRestorePointLabel(row.version)} deleted`)
+    await fetchVersions()
   } catch (error) {
-    ElMessage.error(
-      getConfigErrorMessage(error, "Failed to delete restore point"),
-    );
+    ElMessage.error(getConfigErrorMessage(error, 'Failed to delete restore point'))
   } finally {
-    deleting.value = false;
-    deletingId.value = "";
-    emitBusy();
+    deleting.value = false
+    deletingId.value = ''
+    emitBusy()
   }
-};
+}
 
 defineExpose({
   open,
   close,
-});
+})
 </script>
 
 <style scoped lang="scss">

@@ -36,6 +36,16 @@
 
 // 共享 point-table 样式（Channel / Device 点位表、映射表、路由表）
 @mixin point-table-styles() {
+  .point-table__enum-warning {
+    display: inline-block;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--vt-color-warning) 18%, white);
+    color: #805007;
+    font-size: 11px;
+    line-height: 18px;
+  }
+
   .point-table__toolbar {
     display: flex;
     justify-content: flex-end;
@@ -60,6 +70,60 @@
     color: $primary-color;
     font-size: $font-size-base;
     padding: 0 $spacing-sm;
+  }
+
+  // 编辑态：控件加高到 --vt-control-height-sm，上下 padding 同步收缩，
+  // 保证 padding * 2 + 控件高度 = 展示态行高，切换状态时行高不变
+  .point-table.point-table--editing .point-table__table .el-table__body-wrapper {
+    --point-table-edit-control-height: var(--vt-control-height-sm);
+
+    td.el-table__cell:not(.el-table__expanded-cell) {
+      padding: calc((var(--vt-table-row-height) - var(--point-table-edit-control-height)) / 2) 0;
+    }
+
+    td.el-table__cell:not(.el-table__expanded-cell) > .cell {
+      height: var(--point-table-edit-control-height);
+      min-height: var(--point-table-edit-control-height);
+      max-height: var(--point-table-edit-control-height);
+      line-height: var(--point-table-edit-control-height);
+    }
+
+    td.el-table__cell:not(.el-table__expanded-cell) > .cell:has(.point-table__cell-edit) {
+      overflow: visible;
+    }
+
+    .el-select--small .el-select__wrapper,
+    .el-select--small .el-input__wrapper,
+    .el-input--small .el-input__wrapper {
+      height: var(--point-table-edit-control-height);
+      min-height: var(--point-table-edit-control-height);
+      font-size: inherit;
+    }
+
+    .el-select--small .el-select__input,
+    .el-select--small .el-select__selected-item,
+    .el-select--small .el-select__placeholder,
+    .el-input--small .el-input__inner {
+      height: calc(var(--point-table-edit-control-height) - 2px);
+      line-height: calc(var(--point-table-edit-control-height) - 2px);
+      font-size: inherit;
+    }
+  }
+
+  // 枚举映射输入框与表格编辑控件同高
+  .point-table .point-table__enum .el-input--small {
+    min-height: var(--vt-control-height-sm);
+  }
+
+  .point-table .point-table__enum .el-input--small .el-input__wrapper {
+    height: var(--vt-control-height-sm);
+    min-height: var(--vt-control-height-sm);
+  }
+
+  .point-table .point-table__enum .el-input--small .el-input__inner {
+    height: calc(var(--vt-control-height-sm) - 2px);
+    line-height: calc(var(--vt-control-height-sm) - 2px);
+    font-size: $font-size-small;
   }
 
   .voltage-class .point-table {
@@ -99,10 +163,6 @@
       :deep(.el-table__body-wrapper) {
         flex: 1;
         overflow: auto;
-      }
-
-      :deep(.el-table__row--striped .el-table__cell) {
-        background-color: var(--vt-table-stripe-bg);
       }
 
       :deep(.el-table__row) {
@@ -152,13 +212,13 @@
         height: auto;
       }
 
-      :deep(.point-table__cell) {
+      .point-table__cell {
         width: 100%;
         position: relative;
         box-sizing: border-box;
       }
 
-      :deep(.point-table__cell-body) {
+      .point-table__cell-body {
         flex: 1;
         width: 100%;
         display: flex;
@@ -166,24 +226,14 @@
         box-sizing: border-box;
       }
 
-      :deep(.point-table__cell-body--invalid) {
+      .point-table__cell-body--invalid {
         .el-input__wrapper,
         .el-select .el-select__wrapper {
-          box-shadow: 0 0 0 1px $danger-color inset;
+          border-color: $danger-color !important;
+          box-shadow: 0 0 0 1px $danger-color inset !important;
         }
       }
 
-      :deep(.point-table__cell .point-table__cell-error) {
-        position: absolute;
-        bottom: 0;
-        left: 34px;
-        right: 0;
-        height: 9px;
-        line-height: 9px;
-        font-size: 9px;
-        color: #ff4d4f;
-        overflow: hidden;
-      }
     }
 
     // 表头 Add 按钮（RuleFormMiniActionBtn，icon-only）
@@ -235,7 +285,7 @@
         color: $danger-color;
 
         &:hover {
-          color: color.adjust($danger-color, $lightness: 8%);
+          color: color-mix(in srgb, var(--vt-color-danger) 88%, var(--vt-text-primary));
         }
       }
 
@@ -243,7 +293,7 @@
         color: $success-color;
 
         &:hover {
-          color: color.adjust($success-color, $lightness: 8%);
+          color: color-mix(in srgb, var(--vt-color-success) 88%, var(--vt-text-primary));
         }
       }
 
@@ -290,17 +340,17 @@
     .field-modified {
       color: $primary-color !important;
 
-      :deep(.el-input__inner),
-      :deep(.el-input__wrapper),
-      :deep(.el-input-number .el-input__inner),
-      :deep(.el-input-number .el-input__wrapper),
-      :deep(.el-select .el-select__placeholder),
-      :deep(.el-select .el-select__wrapper) {
+      .el-input__inner,
+      .el-input__wrapper,
+      .el-input-number .el-input__inner,
+      .el-input-number .el-input__wrapper,
+      .el-select .el-select__placeholder,
+      .el-select .el-select__wrapper {
         color: $primary-color !important;
       }
 
-      :deep(.el-input__wrapper),
-      :deep(.el-select .el-select__wrapper) {
+      .el-input__wrapper,
+      .el-select .el-select__wrapper {
         box-shadow: 0 0 0 1px $primary-color inset !important;
       }
     }
@@ -308,18 +358,26 @@
     .field-added {
       color: $success-color !important;
 
-      :deep(.el-input__inner),
-      :deep(.el-input__wrapper),
-      :deep(.el-input-number .el-input__inner),
-      :deep(.el-input-number .el-input__wrapper),
-      :deep(.el-select .el-select__placeholder),
-      :deep(.el-select .el-select__wrapper) {
+      .el-input__inner,
+      .el-input__wrapper,
+      .el-input-number .el-input__inner,
+      .el-input-number .el-input__wrapper,
+      .el-select .el-select__placeholder,
+      .el-select .el-select__wrapper {
         color: $success-color !important;
       }
 
-      :deep(.el-input__wrapper),
-      :deep(.el-select .el-select__wrapper) {
+      .el-input__wrapper,
+      .el-select .el-select__wrapper {
         box-shadow: 0 0 0 1px $success-color inset !important;
+      }
+    }
+
+    .point-table__cell-body--invalid {
+      .el-input__wrapper,
+      .el-select .el-select__wrapper {
+        border-color: $danger-color !important;
+        box-shadow: 0 0 0 1px $danger-color inset !important;
       }
     }
 
@@ -331,6 +389,156 @@
       color: $text-color-primary !important;
     }
 
+    // 非枚举行不能展开：隐藏 expand 箭头
+    .point-table__row--no-expand .el-table__expand-icon {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .point-table__enum {
+      padding: 10px 12px;
+      margin-inline-start: 36px;
+      border-inline-start: 2px solid var(--vt-border-color);
+      background: var(--vt-bg-elevated);
+    }
+
+    .point-table__name-with-enum {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      vertical-align: top;
+    }
+
+    .point-table__name-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    // 展开列高度锁定为普通单元格内容高度：EP 的展开箭头是行内 button，
+    // 若参与行高计算，展示态/编辑态切换时会把整行撑高
+    .point-table__table td.el-table__expand-column .cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: var(--vt-table-cell-inner-height);
+      min-height: var(--vt-table-cell-inner-height);
+      max-height: var(--vt-table-cell-inner-height);
+      line-height: var(--vt-table-cell-inner-height);
+      overflow: visible;
+    }
+
+    // 外框高度等于单元格（非正方形），整体旋转会错位；改为只旋转内部图标
+    .el-table__expand-icon.el-table__expand-icon--expanded {
+      transform: none;
+    }
+
+    .el-table__expand-icon .el-icon {
+      transition: transform 0.2s ease-in-out;
+    }
+
+    .el-table__expand-icon.el-table__expand-icon--expanded .el-icon {
+      transform: rotate(90deg);
+    }
+
+    .point-table__enum-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      color: var(--vt-text-secondary);
+      font-size: $font-size-small;
+      font-weight: 600;
+    }
+
+    .point-table__enum-title-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--vt-border-color);
+      background: var(--vt-bg-elevated);
+      color: var(--vt-accent-text);
+
+      svg {
+        width: 15px;
+        height: 15px;
+      }
+    }
+
+    .point-table__enum-empty {
+      font-size: $font-size-extra-small;
+      color: var(--vt-text-regular);
+    }
+
+    .point-table__enum-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 296px), 1fr));
+      gap: 6px;
+      max-width: 920px;
+    }
+
+    .point-table__enum-item {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      min-height: calc(var(--vt-control-height-sm) + 10px);
+      padding: 4px 8px;
+      border: 1px solid var(--vt-border-color);
+      border-radius: 4px;
+      background: var(--vt-bg-panel);
+      font-size: $font-size-small;
+    }
+
+    .point-table__enum-option {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .point-table__enum-label,
+    .point-table__enum-device-value,
+    .point-table__enum-key {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .point-table__enum-key {
+      flex-shrink: 0;
+      max-width: 45%;
+      padding: 0 4px;
+      border-radius: 3px;
+      background: var(--vt-bg-hover);
+      color: var(--vt-text-secondary);
+      font-family: monospace;
+      font-size: $font-size-extra-small;
+    }
+
+    .point-table__enum-value {
+      min-width: 0;
+    }
+
+    .point-table__enum-device-value {
+      display: block;
+      font-family: monospace;
+    }
+
+    .point-table__enum-input--invalid .el-input__wrapper {
+      box-shadow: 0 0 0 1px $danger-color inset !important;
+    }
+
+    .point-table__enum-error {
+      overflow-wrap: anywhere;
+      font-size: $font-size-extra-small;
+      color: $danger-color;
+    }
+
     .point-table__pagination {
       flex-shrink: 0;
       height: 56px;
@@ -338,6 +546,12 @@
       justify-content: flex-end;
       align-items: center;
       margin-top: 0;
+
+      .el-pagination {
+        // The shared Element Plus pagination margin exceeds this fixed-height
+        // footer and can make the controls overlap the last table rows.
+        margin: 0;
+      }
 
       :deep(.el-pagination .el-pager .number.is-active) {
         background-color: var(--vt-color-primary);
@@ -359,6 +573,18 @@
           text-overflow: ellipsis;
           white-space: nowrap;
         }
+      }
+    }
+
+    &.point-table--routing .point-table__table {
+      --vt-table-cell-padding-x: 8px;
+
+      td.el-table__cell.el-table__expanded-cell {
+        padding: 3px 0 5px;
+      }
+
+      .point-table__cell-edit .el-select--small .el-select__wrapper {
+        padding-inline: 4px;
       }
     }
 
@@ -432,4 +658,18 @@
     min-height: 0;
     overflow: $wrapper-overflow;
   }
+}
+
+// Field validation uses a teleported tooltip so errors do not affect row height.
+.point-table__popper--validation.el-popper {
+  max-width: min(320px, calc(100vw - 24px));
+  color: var(--vt-color-danger);
+  background: var(--vt-bg-panel);
+  border-color: var(--vt-color-danger);
+  box-shadow: var(--vt-shadow-base);
+}
+
+.point-table__popper--validation.el-popper > .el-popper__arrow::before {
+  background: var(--vt-bg-panel);
+  border-color: var(--vt-color-danger);
 }

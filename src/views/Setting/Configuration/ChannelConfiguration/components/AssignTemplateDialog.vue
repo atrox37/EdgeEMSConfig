@@ -55,12 +55,14 @@ const form = ref({
 })
 const rules: FormRules = {
   channel_name: [{ required: true, message: 'Channel is required', trigger: 'change' }],
-  channel_protocol: [{ required: true, message: 'Channel protocol is required', trigger: 'change' }],
+  channel_protocol: [
+    { required: true, message: 'Channel protocol is required', trigger: 'change' },
+  ],
   template_id: [{ required: true, message: 'Template is required', trigger: 'change' }],
 }
 
 const matchedTemplateOptions = computed(() =>
-  props.templateOptions.filter(template => template.protocol === form.value.channel_protocol),
+  props.templateOptions.filter((template) => template.protocol === form.value.channel_protocol),
 )
 
 const open = (payload: { channel_id: number; channel_name: string; channel_protocol: string }) => {
@@ -78,10 +80,13 @@ const close = () => {
 }
 
 const submit = async () => {
-  const valid = await formRef.value?.validate().then(() => true).catch(() => false)
+  const valid = await formRef.value
+    ?.validate()
+    .then(() => true)
+    .catch(() => false)
   if (!valid) return
   const selectedTemplate = matchedTemplateOptions.value.find(
-    template => template.template_id === Number(form.value.template_id),
+    (template) => template.template_id === Number(form.value.template_id),
   )
   if (!selectedTemplate) {
     ElMessage.warning('Template protocol must match channel protocol')

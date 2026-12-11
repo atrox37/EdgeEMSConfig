@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import type { ProductListItem } from '@/types/deviceConfiguration'
 import type { ModelFlowData } from '@/types/visualModeling'
-import { canPreviewNodePair, setModelFlowProductRules } from '@/utils/modelFlowRules'
+import { canPreviewNodePair } from '@/utils/modelFlowRules'
+import { enrichTopologyNodes } from '@/utils/enrichTopologyNodes'
+import { getNodeDisplayLabel } from '@/utils/visualModeling'
 import {
   createPersistedTopologyFlow,
   normalizeTopologyFixedBindings,
@@ -69,8 +71,6 @@ const validationOptions = {
 }
 
 describe('canonical topology persistence', () => {
-  beforeEach(() => setModelFlowProductRules(products))
-
   it('accepts the flat single-instance schema', () => {
     const result = validateTopologyForPersistence(canonicalFlow(), products, validationOptions)
     expect(result.canSave).toBe(true)
@@ -134,6 +134,8 @@ describe('canonical topology persistence', () => {
     })
     Object.assign(runtimeFlow.nodes[0].data, {
       imageUrl: '/battery.png',
+      productType: 'Battery',
+      productDisplayName: 'Storage battery',
       topologyType: 'standalone',
       instanceName: 'ignored',
       channelIds: [1, 2],
@@ -150,7 +152,14 @@ describe('canonical topology persistence', () => {
       id: 'battery',
       type: 'product',
       position: { x: 10, y: 20 },
-      data: { label: 'Battery', description: '', productName: 'Battery', instanceId: 10 },
+      data: {
+        label: 'Battery',
+        description: '',
+        productName: 'Battery',
+        productType: 'Battery',
+        productDisplayName: 'Storage battery',
+        instanceId: 10,
+      },
     })
     expect(persisted.edges[0]).toEqual({
       id: 'edge-battery-meter',
@@ -161,6 +170,22 @@ describe('canonical topology persistence', () => {
       targetHandle: 'left',
     })
     expect(persisted.fixedBindings).toEqual({ stationInstanceId: 1, environmentInstanceId: null })
+    expect(validateTopologyImport(JSON.parse(JSON.stringify(persisted)), products, validationOptions).canSave).toBe(true)
+  })
+
+  it('hydrates product type and shows catalog names without overriding a customized node label', () => {
+    const flow = canonicalFlow()
+    flow.nodes[1].data.label = 'Feeder inspection meter'
+    const productsByName = new Map([
+      ['Battery', { product_name: 'Battery', type: 'Battery', displayName: 'Storage battery' }],
+      ['Meter', { product_name: 'Meter', type: 'Meter', displayName: 'Site meter' }],
+    ])
+    const [battery, meter] = enrichTopologyNodes(flow.nodes, productsByName)
+
+    expect(battery.data).toMatchObject({ productType: 'Battery', productName: 'Battery' })
+    expect(meter.data).toMatchObject({ productType: 'Meter', productName: 'Meter' })
+    expect(getNodeDisplayLabel(battery.data)).toBe('Storage battery')
+    expect(getNodeDisplayLabel(meter.data)).toBe('Feeder inspection meter')
   })
 
   it('rejects duplicate instance bindings and suffixed runtime handles', () => {
@@ -193,14 +218,36 @@ describe('canonical topology persistence', () => {
     expect(result.errors.some((issue) => issue.code === 'unknown_field')).toBe(true)
   })
 
+  it('preserves topology metadata when an older product catalog omits the display name', () => {
+    const flow = canonicalFlow()
+    flow.nodes[0].data.productDisplayName = 'Saved storage battery'
+    flow.nodes[0].data.productType = 'Battery'
+    const catalog = new Map([['Battery', { product_name: 'Battery' }]])
+    const [battery] = enrichTopologyNodes(flow.nodes, catalog)
+
+    expect(battery.data).toMatchObject({
+      productName: 'Battery',
+      productType: 'Battery',
+      productDisplayName: 'Saved storage battery',
+    })
+  })
+
+  it('accepts missing or null metadata and rejects invalid metadata types on import', () => {
+    const flow = canonicalFlow()
+    Object.assign(flow.nodes[0].data, { productType: null, productDisplayName: null })
+    expect(validateTopologyImport(flow, products, validationOptions).canSave).toBe(true)
+
+    Object.assign(flow.nodes[0].data, { productDisplayName: 123 })
+    expect(validateTopologyImport(flow, products, validationOptions).errors.map((issue) => issue.code))
+      .toEqual(['invalid_product_metadata'])
+  })
+
   it('requires reciprocal product connection declarations', () => {
     const oneSidedProducts = products.map((product) => (
       product.product_name === 'Meter'
         ? { ...product, topology: { connections: [] } }
         : product
     )) as ProductListItem[]
-    setModelFlowProductRules(oneSidedProducts)
-
     const result = validateTopologyForPersistence(canonicalFlow(), oneSidedProducts, validationOptions)
 
     expect(result.errors.some((issue) => issue.code === 'invalid_connection')).toBe(true)
@@ -225,6 +272,7 @@ describe('canonical topology persistence', () => {
     })
 
     expect(canPreviewNodePair(
+      new Map(products.map((product) => [product.product_name, product])),
       flow.nodes[0],
       flow.nodes[2],
       flow.nodes,

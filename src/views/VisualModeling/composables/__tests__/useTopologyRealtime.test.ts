@@ -112,6 +112,22 @@ describe("topology realtime data", () => {
     expect(formatRealtimeValue("-1.25", 1700000000000)).toBe("-1.25");
   });
 
+  it("hides monitorVisible=false points and maps enum keys to labels", () => {
+    expect(
+      defaultMeasurements([
+        { measurement_id: 1, name: "A", unit: null, attr: { isDisplay: "true", monitorVisible: "false" } },
+        { measurement_id: 2, name: "B", unit: null, attr: { isDisplay: "true" } },
+      ]).map((point) => point.measurement_id),
+    ).toEqual([2]);
+    const runState = {
+      type: "enum",
+      enumData: [{ key: "2", label: "Running", value: "22" }],
+    };
+    expect(formatRealtimeValue(2, 1700000000000, runState)).toBe("Running");
+    expect(formatRealtimeValue(null, 1700000000000, runState)).toBe("—");
+    expect(formatRealtimeValue(2, 0, runState)).toBe("—");
+  });
+
   it("loads each product once, subscribes bound instances together, keeps unbound rows", async () => {
     const { data, bindings } = setup([
       { productName: "Battery", instanceId: 20 },

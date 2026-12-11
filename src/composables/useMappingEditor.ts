@@ -1,9 +1,6 @@
 import type { Ref } from 'vue'
 import type { PointInfo, UpdateMappingPoint } from '@/types/channelConfiguration'
-import {
-  DATA_TYPE_OPTIONS,
-  CAN_DATA_TYPE_BY_POINT,
-} from '@/types/channelConfiguration'
+import { DATA_TYPE_OPTIONS, CAN_DATA_TYPE_BY_POINT } from '@/types/channelConfiguration'
 import {
   DATA_TYPE_BY_POINT,
   getMappingByteOrderOptions,
@@ -126,8 +123,7 @@ export function useMappingEditor(options: UseMappingEditorOptions) {
     afterMappingFieldMutation(item)
   }
 
-  const getMappingFunctionCodeLabel = (fc: number | undefined) =>
-    fc == null ? '' : String(fc)
+  const getMappingFunctionCodeLabel = (fc: number | undefined) => (fc == null ? '' : String(fc))
 
   const getMappingDataTypeOptions = () => {
     if (options.channelProtocol() === 'can') {
@@ -237,9 +233,7 @@ export function useMappingEditor(options: UseMappingEditorOptions) {
       const row = point as PointInfo & { fieldErrors?: Record<string, string> }
       if (!row || row.rowStatus === 'deleted') return
       const errs =
-        (row.fieldErrors &&
-          Object.entries(row.fieldErrors).filter(([, value]) => value)) ||
-        []
+        (row.fieldErrors && Object.entries(row.fieldErrors).filter(([, value]) => value)) || []
       if (errs.length === 0) return
 
       const id = row.point_id ?? '-'

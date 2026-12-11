@@ -1,10 +1,6 @@
 import type { Ref } from 'vue'
 import { nextTick, ref } from 'vue'
-import type {
-  Edge as FlowEdge,
-  Node as FlowNode,
-  NodeChange,
-} from '@vue-flow/core'
+import type { Edge as FlowEdge, Node as FlowNode, NodeChange } from '@vue-flow/core'
 import { normalizeTopologyEdges } from './useTopologyEdges'
 import { collectNodesToDelete } from '@/utils/visualModeling'
 import { isFlowSnapshotEqual, type FlowSnapshot } from '@/utils/flowSnapshot'
@@ -124,8 +120,13 @@ export function useVisualModelingFlowCore(options: UseVisualModelingFlowCoreOpti
     options.setEdges(nextEdges)
     void nextTick().then(() => {
       options.nodes.value = (options.toObject().nodes ?? nextNodes) as FlowNode[]
-      options.edges.value = normalizeFlowEdges((options.toObject().edges ?? nextEdges) as FlowEdge[])
-      if (options.selectedNode.value && idSet.has((options.selectedNode.value as { id: string }).id)) {
+      options.edges.value = normalizeFlowEdges(
+        (options.toObject().edges ?? nextEdges) as FlowEdge[],
+      )
+      if (
+        options.selectedNode.value &&
+        idSet.has((options.selectedNode.value as { id: string }).id)
+      ) {
         options.selectedNode.value = null
       }
       isRestoringHistory = false
@@ -146,7 +147,9 @@ export function useVisualModelingFlowCore(options: UseVisualModelingFlowCoreOpti
       collectNodesToDelete(id).forEach((nodeId) => nodeIds.add(nodeId))
     }
     const edgeIds = new Set(
-      currentEdges.filter((edge) => (edge as FlowEdge & { selected?: boolean }).selected).map((edge) => edge.id),
+      currentEdges
+        .filter((edge) => (edge as FlowEdge & { selected?: boolean }).selected)
+        .map((edge) => edge.id),
     )
 
     if (!nodeIds.size && !edgeIds.size) return
@@ -163,7 +166,9 @@ export function useVisualModelingFlowCore(options: UseVisualModelingFlowCoreOpti
     options.selectedEdgeId.value = null
     void nextTick().then(() => {
       options.nodes.value = (options.toObject().nodes ?? nextNodes) as FlowNode[]
-      options.edges.value = normalizeFlowEdges((options.toObject().edges ?? nextEdges) as FlowEdge[])
+      options.edges.value = normalizeFlowEdges(
+        (options.toObject().edges ?? nextEdges) as FlowEdge[],
+      )
       isRestoringHistory = false
       markDirty()
       options.onSnapshot()
@@ -175,10 +180,7 @@ export function useVisualModelingFlowCore(options: UseVisualModelingFlowCoreOpti
 
     const meaningful = changes.some(
       (c) =>
-        c.type === 'position'
-        || c.type === 'add'
-        || c.type === 'remove'
-        || c.type === 'dimensions',
+        c.type === 'position' || c.type === 'add' || c.type === 'remove' || c.type === 'dimensions',
     )
     if (!meaningful) return
     void nextTick().then(() => {

@@ -177,10 +177,7 @@ const props = withDefaults(
     loading?: boolean
     tabsType?: 'card' | ''
     statusFilterTone?: 'page' | 'dialog'
-    beforeLeave?: (
-      newName: string | number,
-      oldName: string | number,
-    ) => boolean | Promise<boolean>
+    beforeLeave?: (newName: string | number, oldName: string | number) => boolean | Promise<boolean>
   }>(),
   {
     statusFilterTone: 'page',
@@ -227,7 +224,11 @@ defineExpose({
       if (instance) fn(instance, tab)
     })
   },
-  applyRealtimeValues(dataType: DataType, values: Record<string, unknown>, ts?: Record<string, unknown>) {
+  applyRealtimeValues(
+    dataType: DataType,
+    values: Record<string, unknown>,
+    ts?: Record<string, unknown>,
+  ) {
     if (dataType === 'P' || dataType === 'M') return
     const refByType = {
       T: telemetryTableRef,

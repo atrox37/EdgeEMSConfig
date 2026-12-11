@@ -110,9 +110,7 @@ export function usePointCsvHandlers(options: UsePointCsvHandlersOptions) {
         .filter((id) => id > 0),
     )
     const importedPointIds = new Set(
-      importedPoints
-        .map((p) => Number(p.point_id))
-        .filter((id) => Number.isInteger(id) && id > 0),
+      importedPoints.map((p) => Number(p.point_id)).filter((id) => Number.isInteger(id) && id > 0),
     )
 
     const deletedPointIds = new Set<number>()

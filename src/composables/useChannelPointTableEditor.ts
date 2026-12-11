@@ -53,6 +53,7 @@ export function useChannelPointTableEditor(options: UseChannelPointTableEditorOp
   const pendingNewRow = ref<PointInfo | null>(null)
   const importedFileName = ref('')
   const showSignalNameFilter = ref(false)
+  const revealAllFieldErrors = ref(false)
 
   let rowKeySeed = 1
   const createRowKey = () => `row_${Date.now()}_${rowKeySeed++}`
@@ -63,9 +64,7 @@ export function useChannelPointTableEditor(options: UseChannelPointTableEditorOp
     return (injectedOriginalPoints?.value || []) as PointInfo[]
   })
 
-  const isTA = computed(
-    () => options.pointType() === 'T' || options.pointType() === 'A',
-  )
+  const isTA = computed(() => options.pointType() === 'T' || options.pointType() === 'A')
 
   const {
     publishValues,
@@ -106,7 +105,7 @@ export function useChannelPointTableEditor(options: UseChannelPointTableEditorOp
     },
   })
 
-  const { getRowClass, getFieldClass, hasChanges } = useRowStatusHelpers<PointInfo>({
+  const { getRowClass: getBaseRowClass, getFieldClass, hasChanges } = useRowStatusHelpers<PointInfo>({
     listRef: editPoints,
     isEditing: () => options.isEditing(),
     getBaseRowClass: (row) =>
@@ -152,17 +151,13 @@ export function useChannelPointTableEditor(options: UseChannelPointTableEditorOp
     },
   })
 
-  const {
-    applyDuplicatePointIdInvalid,
-    recomputeAllValidity,
-    deletePoint,
-    restorePoint,
-  } = usePointRowEditing({
-    listRef: editPoints,
-    channelProtocol: () => options.channelProtocol(),
-    validateRow: validateRowValidity,
-    refreshFieldErrorsForRow,
-  })
+  const { applyDuplicatePointIdInvalid, recomputeAllValidity, deletePoint, restorePoint } =
+    usePointRowEditing({
+      listRef: editPoints,
+      channelProtocol: () => options.channelProtocol(),
+      validateRow: validateRowValidity,
+      refreshFieldErrorsForRow,
+    })
 
   const { updateRowChangeStatus } = usePointInlineEditing({
     editPoints,
@@ -178,13 +173,44 @@ export function useChannelPointTableEditor(options: UseChannelPointTableEditorOp
 
   function getFieldError(item: PointInfo, field: string): string {
     if (item && (item as { hideErrorsOnce?: boolean }).hideErrorsOnce) return ''
+    const touched = (item as PointInfo & { touchedFields?: Record<string, boolean> })?.touchedFields
+    if (!shouldRevealAllErrors() && !touched?.[field]) return ''
     return getFieldErrorCore(item, field)
+  }
+
+  function shouldRevealAllErrors() {
+    return revealAllFieldErrors.value || options.editFilters().includes('invalid')
+  }
+
+  function getRowClass({ row }: { row: PointInfo }) {
+    const classes = getBaseRowClass({ row }).split(/\s+/).filter(Boolean)
+    if (classes.includes('row-invalid')) {
+      const touched = (row as PointInfo & { touchedFields?: Record<string, boolean> }).touchedFields
+      const fieldErrors = (row as PointInfo & { fieldErrors?: Record<string, string> }).fieldErrors
+      const hasVisibleError =
+        shouldRevealAllErrors() ||
+        Object.entries(fieldErrors || {}).some(([field, message]) =>
+          Boolean(message && touched?.[field]),
+        )
+      if (!hasVisibleError) {
+        return classes.filter((className) => className !== 'row-invalid').join(' ')
+      }
+    }
+    return classes.join(' ')
   }
 
   function onFieldInput(item: PointInfo, field: string) {
     if (item && (item as { hideErrorsOnce?: boolean }).hideErrorsOnce) {
       ;(item as { hideErrorsOnce?: boolean }).hideErrorsOnce = false
     }
+    validateAndSetField(item, field)
+    updateRowChangeStatus(item)
+  }
+
+  function handleFieldBlur(item: PointInfo, field: string) {
+    const row = item as PointInfo & { touchedFields?: Record<string, boolean>; hideErrorsOnce?: boolean }
+    if (row.hideErrorsOnce) row.hideErrorsOnce = false
+    row.touchedFields = { ...(row.touchedFields || {}), [field]: true }
     validateAndSetField(item, field)
     updateRowChangeStatus(item)
   }
@@ -231,10 +257,12 @@ export function useChannelPointTableEditor(options: UseChannelPointTableEditorOp
     () => options.isEditing(),
     (editing) => {
       if (editing && Array.isArray(editPoints.value)) {
+        revealAllFieldErrors.value = false
         pendingNewRow.value = null
         editPoints.value.forEach((point) => validateRowValidity(point))
         refreshFieldErrorsForList()
       } else if (!editing) {
+        revealAllFieldErrors.value = false
         editPoints.value = originalPointsList.value.map(clonePointRow)
         pendingNewRow.value = null
         refreshFieldErrorsForList()
@@ -320,17 +348,14 @@ export function useChannelPointTableEditor(options: UseChannelPointTableEditorOp
     newPoint.rowKey = createRowKey()
     newPoint.originalPointId = undefined
     newPoint.hideErrorsOnce = false
+    ;(newPoint as PointInfo & { touchedFields?: Record<string, boolean> }).touchedFields = {}
     editPoints.value.unshift(newPoint)
     validateRowValidity(newPoint)
-    refreshFieldErrorsForRow(newPoint)
     applyDuplicatePointIdInvalid()
     scrollToTop()
   }
 
-  function applyRealtimeValues(
-    values: Record<string, unknown>,
-    ts?: Record<string, unknown>,
-  ) {
+  function applyRealtimeValues(values: Record<string, unknown>, ts?: Record<string, unknown>) {
     applyRealtimePointSnapshot(editPoints.value, (point) => point.point_id, values, ts)
   }
 
@@ -392,13 +417,13 @@ export function useChannelPointTableEditor(options: UseChannelPointTableEditorOp
           (point) =>
             point &&
             point.rowStatus !== 'deleted' &&
-            (((point as { isInvalid?: boolean }).isInvalid === true) ||
-              !validateRowValidity(point)),
+            ((point as { isInvalid?: boolean }).isInvalid === true || !validateRowValidity(point)),
         )
       : false
   }
 
   function getInvalidDetails() {
+    revealAllFieldErrors.value = true
     editPoints.value.forEach((point) => {
       if (point && point.rowStatus !== 'deleted') {
         ;(point as { hideErrorsOnce?: boolean }).hideErrorsOnce = false
@@ -417,8 +442,7 @@ export function useChannelPointTableEditor(options: UseChannelPointTableEditorOp
     editPoints.value.forEach((point) => {
       if (!point || point.rowStatus === 'deleted') return
       const fieldErrors = (point as { fieldErrors?: Record<string, string> }).fieldErrors
-      const errs =
-        fieldErrors && Object.entries(fieldErrors).filter(([, message]) => message)
+      const errs = fieldErrors && Object.entries(fieldErrors).filter(([, message]) => message)
       if (errs && errs.length > 0) {
         const id = point.point_id ?? '-'
         const name = point.signal_name
@@ -458,6 +482,7 @@ export function useChannelPointTableEditor(options: UseChannelPointTableEditorOp
     handleNumberOrTextInput,
     handleNumberOrTextBlur,
     getFieldError,
+    handleFieldBlur,
     handleDeletePoint,
     handleRestorePoint,
     handleAddNewPoint,

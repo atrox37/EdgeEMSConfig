@@ -24,6 +24,7 @@
         v-if="viewMode"
         :product-name="realtimeProductName"
         :instance-id="props.data.instanceId"
+        :max-visible="3"
       />
     </TopologyCard>
   </div>
@@ -32,6 +33,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useVueFlow } from "@vue-flow/core";
+import { useProductCatalogStore } from "@/stores/productCatalog";
+import { getNodeDisplayLabel } from "@/utils/visualModeling";
 import type { ModelNodeData } from "@/types/visualModeling";
 import { getNodeTopologyStatus } from "@/utils/topologyNodeStatus";
 import { useTopologyNodeEditor } from "../../composables/useTopologyNodeEditor";
@@ -51,11 +54,9 @@ const props = withDefaults(
 );
 
 const { getNodes, getEdges } = useVueFlow();
+const catalog = useProductCatalogStore();
 
-const productLabel = computed(
-  () => props.data.label || props.data.productName || "Device",
-);
-const nodeLabel = computed(() => productLabel.value);
+const nodeLabel = computed(() => getNodeDisplayLabel(props.data) || "Device");
 
 const { editorCtx, draft, boundLabel, availableInstances, updateField } =
   useTopologyNodeEditor(props);
@@ -74,7 +75,7 @@ const nodeStatus = computed(() => {
   if (viewMode.value) return null;
   const node = getNodes.value.find((item) => item.id === props.id);
   if (!node) return null;
-  return getNodeTopologyStatus(node, getNodes.value, getEdges.value);
+  return getNodeTopologyStatus(catalog.productsByName, node, getNodes.value, getEdges.value);
 });
 
 const connectionBorderColor = computed(() =>

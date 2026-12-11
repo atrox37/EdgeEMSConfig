@@ -56,6 +56,10 @@ export const userApi = {
       },
     )
   },
+  listUsers(): Promise<ApiResponse<{ list: UserInfo[]; total: number }>> {
+    return Request.get('/api/v1/auth/users')
+  },
+
   /**
    * 获取用户详情
    * @param userId 用户ID
@@ -84,7 +88,9 @@ export const userApi = {
    * @returns 更新响应
    */
   updateUser(userId: number, params: UpdateUserParams): Promise<ApiResponse<UserInfo>> {
-    return Request.put(`/api/v1/auth/users/${userId}`, params)
+    const { password, ...profile } = params
+    const payload = password ? { ...profile, password: MD5(password).toString() } : profile
+    return Request.put(`/api/v1/auth/users/${userId}`, payload)
   },
   /**
    * 删除用户

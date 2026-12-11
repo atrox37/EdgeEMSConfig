@@ -41,7 +41,7 @@
                     :points-data="pointsData"
                     :original-points-data="originalPointsData"
                     :channel-protocol="channelProtocol"
-                    :loading="globalStore.loading"
+                    :loading="pointsLoading"
                     :before-leave="handleBeforeLeave"
                     @tab-change="handleTabChange"
                     @toggle-publish="togglePublishMode"
@@ -74,14 +74,12 @@ import { ElMessage } from 'element-plus'
 import AppIcon from '@/components/AppIcon.vue'
 import ChannelPointsTablesTabs from './components/ChannelPointsTablesTabs.vue'
 import IconButton from '@/components/common/IconButton.vue'
-import { useGlobalStore } from '@/stores/global'
 import {
   useChannelPointsTablesHost,
   type ChannelProtocol,
 } from '@/composables/useChannelPointsTablesHost'
 
 const submitIcon = 'i-tabler-check'
-const globalStore = useGlobalStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -105,6 +103,7 @@ const {
   channelProtocol,
   pointsData,
   originalPointsData,
+  pointsLoading,
   getHasChanges,
   handleEdit,
   handleSubmit,

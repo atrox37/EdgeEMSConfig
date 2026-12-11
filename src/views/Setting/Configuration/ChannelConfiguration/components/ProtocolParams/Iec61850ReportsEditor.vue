@@ -121,6 +121,14 @@ const props = withDefaults(defineProps<Props>(), {
   mappingAddresses: () => [],
 })
 
+/**
+ * 通过 emit 上报新数组交给父组件写回，避免直接修改 props
+ * （vue/no-mutating-props：直接 push/splice props 在严格单向数据流下是反模式）
+ */
+const emit = defineEmits<{
+  'update:reports': [reports: Iec61850ReportConfig[]]
+}>()
+
 const reportsWarning = computed(() => {
   const { warnings } = validateIec61850Reports(props.reports, props.mappingAddresses)
   return warnings[0] || ''
@@ -177,15 +185,21 @@ const displayMembers = (members: string[] | undefined) => {
 }
 
 const addReport = () => {
-  props.reports.push({
-    rcb_ref: '',
-    rpt_id: '',
-    dataset_members: [],
-  })
+  emit('update:reports', [
+    ...props.reports,
+    {
+      rcb_ref: '',
+      rpt_id: '',
+      dataset_members: [],
+    },
+  ])
 }
 
 const removeReport = (index: number) => {
-  props.reports.splice(index, 1)
+  emit(
+    'update:reports',
+    props.reports.filter((_, i) => i !== index),
+  )
 }
 
 watch(

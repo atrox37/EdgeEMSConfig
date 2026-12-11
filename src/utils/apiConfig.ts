@@ -4,7 +4,9 @@
  */
 
 import { setItem, getItem, removeItem } from '@/utils/secureStore'
+import { getActivePinia } from 'pinia'
 import { service, setApiConfigRef } from '@/utils/request'
+import { useProductCatalogStore } from '@/stores/productCatalog'
 
 const API_CONFIG_KEY = 'api_config'
 
@@ -95,6 +97,8 @@ export async function setAxiosBaseURL(config: ApiConfig): Promise<void> {
   }
 
   setApiConfigRef(config)
+  const pinia = getActivePinia()
+  if (pinia) useProductCatalogStore(pinia).setGateway(config.modApiURL || config.baseURL)
   console.log('[API配置] 配置引用已设置:', {
     comApiURL: config.comApiURL,
     modApiURL: config.modApiURL,

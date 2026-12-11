@@ -65,7 +65,7 @@ export function useDeviceRoutingCsvImport(options: UseDeviceRoutingCsvImportOpti
           return item
         }
 
-        let finalChannelPointId = inc.channel_point_id
+        const finalChannelPointId = inc.channel_point_id
         const finalChannelPointName = ''
         const chId = Number(inc.channel_id || 0)
         let channelExists = false

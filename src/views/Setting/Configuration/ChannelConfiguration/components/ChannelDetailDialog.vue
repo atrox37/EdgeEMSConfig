@@ -1,5 +1,11 @@
 <template>
-  <FormDialog ref="formDialogRef" :title="dialogTitle" width="944px" @close="handleClose" :style="{ height: '80%' }">
+  <FormDialog
+    ref="formDialogRef"
+    :title="dialogTitle"
+    width="944px"
+    @close="handleClose"
+    :style="{ height: '80%' }"
+  >
     <template #dialog-body>
       <div class="voltage-class channel-detail-dialog">
         <el-form
@@ -18,7 +24,11 @@
                 <span class="channel-detail__text">{{ form.id }}</span>
               </el-form-item>
               <el-form-item v-if="isAdd" label="ID Mode:" prop="channel_id_mode">
-                <el-select v-model="channelIdMode" :fit-input-width="true" placeholder="Please select mode">
+                <el-select
+                  v-model="channelIdMode"
+                  :fit-input-width="true"
+                  placeholder="Please select mode"
+                >
                   <el-option label="Auto" value="auto" />
                   <el-option label="Manual" value="manual" />
                 </el-select>
@@ -42,11 +52,15 @@
                 <span v-if="!isEditing" class="channel-detail__text">{{ form.name }}</span>
                 <el-input v-else v-model="form.name" placeholder="Please enter channel name" />
               </el-form-item>
-              <el-form-item label="Protocol:" :style="isAdd ? 'margin-right: 0' : ''" prop="protocol">
-                <span v-if="!isEditing" class="channel-detail__text">{{
-                  getProtocolLabel(form.protocol)
-                }}</span>
-                  <el-select
+              <el-form-item
+                label="Protocol:"
+                :style="isAdd ? 'margin-right: 0' : ''"
+                prop="protocol"
+              >
+                <span v-if="!isEditing" class="channel-detail__text">
+                  {{ getProtocolLabel(form.protocol) }}
+                </span>
+                <el-select
                   v-else
                   v-model="form.protocol"
                   :fit-input-width="true"
@@ -60,7 +74,6 @@
                     :value="option.value"
                   />
                 </el-select>
-                
               </el-form-item>
               <el-form-item label="Enabled:" style="margin-right: 0" prop="enabled">
                 <template v-if="isAdd && isEditing">
@@ -75,13 +88,10 @@
                   </span>
                 </template>
               </el-form-item>
-              <el-form-item
-                label="Description:"
-                class="channel-detail__form-item--full"
-              >
-                <span v-if="!isEditing" class="channel-detail__text">{{
-                  form.description || '-'
-                }}</span>
+              <el-form-item label="Description:" class="channel-detail__form-item--full">
+                <span v-if="!isEditing" class="channel-detail__text">
+                  {{ form.description || '-' }}
+                </span>
                 <el-input
                   v-else
                   v-model="form.description"
@@ -117,10 +127,13 @@
                 />
 
                 <template v-else-if="form.protocol === 'virt'">
-                  <el-form-item label="Update Interval (ms):" class="channel-detail__parameter-item">
-                    <span v-if="!isEditing" class="channel-detail__text">{{
-                      (form.parameters as any).update_interval_ms
-                    }}</span>
+                  <el-form-item
+                    label="Update Interval (ms):"
+                    class="channel-detail__parameter-item"
+                  >
+                    <span v-if="!isEditing" class="channel-detail__text">
+                      {{ (form.parameters as any).update_interval_ms }}
+                    </span>
                     <el-input-number
                       v-else
                       v-model="(form.parameters as any).update_interval_ms"
@@ -176,24 +189,24 @@
                 </span>
               </el-form-item>
               <el-form-item label="Last Update:">
-                <span class="channel-detail__text">{{
-                  formatIsoToDateTime(form.runtime_status?.last_update || '-')
-                }}</span>
+                <span class="channel-detail__text">
+                  {{ formatIsoToDateTime(form.runtime_status?.last_update || '-') }}
+                </span>
               </el-form-item>
               <el-form-item label="Error Count:" style="margin-right: 0">
                 <span class="channel-detail__text">{{ form.runtime_status?.error_count }}</span>
               </el-form-item>
               <el-form-item label="Last Error:">
-                <span class="channel-detail__text">{{
-                  form.runtime_status?.last_error || 'No errors'
-                }}</span>
+                <span class="channel-detail__text">
+                  {{ form.runtime_status?.last_error || 'No errors' }}
+                </span>
               </el-form-item>
             </div>
           </LightCollapseCard>
 
           <LightCollapseCard v-model="isLoggingOpen" title="Logging" :collapsible="false">
             <div class="channel-detail__section" v-if="!isEditing">
-              <el-form-item label="Enabled:">
+              <el-form-item label="Enabled:" class="channel-detail__logging-enabled">
                 <span
                   class="channel-detail__text"
                   :style="{
@@ -209,10 +222,19 @@
               </el-form-item>
             </div>
             <div class="channel-detail__section" v-else>
-              <el-form-item label="Enabled:" prop="logging.enabled">
+              <el-form-item
+                label="Enabled:"
+                prop="logging.enabled"
+                class="channel-detail__logging-enabled"
+              >
                 <el-switch v-model="form.logging.enabled" />
               </el-form-item>
-              <el-form-item label="Level:" style="margin-right: 0" prop="logging.level" class="channel-detail__parameter-item">
+              <el-form-item
+                label="Level:"
+                style="margin-right: 0"
+                prop="logging.level"
+                class="channel-detail__parameter-item"
+              >
                 <el-select
                   v-model="form.logging.level"
                   :fit-input-width="true"
@@ -225,7 +247,12 @@
             </div>
           </LightCollapseCard>
 
-          <LightCollapseCard v-if="!isEditing" v-model="isPointsOpen" title="Point Counts" :collapsible="false">
+          <LightCollapseCard
+            v-if="!isEditing"
+            v-model="isPointsOpen"
+            title="Point Counts"
+            :collapsible="false"
+          >
             <div class="channel-detail__section">
               <el-form-item label="Telemetry:">
                 <span class="channel-detail__text">{{ form.point_counts?.telemetry }}</span>
@@ -246,11 +273,13 @@
     </template>
     <template #dialog-footer>
       <div class="dialog-footer">
-        <el-button @click="handleCancel">{{
-          isAdd ? 'Cancel Add' : isEditing ? 'Cancel Edit' : 'Cancel'
-        }}</el-button>
+        <el-button @click="handleCancel">
+          {{ isAdd ? 'Cancel Add' : isEditing ? 'Cancel Edit' : 'Cancel' }}
+        </el-button>
         <el-button v-if="!isEditing" type="primary" @click="handleEdit">Edit</el-button>
-        <el-button v-else type="primary" :loading="submitLoading" @click="handleSubmit">Submit</el-button>
+        <el-button v-else type="primary" :loading="submitLoading" @click="handleSubmit">
+          Submit
+        </el-button>
       </div>
     </template>
   </FormDialog>
@@ -296,7 +325,6 @@ export const PROTOCOL_DEFAULTS = {
     reports: [],
   },
 }
-
 </script>
 
 <script setup lang="ts">
@@ -324,8 +352,12 @@ import { sanitizeIec61850Reports } from '@/validators/iec61850'
 import type { ChannelDetail, MappingCategoryResponse } from '@/types/channelConfiguration'
 import { PROTOCOL_OPTIONS } from '@/types/channelConfiguration'
 import dayjs from 'dayjs'
-import { getChannelDetail, getChannelMappings, createChannel, updateChannel } from '@/api/channelsManagement'
-
+import {
+  getChannelDetail,
+  getChannelMappings,
+  createChannel,
+  updateChannel,
+} from '@/api/channelsManagement'
 
 // Props
 interface Props {
@@ -445,7 +477,9 @@ const baseRules: Record<string, any[]> = {
   name: [{ required: true, message: requiredMsg('Name'), trigger: 'blur' }],
   protocol: [{ required: true, message: requiredMsg('Protocol'), trigger: 'change' }],
   enabled: [{ required: true, message: requiredMsg('Enabled'), trigger: 'change' }],
-  'logging.enabled': [{ required: true, message: requiredMsg('Logging Enabled'), trigger: 'change' }],
+  'logging.enabled': [
+    { required: true, message: requiredMsg('Logging Enabled'), trigger: 'change' },
+  ],
   'logging.level': [{ required: true, message: requiredMsg('Logging Level'), trigger: 'change' }],
 }
 const formRules = computed<Record<string, any[]>>(() => {
@@ -616,7 +650,6 @@ watch(
   },
   { immediate: false },
 )
-
 
 // 编辑
 const handleEdit = () => {
@@ -793,11 +826,6 @@ defineExpose({
     flex-wrap: wrap;
     column-gap: 12px;
     row-gap: 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-
-    .channel-detail__section:last-child {
-      border-bottom: none;
-    }
 
     .channel-detail__section-title {
       font-size: 16px;
@@ -815,7 +843,7 @@ defineExpose({
 
     :deep(.el-form-item) {
       width: calc(50% - 6px);
-      margin-right:0;
+      margin-right: 0;
       margin-bottom: 0px;
     }
 
@@ -830,6 +858,16 @@ defineExpose({
     :deep(.el-input-number) {
       width: 100% !important;
     }
+
+    .channel-detail__logging-enabled {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      :deep(.el-form-item__content) {
+        flex: 0 0 auto;
+      }
+    }
   }
 
   // .el-form-item {
@@ -841,6 +879,5 @@ defineExpose({
     font-size: 14px;
     line-height: 32px;
   }
-
 }
 </style>

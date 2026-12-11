@@ -107,4 +107,3 @@ const expandCollapsed = () => {
   emit('expand')
 }
 </script>
-

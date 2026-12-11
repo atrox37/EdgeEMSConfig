@@ -67,7 +67,8 @@ export function useMappingRowEditing(options: UseMappingRowEditingOptions) {
     if (options.channelProtocol() === 'can') {
       const m = (cur as any) || {}
       const orig = origMap ? (origMap as any) : null
-      const normCanId = (v: any) => (v === '' || v === null || v === undefined ? null : String(v).trim())
+      const normCanId = (v: any) =>
+        v === '' || v === null || v === undefined ? null : String(v).trim()
       const normInt = (v: any) => (v === '' || v === null || v === undefined ? null : Number(v))
       const normStr = (v: any) => (v === '' || v === null || v === undefined ? null : String(v))
 
@@ -80,24 +81,38 @@ export function useMappingRowEditing(options: UseMappingRowEditingOptions) {
           !(orig.data_type === undefined || orig.data_type === null || orig.data_type === '')
 
         if (!origHasAnyValue) {
-          if (m.can_id !== undefined && m.can_id !== null && m.can_id !== '') changes.push('mapping_can_id')
-          if (m.byte_offset !== undefined && m.byte_offset !== null) changes.push('mapping_can_offset')
-          if (m.bit_position !== undefined && m.bit_position !== null) changes.push('mapping_can_bit_position')
-          if (m.bit_length !== undefined && m.bit_length !== null) changes.push('mapping_can_bit_length')
-          if (m.data_type !== undefined && m.data_type !== null && m.data_type !== '') changes.push('mapping_can_data_type')
+          if (m.can_id !== undefined && m.can_id !== null && m.can_id !== '')
+            changes.push('mapping_can_id')
+          if (m.byte_offset !== undefined && m.byte_offset !== null)
+            changes.push('mapping_can_offset')
+          if (m.bit_position !== undefined && m.bit_position !== null)
+            changes.push('mapping_can_bit_position')
+          if (m.bit_length !== undefined && m.bit_length !== null)
+            changes.push('mapping_can_bit_length')
+          if (m.data_type !== undefined && m.data_type !== null && m.data_type !== '')
+            changes.push('mapping_can_data_type')
         } else {
           if (normCanId(m.can_id) !== normCanId(orig.can_id)) changes.push('mapping_can_id')
-          if (normInt(m.byte_offset) !== normInt(orig.byte_offset)) changes.push('mapping_can_offset')
-          if (normInt(m.bit_position) !== normInt(orig.bit_position)) changes.push('mapping_can_bit_position')
-          if (normInt(m.bit_length) !== normInt(orig.bit_length)) changes.push('mapping_can_bit_length')
-          if (normStr(m.data_type) !== normStr(orig.data_type)) changes.push('mapping_can_data_type')
+          if (normInt(m.byte_offset) !== normInt(orig.byte_offset))
+            changes.push('mapping_can_offset')
+          if (normInt(m.bit_position) !== normInt(orig.bit_position))
+            changes.push('mapping_can_bit_position')
+          if (normInt(m.bit_length) !== normInt(orig.bit_length))
+            changes.push('mapping_can_bit_length')
+          if (normStr(m.data_type) !== normStr(orig.data_type))
+            changes.push('mapping_can_data_type')
         }
       } else {
-        if (m.can_id !== undefined && m.can_id !== null && m.can_id !== '') changes.push('mapping_can_id')
-        if (m.byte_offset !== undefined && m.byte_offset !== null) changes.push('mapping_can_offset')
-        if (m.bit_position !== undefined && m.bit_position !== null) changes.push('mapping_can_bit_position')
-        if (m.bit_length !== undefined && m.bit_length !== null) changes.push('mapping_can_bit_length')
-        if (m.data_type !== undefined && m.data_type !== null && m.data_type !== '') changes.push('mapping_can_data_type')
+        if (m.can_id !== undefined && m.can_id !== null && m.can_id !== '')
+          changes.push('mapping_can_id')
+        if (m.byte_offset !== undefined && m.byte_offset !== null)
+          changes.push('mapping_can_offset')
+        if (m.bit_position !== undefined && m.bit_position !== null)
+          changes.push('mapping_can_bit_position')
+        if (m.bit_length !== undefined && m.bit_length !== null)
+          changes.push('mapping_can_bit_length')
+        if (m.data_type !== undefined && m.data_type !== null && m.data_type !== '')
+          changes.push('mapping_can_data_type')
       }
 
       if (item.rowStatus === 'added') {
@@ -120,8 +135,16 @@ export function useMappingRowEditing(options: UseMappingRowEditingOptions) {
           !(origMap.slave_id === undefined || origMap.slave_id === null) ||
           !(origMap.function_code === undefined || origMap.function_code === null) ||
           !(origMap.register_address === undefined || origMap.register_address === null) ||
-          !(origMap.data_type === undefined || origMap.data_type === null || origMap.data_type === '') ||
-          !(origMap.byte_order === undefined || origMap.byte_order === null || origMap.byte_order === '')
+          !(
+            origMap.data_type === undefined ||
+            origMap.data_type === null ||
+            origMap.data_type === ''
+          ) ||
+          !(
+            origMap.byte_order === undefined ||
+            origMap.byte_order === null ||
+            origMap.byte_order === ''
+          )
 
         if (!origHasAnyValue) {
           if (cur.slave_id !== undefined && cur.slave_id !== null) changes.push('mapping_slave_id')
@@ -218,7 +241,13 @@ export function useMappingRowEditing(options: UseMappingRowEditingOptions) {
       const base32 = downgraded.length === 4 ? downgraded : current.length === 4 ? current : 'ABCD'
       downgraded = map32to16[base32] || 'AB'
     }
-    const finalOrder = allowed.includes(downgraded) ? downgraded : is16 ? 'AB' : is32 ? 'ABCD' : 'AB'
+    const finalOrder = allowed.includes(downgraded)
+      ? downgraded
+      : is16
+        ? 'AB'
+        : is32
+          ? 'ABCD'
+          : 'AB'
     item.protocol_mapping.byte_order = finalOrder
   }
 
@@ -269,15 +298,19 @@ export function useMappingRowEditing(options: UseMappingRowEditingOptions) {
         if (item.originalData.mapping_created) {
           item.protocol_mapping = undefined
         } else {
-          ;(item.protocol_mapping as any).address = item.originalData.mapping_iec61850_address as string
-          ;(item.protocol_mapping as any).ctrl_model = item.originalData.mapping_ctrl_model as number
+          ;(item.protocol_mapping as any).address = item.originalData
+            .mapping_iec61850_address as string
+          ;(item.protocol_mapping as any).ctrl_model = item.originalData
+            .mapping_ctrl_model as number
         }
       } else if (options.channelProtocol() === 'di_do') {
-        ;(item.protocol_mapping as any).gpio_number = item.originalData.mapping_gpio_number as number
+        ;(item.protocol_mapping as any).gpio_number = item.originalData
+          .mapping_gpio_number as number
       } else {
         item.protocol_mapping.slave_id = item.originalData.mapping_slave_id as number
         item.protocol_mapping.function_code = item.originalData.mapping_function_code as number
-        item.protocol_mapping.register_address = item.originalData.mapping_register_address as number
+        item.protocol_mapping.register_address = item.originalData
+          .mapping_register_address as number
         item.protocol_mapping.data_type = item.originalData.mapping_data_type as string
         item.protocol_mapping.byte_order = item.originalData.mapping_byte_order as string
         item.protocol_mapping.bit_position = item.originalData.mapping_bit_position as number

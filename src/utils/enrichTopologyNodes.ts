@@ -1,15 +1,14 @@
 import type { Node as FlowNode } from '@vue-flow/core'
-import type { ProductListItem } from '@/types/deviceConfiguration'
+import { getProductDisplayName, type ProductCatalogLookup } from '@/constants/deviceProducts'
+import type { ModelNodeData } from '@/types/visualModeling'
 import { getProductInstanceImageUrl } from '@/utils/productInstanceImages'
 
-export function enrichTopologyNodesWithImages(
+export function enrichTopologyNodes(
   flowNodes: FlowNode[],
-  products: ProductListItem[],
+  productsByName: ProductCatalogLookup,
 ): FlowNode[] {
-  const productsByName = new Map(products.map((product) => [product.product_name, product]))
-
   return flowNodes.map((node) => {
-    const data = node.data as { productName?: string; imageUrl?: string }
+    const data = node.data as ModelNodeData
     const productName = data.productName
     const product = productName ? productsByName.get(productName) : undefined
     if (!productName || !product) return node
@@ -18,6 +17,11 @@ export function enrichTopologyNodesWithImages(
       ...node,
       data: {
         ...node.data,
+        productType: product.type?.trim() || data.productType,
+        productDisplayName: getProductDisplayName(
+          productName,
+          product.displayName?.trim() || data.productDisplayName,
+        ),
         imageUrl: getProductInstanceImageUrl(product.topology?.image ?? undefined),
       },
     }

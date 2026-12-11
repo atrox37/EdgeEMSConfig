@@ -14,7 +14,7 @@
 
         <el-input
 
-          v-model="cardData.label"
+          v-model="label"
 
           placeholder="Enter label"
 
@@ -28,7 +28,7 @@
 
         <el-input
 
-          v-model="cardData.description"
+          v-model="description"
 
           placeholder="Enter description"
 
@@ -56,9 +56,9 @@ import {
 
 } from '@/constants/ruleCardForm'
 
+import { computed } from 'vue'
 
-
-defineProps<{
+const props = defineProps<{
 
   cardData: {
 
@@ -69,6 +69,29 @@ defineProps<{
   }
 
 }>()
+
+const emit = defineEmits<{
+
+  'update:cardData': [cardData: { label?: string; description?: string }]
+
+}>()
+
+// v-model 不能直接绑定 props：用 get/set 转成 emit 上报，保持单向数据流
+const label = computed({
+
+  get: () => props.cardData.label ?? '',
+
+  set: (value: string) => emit('update:cardData', { ...props.cardData, label: value }),
+
+})
+
+const description = computed({
+
+  get: () => props.cardData.description ?? '',
+
+  set: (value: string) => emit('update:cardData', { ...props.cardData, description: value }),
+
+})
 
 </script>
 

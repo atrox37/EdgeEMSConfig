@@ -1,4 +1,5 @@
 import type { ProductTopologyConnectionRule } from '@/types/deviceConfiguration'
+import { getProductDisplayName } from '@/constants/deviceProducts'
 
 export interface TopologyConnectionRequirementView {
   title: string
@@ -14,9 +15,10 @@ export function formatConnectionRequirementDetail(rule: ProductTopologyConnectio
 
 export function buildConnectionRequirementViews(
   rules?: ProductTopologyConnectionRule[] | null,
+  displayName: (productName: string) => string = (name) => getProductDisplayName(name),
 ): TopologyConnectionRequirementView[] {
   return (rules ?? []).map((rule) => ({
-    title: rule.products.join(', '),
+    title: rule.products.map(displayName).join(', '),
     detail: formatConnectionRequirementDetail(rule),
   }))
 }

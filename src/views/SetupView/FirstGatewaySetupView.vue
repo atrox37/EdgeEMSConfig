@@ -2,6 +2,14 @@
   <div class="voltage-class first-gateway-setup">
     <div class="first-gateway-setup__center">
       <div class="first-gateway-setup__container">
+        <el-alert
+          v-if="setupPreviewActive"
+          class="first-gateway-setup__preview-banner"
+          type="info"
+          :closable="false"
+          show-icon
+          title="Setup preview — not your real first-run state. Remove ?setupPreview=1 from the URL when done."
+        />
         <section class="first-gateway-setup__intro">
           <h1 class="first-gateway-setup__title">Set up your gateway</h1>
           <!-- <p class="first-gateway-setup__subtitle">Start monitoring your system in a few steps</p> -->
@@ -67,6 +75,7 @@
             </el-button>
           </el-form>
         </div>
+
         <div class="first-gateway-setup__hint-block">
             <AppIcon name="i-tabler-info-circle-filled" className="first-gateway-setup__hint-icon" />
             <p class="first-gateway-setup__hint-text">
@@ -98,11 +107,15 @@ import AppIcon from '@/components/AppIcon.vue'
 import { open } from '@tauri-apps/plugin-dialog'
 import type { InitProjectForm } from '@/types/ssh'
 import { runGatewayInitInstall } from '@/utils/gatewayInitInstall'
-import { markGatewayFirstSetupSeen } from '@/utils/firstGatewaySetup'
+import {
+  markGatewayFirstSetupSeen,
+  shouldForceFirstSetupFlow,
+} from '@/utils/firstGatewaySetup'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
 const userStore = useUserStore()
+const setupPreviewActive = shouldForceFirstSetupFlow()
 const formRef = ref<FormInstance>()
 
 const form = reactive<InitProjectForm>({
@@ -311,7 +324,7 @@ const handleStartInit = async () => {
   margin-top: 2px;
   width: 16px;
   height: 16px;
-  color: var(--vt-color-secondary);
+  color: var(--vt-text-regular);
 }
 
 .first-gateway-setup__hint-text {
@@ -319,7 +332,7 @@ const handleStartInit = async () => {
   line-height: 20px;
   font-weight: inherit;
   margin: 0;
-  color: var(--vt-color-secondary);
+  color: var(--vt-text-regular);
 }
 
 .first-gateway-setup__hint-em {
@@ -337,7 +350,7 @@ const handleStartInit = async () => {
   font-size: var(--vt-font-size-base);
   line-height: 1.55;
   font-weight: var(--vt-font-weight-medium);
-  color: var(--vt-color-primary);
+  color: var(--vt-accent-text);
   cursor: pointer;
   transition: opacity var(--vt-transition-fast);
   .first-gateway-setup__skip:disabled {
@@ -369,6 +382,10 @@ const handleStartInit = async () => {
   align-items: center;
   justify-content: center;
   // padding: 56px var(--vt-space-6) 40px;
+}
+
+.first-gateway-setup__preview-banner {
+  margin-bottom: $spacing-md;
 }
 
 .first-gateway-setup__container {
@@ -438,7 +455,7 @@ const handleStartInit = async () => {
   }
 
   :deep(.el-icon) {
-    color: var(--vt-color-primary);
+    color: var(--vt-accent-text);
     font-size: var(--vt-font-size-base);
   }
 }
@@ -474,30 +491,7 @@ const handleStartInit = async () => {
     color: var(--vt-color-danger);
   }
 
-  :deep(.el-input__wrapper) {
-    background: var(--vt-bg-input);
-    border: var(--vt-border-width-base) solid var(--vt-border-color);
-    border-radius: var(--vt-radius-md);
-    box-shadow: none;
-
-    :deep(.el-input__wrapper):hover {
-      border-color: var(--vt-color-primary);
-    }
-
-    :deep(.el-input__wrapper).is-focus {
-      border-color: var(--vt-color-primary);
-    }
-  }
-
-  :deep(.el-input-number .el-input__wrapper) {
-    border-radius: var(--vt-radius-md);
-  }
-
   :deep(.first-gateway-setup__field-full) {
-    width: 100%;
-  }
-
-  :deep(.first-gateway-setup__field-full .el-input__wrapper) {
     width: 100%;
   }
 
@@ -534,6 +528,10 @@ const handleStartInit = async () => {
   }
 }
 
+.first-gateway-setup__cloud {
+  margin-top: var(--vt-space-6);
+}
+
 .first-gateway-setup__submit {
   width: 100%;
   height: var(--vt-control-height);
@@ -542,7 +540,7 @@ const handleStartInit = async () => {
 
 :deep(.el-progress) {
   .el-progress-bar__inner {
-    background-color: var(--vt-color-primary);
+    background-color: var(--vt-accent-text);
   }
 
   :deep(.el-progress).is-success .el-progress-bar__inner {

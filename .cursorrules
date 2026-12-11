@@ -403,3 +403,103 @@ VITE_TAURI_DEBUG=true
 ---
 
 **遵循这些规范，确保代码质量和项目的商业化成功！** 🚀
+
+---
+
+# CloudEMS-Management 云端管理平台开发规则
+
+适用范围：`/Users/atrox/Developer/Projects/Project/CloudEMS-Management`（Vue 3.5 + TypeScript + Element Plus 2.10 + Pinia 3 + Vue Router 4 + vue-i18n 11 + Vite 7）。
+
+业务逻辑对齐 `voltage-monitor-console`（React 版云端管理端），视觉与代码结构对齐 `CloudEMS` / `VoltageEMS`。只做云端管理，不含边缘端监控业务。
+
+## 1. 样式与尺寸
+
+- **禁止 rem**：不使用 rem 适配，不引入 `pxtorem`。尺寸写 px 或引用 `--vt-*` 令牌。
+- **必须复用令牌，禁止硬编码**：`--vt-field-width`(240px) / `--vt-select-width`(240px) / `--vt-date-range-width`(320px) / `--vt-control-height`(32px) / `--vt-color-primary` / `--vt-status-danger`。新增尺寸先查 `src/assets/styles/tokens.css`。
+- **必须复用共享布局类，禁止自造同类**（定义在 `src/assets/styles/patterns.css`）：
+  - `vt-page-shell`（页面根容器）、`vt-page-content`（内容区）
+  - `vt-toolbar` / `vt-toolbar__left` / `vt-toolbar__right` / `vt-toolbar-form`（筛选条）
+  - `vt-table-shell` / `vt-table-content`（表格容器）
+  - `vt-pagination`（`flex:none; position:relative; display:flex; justify-content:flex-end; padding:20px 0`）
+  - 写之前先 grep 现成类。曾自造 `.vt-list-pagination` 且漏掉 `position:relative` 与底部 padding，导致分页间距与 VoltageEMS 不一致。
+- **列表页根节点必须有确定高度**，否则表格塌成内容高度、分页挤到中间：
+  ```scss
+  .voltage-class.xxx-page { display:flex; flex-direction:column; height:100%; min-height:0; }
+  ```
+- **表格列宽用 `min-width` 而非 `width`**：`width` 是固定宽度，列宽总和小于容器会右侧留白。`ListColumn` 的 `width` 映射到 `min-width`（自适应），`fixedWidth` 映射到 `width`（不拉伸）。
+
+## 2. 表格操作列
+
+- **表头文案固定 `Operation`**：用 `t('common.operation')`，不用 `common.actions`。
+- **必须图标 + 文本**：统一用 `src/components/list/RowActions.vue`，结构对齐 CloudEMS 的 `table-actions` / `__operation-item`。
+- **类名必须含 `__operation-item` / `__operation-text` 子串**：`ele-table.scss` 用 `[class*='__operation-item']` 属性选择器统一定义内联布局、14px 图标、hover 染色，换名会让规则全部失效。
+- **禁止用 `el-button` 做操作列**：固定行高在表格行内产生额外留白，text 按钮基线对齐易裁掉文字底部（「底部被遮挡」）。用 `inline-flex` 的 div 条目。
+- 图标在 `src/assets/icons/`（白色描边 14×14），经 filter 变量染色：`--vt-table-operation-icon-hover-filter` / `--vt-table-operation-icon-danger-filter`。
+
+## 3. 路由与鉴权
+
+- **access token 只驻留内存**，refresh token 走 HttpOnly Cookie，刷新后由守卫静默恢复。
+- **失败必须可见，禁止静默回弹**：准入失败一律落 `/403` 并带 `reason`（`menu-empty` / `menu-request-failed` / `menu-not-array` / `no-permission`）。禁止静默 `return` 到 `/login`，否则用户只看到「跳一下又回来」。
+- **错误不能伪装成空数据**：`catch {}` 空块 + 显示「暂无数据」是最坏组合，必须记录错误并显示具体原因（参考 Roles 页 `menuError`）。
+- **401 用路由软跳转**：禁止 `window.location.replace('/login')`，会销毁 SPA、把「一个请求 401」放大成「整页闪一下重载」。用 `router.replace('/login')`。
+- **骨架屏只在冷启动显示**：应用内跳转再闪全屏骨架屏就是「抖动」，守卫用 `isColdStart` 控制。
+- **登录后直接跳目标页**：`router.replace(menuStore.firstRoute)`，不要先跳 `/` 再重定向 —— `/` 下 `MainLayout` 无子路由可渲染，会先闪一帧空白。
+
+## 4. Element Plus 约定
+
+- **函数式组件样式必须显式引入**：`unplugin-vue-components` 只给模板中组件注入样式；`ElMessage`/`ElMessageBox`/`ElNotification` 在 `.ts` 里调用，不引入则弹窗被创建但完全不可见（表现为「没有任何提示」）。`src/main.ts` 必须保留：
+  ```ts
+  import 'element-plus/es/components/message/style/css'
+  import 'element-plus/es/components/message-box/style/css'
+  import 'element-plus/es/components/notification/style/css'
+  import 'element-plus/es/components/loading/style/css'
+  ```
+- **`el-table` 用 `v-loading` 指令**，没有 `loading` 属性（那是 Ant Design 的 API）。
+- **不要给 `el-pagination` 加 `background`**：会激活内置圆角填充，覆盖主题的透明背景与 `border-radius: 0`，页码变成蓝色圆角块。layout 不含 `jumper`：`layout="total, sizes, prev, pager, next"`。
+
+## 5. 数据映射必须容错
+
+后端 DTO 关联对象可为空（`sysUserPo`/`sysRolePo`/`auditPo`/`configPo` 等），行映射逐字段兜底：
+
+```ts
+function mapXxxRow(dto: XxxPageDto): XxxRow {
+  const po = dto.somePo ?? ({} as XxxPageDto['somePo'])
+  return { id: String(po.id ?? ''), name: po.name ?? '-', ... }
+}
+```
+
+组件也要容忍非法值（`StatusBadge` 对未知状态降级为灰色 `—`）。教训：一行脏数据曾让整个 Users 页渲染崩溃（`Cannot read properties of undefined (reading 'tagType')`），用户看到「登录进去一片空白」。
+
+## 6. 跨页共享数据用 Pinia 缓存 + 显式失效
+
+机构树、角色下拉等辅助数据放 store：`await useDimensionStore().load()`（单飞去重、失败不抛错）、`useDimensionStore().invalidate()`（增删改后调用）。源项目用 React Query 的 `invalidateQueries`，Pinia 无等价机制，必须显式调用。
+
+## 7. i18n
+
+`zh-CN.ts` / `en-US.ts` 的 key 必须完全对齐；后端菜单标题优先取 `title[locale]`（`{cn, en}`）；新增 key 两处同时加。
+
+## 8. 验证要求
+
+改完必须跑通 `pnpm type-check` / `pnpm lint` / `pnpm test:run` / `pnpm build`。
+
+- **视觉改动必须实测，不能只看编译**：「编译通过」只证明语法正确，不证明功能可用。曾多次未实测就宣布「已对齐」，结果间距仍然不对。至少用 DevTools 测 `getBoundingClientRect()` / `getComputedStyle()`，或截图对比参考实现。
+- **主流程必须有集成测试**：纯函数单测覆盖不了「登录 → 落地」。`src/router/__tests__/login-flow.test.ts` 是范例（真实 router + 真实 guard，只 mock 网络层）。
+
+## 9. 代码组织
+
+```
+src/
+├── api/            接口封装（返回解包后的 data）
+├── components/     common（遮罩/骨架屏）/ form（抽屉/树选择）/ list（列表模板/行操作/状态徽标）
+├── composables/    组合式函数（竞态守卫、确认框）
+├── features/       业务纯逻辑（mappers、权限树）
+├── i18n/           语言包
+├── layout/         主布局
+├── router/         路由、菜单映射、守卫
+├── stores/         Pinia（user / menu / global / dimension / role-options）
+├── types/          后端 PO/DTO 类型
+├── utils/          请求层、校验、时间、查询条件
+└── views/          页面
+```
+
+页面只做状态编排，纯逻辑放 `features/*/lib/`；组件样式用 BEM，外层统一 `.voltage-class`；请求失败提示统一在 `utils/request.ts` 完成，业务层 `catch` 只做状态恢复。

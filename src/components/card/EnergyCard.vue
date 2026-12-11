@@ -23,9 +23,9 @@
 
 <script lang="ts" setup>
 const props = defineProps<{
-  title: string
+  title?: string
   icon: string
-  value: string
+  value?: unknown
   unit?: string
 }>()
 </script>
@@ -39,17 +39,15 @@ const props = defineProps<{
 
   .card__container {
     display: flex;
-    height: 100%;
-    align-items: center;
 
     .card__left {
       display: flex;
       align-items: center;
-      margin-right: 23px;
+      margin-right: 0.23rem;
 
       .card__left-icon {
-        width: 53.6px;
-        height: 58.6px;
+        width: 0.536rem;
+        height: 0.586rem;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -68,35 +66,30 @@ const props = defineProps<{
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      color: rgba(255, 255, 255, 0.6);
+      color: var(--vt-text-secondary);
 
       .card__right-top {
         .card__right-title {
-          font-weight: 400;
-          font-size: 16px;
-          line-height: 22px;
+          font-weight: var(--vt-font-weight-normal);
+          font-size: var(--vt-font-size-md);
+          line-height: 0.22rem;
         }
       }
 
       .card__right-bottom {
-        margin-top: 5px;
-        height: 32px;
-        display: flex;
-        align-items: flex-end;
+        margin-top: 0.05rem;
+        height: 0.32rem;
 
         .card__right-value {
-          font-weight: 700;
-          font-size: 30px;
-          line-height: 32px;
-          color: #ffffff;
-          display: inline-flex;
-          align-items: baseline;
-          white-space: nowrap;
+          font-weight: var(--vt-font-weight-bold);
+          font-size: var(--vt-font-size-2xl);
+          line-height: 0.32rem;
+          color: var(--vt-text-primary);
 
           .card__right-unit {
-            font-weight: 700;
-            font-size: 14px;
-            color: rgba(255, 255, 255, 0.6);
+            font-weight: var(--vt-font-weight-bold);
+            font-size: var(--vt-font-size-base);
+            color: var(--vt-text-secondary);
           }
         }
       }

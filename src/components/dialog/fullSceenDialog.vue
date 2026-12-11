@@ -17,12 +17,12 @@
 
     <!-- dialog-body插槽，默认显示表单内容 -->
     <template #default>
-      <slot name="dialog-body"> </slot>
+      <slot name="dialog-body"></slot>
     </template>
 
     <!-- dialog-footer插槽，默认显示底部按钮 -->
     <template #footer>
-      <slot name="dialog-footer"> </slot>
+      <slot name="dialog-footer"></slot>
     </template>
   </el-dialog>
 </template>

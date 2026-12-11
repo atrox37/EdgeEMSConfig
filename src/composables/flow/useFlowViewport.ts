@@ -17,7 +17,8 @@ export function useFlowViewport(options: UseFlowViewportOptions) {
   let resizeTimer: number | null = null
 
   function hasNodes() {
-    const nodes = typeof options.getNodes === 'function' ? options.getNodes() : options.getNodes.value
+    const nodes =
+      typeof options.getNodes === 'function' ? options.getNodes() : options.getNodes.value
     return nodes.length > 0
   }
 

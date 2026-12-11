@@ -32,21 +32,23 @@ defineProps<{
 
 <style lang="scss" scoped>
 .end-node {
+  --rule-node-accent: var(--vt-color-success);
   display: flex;
   align-items: center;
   padding: 12px;
-  background-color: #3f444d;
+  background-color: color-mix(in srgb, var(--vt-bg-page) 92%, var(--rule-node-accent));
   border-radius: 8px;
   cursor: grab;
   transition: all 0.2s ease;
   min-width: 200px;
-  border: 1px solid rgba(179, 206, 250, 0.9);
+  border: 1px solid var(--vt-border-color-strong);
+  border-left: 3px solid var(--rule-node-accent);
   box-shadow: none;
   position: relative;
 }
 
 .end-node:hover {
-  border-color: #035def;
+  border-color: var(--rule-node-accent);
   box-shadow: none;
 }
 
@@ -58,8 +60,8 @@ defineProps<{
   width: 15px;
   height: 15px;
   box-sizing: border-box;
-  background-color: #ffffff;
-  border: 1px solid #b3cefa;
+  background-color: var(--vt-bg-page);
+  border: 1px solid var(--vt-topology-edge);
   border-radius: 50%;
   position: absolute;
   top: 50%;
@@ -73,12 +75,12 @@ defineProps<{
 }
 
 .end-node__handle:hover {
-  background-color: #035def;
+  background-color: var(--rule-node-accent);
   transform: translateY(-50%) scale(1.2);
 }
 
 .end-node__handle.connecting {
-  background-color: #035def;
+  background-color: var(--rule-node-accent);
 }
 
 .end-node__content {
@@ -94,7 +96,7 @@ defineProps<{
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #2b2f36;
+  background-color: color-mix(in srgb, var(--rule-node-accent) 18%, var(--vt-bg-page));
   border-radius: 6px;
   margin-right: 12px;
 }
@@ -102,7 +104,7 @@ defineProps<{
 .end-node__icon :deep(.end-node__glyph) {
   width: 20px;
   height: 20px;
-  color: #ffffff;
+  color: var(--rule-node-accent);
 }
 
 .end-node__info {
@@ -111,14 +113,14 @@ defineProps<{
 
 .end-node__name {
   font-weight: 600;
-  color: #ffffff;
+  color: var(--vt-text-primary);
   margin-bottom: 4px;
   font-size: 14px;
 }
 
 .end-node__description {
   font-size: 12px;
-  color: #ffffff;
+  color: var(--vt-text-secondary);
   line-height: 1.4;
 }
 </style>

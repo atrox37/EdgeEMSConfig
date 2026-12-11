@@ -51,7 +51,7 @@ const emit = defineEmits<{
 .config-section__status-filter {
   position: absolute;
   top: 0;
-  right: 0;
+  right: $spacing-lg;
   display: flex;
   align-items: center;
   gap: $spacing-md;

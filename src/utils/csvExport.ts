@@ -20,11 +20,7 @@ export function sanitizeFileNamePart(value: string, fallback = 'channel'): strin
 }
 
 export function getTimestampCompact(): string {
-  return new Date()
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace(/\..+/, '')
-    .replace('T', '')
+  return new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, '').replace('T', '')
 }
 
 export function buildChannelCsvFilename(channelName: string, parts: string[]): string {

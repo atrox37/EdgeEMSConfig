@@ -17,10 +17,13 @@ vi.mock('@/stores/configOperation', () => ({ useConfigOperationStore: () => stat
 vi.mock('@/utils/apiConfig', () => ({ getApiConfig: vi.fn() }))
 vi.mock('@/utils/downloadPath', () => ({ ensureDefaultDownloadPath: vi.fn() }))
 vi.mock('@/composables/useAppUpdateState', () => ({
-  useAppUpdateState: () => ({ isAppUpdating: { get value() { return state.updating } } }),
-}))
-vi.mock('@/layout/components/TitlebarSettingDialog.vue', () => ({
-  default: { template: '<div />' },
+  useAppUpdateState: () => ({
+    isAppUpdating: {
+      get value() {
+        return state.updating
+      },
+    },
+  }),
 }))
 vi.mock('element-plus', () => ({ ElMessageBox: { confirm: vi.fn() } }))
 
@@ -40,19 +43,22 @@ beforeEach(async () => {
   vi.mocked(ElMessageBox.confirm).mockReset()
   const permissions = new Set(capability.permissions.filter((value) => typeof value === 'string'))
 
-  mockIPC(async (command, args) => {
-    commands.push(command)
-    if (command === 'plugin:window|close' || command === 'plugin:window|destroy') {
-      const action = command.split('|')[1]
-      if (!permissions.has(`core:window:allow-${action}`)) {
-        denied.push(command)
-        return
+  mockIPC(
+    async (command, args) => {
+      commands.push(command)
+      if (command === 'plugin:window|close' || command === 'plugin:window|destroy') {
+        const action = command.split('|')[1]
+        if (!permissions.has(`core:window:allow-${action}`)) {
+          denied.push(command)
+          return
+        }
+        if (action === 'close') await emit(TauriEvent.WINDOW_CLOSE_REQUESTED)
+        else if (args && 'label' in args) destroyed.push(String(args.label))
       }
-      if (action === 'close') await emit(TauriEvent.WINDOW_CLOSE_REQUESTED)
-      else if (args && 'label' in args) destroyed.push(String(args.label))
-    }
-    if (command === 'plugin:window|is_maximized') return false
-  }, { shouldMockEvents: true })
+      if (command === 'plugin:window|is_maximized') return false
+    },
+    { shouldMockEvents: true },
+  )
   mockWindows('main')
   wrapper = mount(TitleBar, {
     global: { stubs: { ElDropdown: true, ElDropdownMenu: true, ElDropdownItem: true } },

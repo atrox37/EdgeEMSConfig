@@ -33,7 +33,6 @@ const handleCommand = (command: string) => {
 </script>
 
 <style scoped lang="scss">
-
 .operation-dropdown {
   display: inline-flex;
   align-items: center;
@@ -41,7 +40,7 @@ const handleCommand = (command: string) => {
   .operation-buttons {
     display: flex;
     align-items: center;
-    }
+  }
 
   .operation-more-btn {
     color: var(--vt-text-primary);

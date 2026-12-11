@@ -17,7 +17,6 @@
       :row-key="(row: any) => row.rowKey"
       :row-class-name="getRowClass"
       :height="tableBodyHeight"
-      stripe
       class="point-table__table"
       empty-text="no Data"
       v-loading="props.loading"
@@ -29,10 +28,20 @@
           :min-width="col.minWidth"
           :width="col.width"
           :class-name="col.className"
+          :show-overflow-tooltip="col.key === 'point_name' || col.key === 'description'"
         >
           <template #default="{ row }">
             <PointTableCell :field-class="col.valueClassName">
-              <template #display>{{ col.display(row, columnCtx) }}</template>
+              <template #display>
+                <span
+                  v-if="col.key === 'point_name' && props.category !== 'property' && isEnumPoint(row)"
+                  class="point-table__name-with-enum"
+                >
+                  <span class="point-table__name-text">{{ col.display(row, columnCtx) }}</span>
+                  <PointEnumMappingTooltip :options="row.enumData" />
+                </span>
+                <template v-else>{{ col.display(row, columnCtx) }}</template>
+              </template>
             </PointTableCell>
           </template>
         </el-table-column>
@@ -70,7 +79,8 @@
         >
           <template #default="{ row }">
             <PointTablePublishCell
-              :kind="props.category === 'action' ? 'device-action' : 'empty'"
+              :kind="getPublishKind(row)"
+              :enum-data="row.enumData"
               v-model="publishValues[getPointId(row)]"
               @change="notifyPublishChange"
             />
@@ -99,18 +109,23 @@ import { applyRealtimePointSnapshot, getRealtimePointValue } from '@/utils/point
 import { ElMessage } from 'element-plus'
 import PointTableOpBtn from '@/components/pointTable/PointTableOpBtn.vue'
 import PointTableOpCell from '@/components/pointTable/PointTableOpCell.vue'
+import PointEnumMappingTooltip from '@/components/pointTable/PointEnumMappingTooltip.vue'
 import PointTableCell from '@/components/pointTable/PointTableCell.vue'
 import PointTablePublishCell from '@/components/pointTable/PointTablePublishCell.vue'
 import PointTableShell from '@/components/pointTable/PointTableShell.vue'
 import PointTableToolbar from '@/components/pointTable/PointTableToolbar.vue'
 import PointTablePagination from '@/components/pointTable/PointTablePagination.vue'
+import type { PointTablePublishCellKind } from '@/components/pointTable/PointTablePublishCell.vue'
 import ExecuteDialog from './ExecuteDialog.vue'
+import { isEnumPoint } from '@/utils/pointEnum'
 import { POINT_TABLE_COL } from '@/constants/pointTable'
 import type {
   InstanceActionItem,
   InstanceMeasurementItem,
   InstancePropertyItem,
+  PointEnumOption,
 } from '@/types/deviceConfiguration'
+import type { DevicePublishCommand } from '@/composables/useDevicePointsTablesHost'
 import { InstanceNameKey } from '@/utils/key'
 import { usePointTableFilters } from '@/composables/usePointTableFilters'
 import { usePointTableBodyHeight } from '@/composables/usePointTableBodyHeight'
@@ -122,6 +137,8 @@ import {
 } from '@/utils/csvExport'
 import { devicePointCsvSchema } from '@/schemas/devicePoints'
 import {
+  formatDevicePointValue,
+  isEnumMeasurement,
   getDevicePointColumns,
   type DevicePointColumnContext,
   type DevicePointRow,
@@ -153,7 +170,11 @@ const editPoints = ref<any[]>([])
 const publishValues = ref<Record<number | string, any>>({})
 const injectedInstanceName = inject(InstanceNameKey, ref(''))
 const executeDialogRef = ref<{
-  open: (point_id: string, category: 'action' | 'measurement' | 'property') => void
+  open: (
+    point_id: string,
+    category: 'action' | 'measurement' | 'property',
+    enumData?: PointEnumOption[],
+  ) => void
 } | null>(null)
 
 const {
@@ -213,6 +234,11 @@ function getRowClass({ row }: { row?: any }) {
   return classes.join(' ')
 }
 
+function getPublishKind(row: DevicePointRow): PointTablePublishCellKind {
+  if (props.category !== 'action') return 'empty'
+  return isEnumPoint(row) ? 'device-action-enum' : 'device-action'
+}
+
 function notifyPublishChange() {
   emit('publish-change', hasPublishChanges())
 }
@@ -224,13 +250,15 @@ function resetPublish() {
   publishValues.value = {}
   notifyPublishChange()
 }
-function getPublishCommands(): Array<{ id: string; value: number }> {
+function getPublishCommands(): DevicePublishCommand[] {
   if (props.category !== 'action') return []
-  const commands: Array<{ id: string; value: number }> = []
+  const enumPointIds = new Set(
+    editPoints.value.filter((point) => isEnumPoint(point)).map((point) => String(getPointId(point))),
+  )
+  const commands: DevicePublishCommand[] = []
   Object.entries(publishValues.value).forEach(([key, val]) => {
     if (val !== '' && val !== null && val !== undefined) {
-      const num = Number(val)
-      commands.push({ id: key, value: num })
+      commands.push(enumPointIds.has(key) ? { id: key, enum_key: String(val) } : { id: key, value: Number(val) })
     }
   })
   return commands
@@ -253,7 +281,11 @@ function applyRealtimeValues(
 
 function handleExecute(item: any) {
   const id = getPointId(item)
-  executeDialogRef.value?.open(String(id), props.category)
+  executeDialogRef.value?.open(
+    String(id),
+    props.category,
+    props.category === 'action' && isEnumPoint(item) ? item.enumData ?? [] : undefined,
+  )
 }
 
 const handleExport = async () => {
@@ -267,7 +299,9 @@ const handleExport = async () => {
     point_name: String(item.name || ''),
     value: props.category === 'property'
       ? (item.value ?? '')
-      : (getRealtimePointValue(item.value, item.update_ts) ?? ''),
+      : isEnumMeasurement(item, props.category)
+        ? formatDevicePointValue(item, props.category)
+        : (getRealtimePointValue(item.value, item.update_ts) ?? ''),
     update_time:
       props.category === 'property' ? '' : formatUpdateTimeForCsv(item.update_ts),
     unit: String(item.unit || ''),

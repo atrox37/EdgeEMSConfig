@@ -19,7 +19,7 @@
     width: 100vw;
     height: 100vh;
     z-index: 10000;
-    background: #ffffff;
+    background: var(--vt-bg-page);
   }
 
   .modeling-editor__body {
@@ -59,7 +59,7 @@
     min-height: 0;
     min-width: 0;
     position: relative;
-    background: #fbfcff;
+    background: var(--vt-bg-body);
   }
 
   @media (max-width: 900px) {
@@ -83,13 +83,13 @@
   }
 
   .el-button--cancel {
-    background: #f7f8fa;
-    color: #272e3b;
+    background: var(--vt-bg-elevated);
+    color: var(--vt-text-primary);
   }
 
   .el-button--confirm {
-    background: #f53f3f;
-    color: #f7f8fa;
+    background: var(--vt-color-danger-active);
+    color: var(--vt-text-on-brand);
   }
 
   :global(.visual-modeling-confirm-box) {

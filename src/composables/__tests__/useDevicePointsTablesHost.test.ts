@@ -4,18 +4,28 @@ import wsManager from '@/utils/websocket'
 import { useDevicePointsTablesHost } from '@/composables/useDevicePointsTablesHost'
 import { destroyComposableMount, mountComposable } from './composableTestUtils'
 
-const { confirmMock, elMessage, getInstancePointsMock, updateInstanceRoutingMock, getAllChannelsMock } =
-  vi.hoisted(() => ({
-    confirmMock: vi.fn(),
-    elMessage: {
-      info: vi.fn(),
-      success: vi.fn(),
-      warning: vi.fn(),
-    },
-    getInstancePointsMock: vi.fn(),
-    updateInstanceRoutingMock: vi.fn(),
-    getAllChannelsMock: vi.fn(),
-  }))
+const {
+  confirmMock,
+  elMessage,
+  getInstancePointsMock,
+  updateInstanceRoutingMock,
+  updateMeasurementEnumDataMock,
+  updateActionEnumDataMock,
+  getAllChannelsMock,
+} = vi.hoisted(() => ({
+  confirmMock: vi.fn(),
+  elMessage: {
+    info: vi.fn(),
+    error: vi.fn(),
+    success: vi.fn(),
+    warning: vi.fn(),
+  },
+  getInstancePointsMock: vi.fn(),
+  updateInstanceRoutingMock: vi.fn(),
+  updateMeasurementEnumDataMock: vi.fn(),
+  updateActionEnumDataMock: vi.fn(),
+  getAllChannelsMock: vi.fn(),
+}))
 
 vi.mock('element-plus', () => ({
   ElMessage: elMessage,
@@ -27,6 +37,8 @@ vi.mock('element-plus', () => ({
 vi.mock('@/api/devicesManagement', () => ({
   getInstancePoints: getInstancePointsMock,
   updateInstanceRouting: updateInstanceRoutingMock,
+  updateMeasurementEnumData: updateMeasurementEnumDataMock,
+  updateActionEnumData: updateActionEnumDataMock,
   executeAction: vi.fn(),
 }))
 
@@ -103,49 +115,54 @@ describe('useDevicePointsTablesHost', () => {
   beforeEach(() => {
     confirmMock.mockReset()
     elMessage.info.mockReset()
+    elMessage.error.mockReset()
     elMessage.success.mockReset()
     elMessage.warning.mockReset()
     getInstancePointsMock.mockReset()
     updateInstanceRoutingMock.mockReset()
+    updateMeasurementEnumDataMock.mockReset()
+    updateActionEnumDataMock.mockReset()
     getAllChannelsMock.mockReset()
     getInstancePointsMock.mockResolvedValue({ success: true, data: sampleInstancePoints })
     getAllChannelsMock.mockResolvedValue({ data: { list: [{ id: 1, name: 'Ch-1' }] } })
   })
 
-  it('forwards raw values and per-point timestamps without converting null or properties into zero', async () => {
+  it('subscribes to measurement and action and ignores property updates', async () => {
     const { result, wrapper, scope, deviceTabsRef } = await mountHost()
     result.subscribeWebSocket(7)
-    const listener = vi.mocked(wsManager.subscribe).mock.calls.at(-1)![1]!
+    const [subscription, listener] = vi.mocked(wsManager.subscribe).mock.calls.at(-1)!
+    expect(subscription.dataTypes).toEqual(['A', 'M'])
     const values = { 1: null, 2: 0 }
     const ts = { 1: 0, 2: 1700000000000 }
-    listener.onBatchDataUpdate?.({ updates: [
+    listener!.onBatchDataUpdate?.({ updates: [
       { source: 'inst', channel_id: 7, data_type: 'M', values, ts },
       { source: 'inst', channel_id: 7, data_type: 'P', values: { 1: 'manufacturer', 2: 0 } },
+      { source: 'inst', channel_id: 7, data_type: 'A', values: { 1: 23 }, ts },
       { source: 'comsrv', channel_id: 7, data_type: 'A', values: { 1: 99 }, ts },
     ] })
     expect(deviceTabsRef.value.applyRealtimeValues.mock.calls).toEqual([
       ['measurement', values, ts],
-      ['property', { 1: 'manufacturer', 2: 0 }, {}],
+      ['action', { 1: 23 }, ts],
     ])
     destroyComposableMount(wrapper, scope)
   })
 
-  it('switches away from property tab when entering routing view', async () => {
+  it('keeps the selected action tab when entering routing view', async () => {
     const { result, wrapper, scope } = await mountHost()
-    result.activeTab.value = 'property'
+    result.activeTab.value = 'action'
 
     result.handleDropdownCommand('routing')
     await wrapper.vm.$nextTick()
 
     expect(result.viewMode.value).toBe('routing')
-    expect(result.activeTab.value).toBe('measurement')
+    expect(result.activeTab.value).toBe('action')
 
     destroyComposableMount(wrapper, scope)
   })
 
-  it('moves to action tab when entering publish mode from property tab', async () => {
+  it('keeps the selected action tab when entering publish mode', async () => {
     const { result, wrapper, scope } = await mountHost()
-    result.activeTab.value = 'property'
+    result.activeTab.value = 'action'
 
     await result.togglePublishMode()
 
@@ -227,7 +244,7 @@ describe('useDevicePointsTablesHost', () => {
 
     await result.handleSubmit()
 
-    expect(updateInstanceRoutingMock).toHaveBeenCalledWith(7, [
+    expect(updateInstanceRoutingMock).toHaveBeenCalledWith(7, { routing: [
       expect.objectContaining({
         point_id: 1,
         point_type: 'M',
@@ -236,9 +253,101 @@ describe('useDevicePointsTablesHost', () => {
         four_remote: 'T',
         enabled: true,
       }),
-    ])
+    ] })
     expect(result.isEditing.value).toBe(false)
     expect(elMessage.success).toHaveBeenCalledWith('Routings updated successfully')
+
+    destroyComposableMount(wrapper, scope)
+  })
+
+  it('sends enum-only updates in one request, including clearing all overrides', async () => {
+    updateInstanceRoutingMock.mockResolvedValue({ success: true })
+    const mEdit = { point_id: 1, enumData: [{ key: '0', value: '10' }] }
+    const aEdit = { point_id: 5, enumData: [] }
+    const { result, wrapper, scope } = await mountHost({
+      tabOverrides: {
+        measurementRouting: { getEnumDataEdits: () => [mEdit] },
+        actionRouting: { getEnumDataEdits: () => [aEdit] },
+      },
+    })
+    result.viewModeSwitch.value = true
+    result.instanceId.value = 7
+    result.isEditing.value = true
+
+    await result.handleSubmit()
+
+    expect(updateInstanceRoutingMock).toHaveBeenCalledExactlyOnceWith(7, {
+      enumData: [{ ...mEdit, point_type: 'M' }, { ...aEdit, point_type: 'A' }],
+    })
+    expect(updateMeasurementEnumDataMock).not.toHaveBeenCalled()
+    expect(updateActionEnumDataMock).not.toHaveBeenCalled()
+    expect(getInstancePointsMock).toHaveBeenCalledWith(7)
+    expect(result.isEditing.value).toBe(false)
+
+    destroyComposableMount(wrapper, scope)
+  })
+
+  it('keeps drafts and reports fields on 422, then retries both changes together', async () => {
+    const fieldErrors = {
+      'A.1.routing': ['Invalid channel point'],
+      'A.1.enumData.1': ['Control point only accepts 0 or 1'],
+    }
+    updateInstanceRoutingMock.mockRejectedValueOnce({
+      response: {
+        status: 422,
+        data: { success: false, error: {
+          code: 422,
+          message: 'Routing or enum validation failed',
+          field_errors: fieldErrors,
+        } },
+      },
+    }).mockResolvedValueOnce({ success: true })
+    const applyServerErrors = vi.fn((errors) => Object.keys(errors).length > 0)
+    const edit = { point_id: 1, enumData: [{ key: '1', value: '22' }] }
+    const mapping = {
+      point_id: 1,
+      routing: { channel_id: 2, channel_type: 'A', channel_point_id: 8, enabled: true },
+    }
+    const { result, wrapper, scope } = await mountHost({
+      tabOverrides: {
+        actionRouting: {
+          getEnumDataEdits: () => [edit],
+          getEditedData: () => [mapping],
+          applyServerErrors,
+        },
+      },
+    })
+    result.viewModeSwitch.value = true
+    result.instanceId.value = 7
+    result.isEditing.value = true
+
+    const submit = result.handleSubmit()
+    expect(result.submitLoading.value).toBe(true)
+    await result.handleSubmit()
+    await submit
+
+    const payload = {
+      routing: [{ point_id: 1, point_type: 'A', channel_id: 2, four_remote: 'A', channel_point_id: 8, enabled: true }],
+      enumData: [{ ...edit, point_type: 'A' }],
+    }
+    expect(updateInstanceRoutingMock).toHaveBeenCalledExactlyOnceWith(7, payload)
+    expect(result.submitLoading.value).toBe(false)
+    expect(result.isEditing.value).toBe(true)
+    expect(result.activeTab.value).toBe('action')
+    expect(applyServerErrors).toHaveBeenLastCalledWith(fieldErrors)
+    expect(elMessage.error).toHaveBeenCalledExactlyOnceWith('Routing or enum validation failed')
+    expect(getInstancePointsMock).not.toHaveBeenCalled()
+
+    getInstancePointsMock.mockImplementationOnce(async () => {
+      expect(result.isEditing.value).toBe(true)
+      return { success: true, data: sampleInstancePoints }
+    })
+    await result.handleSubmit()
+
+    expect(updateInstanceRoutingMock).toHaveBeenNthCalledWith(2, 7, payload)
+    expect(getInstancePointsMock).toHaveBeenCalledExactlyOnceWith(7)
+    expect(result.isEditing.value).toBe(false)
+    expect(result.submitLoading.value).toBe(false)
 
     destroyComposableMount(wrapper, scope)
   })
@@ -267,7 +376,7 @@ describe('useDevicePointsTablesHost', () => {
     expect(result.isEditing.value).toBe(false)
     expect(result.isPublish.value).toBe(false)
     expect(result.viewModeSwitch.value).toBe(false)
-    expect(result.activeTab.value).toBe('property')
+    expect(result.activeTab.value).toBe('measurement')
 
     destroyComposableMount(wrapper, scope)
   })

@@ -26,7 +26,7 @@
   &.el-button--default,
   &.el-button-default {
     --el-button-hover-text-color: var(--vt-text-primary);
-    --el-button-hover-bg-color: var(--vt-color-hover);
+    --el-button-hover-bg-color: var(--vt-bg-hover);
     --el-button-hover-border-color: var(--vt-border-color);
     --el-button-active-text-color: var(--vt-text-primary);
     --el-button-active-bg-color: var(--vt-bg-hover);
@@ -118,10 +118,10 @@
   }
 
   // ---- Sibling ----
-  &+& {
+  & + & {
     margin-left: var(--vt-space-3);
   }
-  img{
+  img {
     margin-right: 8px !important;
   }
   // ---- Modifier: type ----
@@ -200,7 +200,7 @@
     border: none;
 
     &:hover:not(.is-disabled) {
-      background: var(--vt-color-hover);
+      background: var(--vt-bg-hover);
       color: var(--vt-text-primary);
     }
 
@@ -218,7 +218,7 @@
     &:hover {
       background: var(--vt-color-info-hover);
       box-shadow: 0 4px 12px rgba(24, 144, 255, 0.4);
-      transform: translateY(-0.100px);
+      transform: translateY(-0.1px);
     }
 
     &:active {
@@ -230,8 +230,8 @@
 
   // ---- State: is-* ----
   &.is-text {
-    background: #F7F8FA;
-    color: #272E3B;
+    background: var(--vt-bg-elevated);
+    color: var(--vt-text-regular);
 
     &:hover {
       background: var(--vt-bg-hover);
@@ -244,13 +244,27 @@
 
   &.is-link {
     padding: 5px 8px;
-    background: #ffffff;
+    background: transparent;
     border: none;
+    color: var(--vt-accent-text);
     text-decoration: underline;
 
-    &:hover,
+    &:hover {
+      background: var(--vt-bg-hover);
+      color: var(--vt-accent-text);
+    }
+
     &:active {
-      background: #ffffff;
+      background: var(--vt-bg-elevated);
+      color: var(--vt-text-primary);
+    }
+
+    &.el-button--danger {
+      color: var(--vt-color-danger-active);
+    }
+
+    &.is-disabled {
+      color: var(--vt-text-disabled);
     }
   }
 
@@ -304,7 +318,7 @@
 // el-button-group
 // ==============================
 .el-button-group.el-button-group {
-  .el-button.el-button+.el-button.el-button {
+  .el-button.el-button + .el-button.el-button {
     margin-left: 0;
   }
 
@@ -330,4 +344,3 @@
   //   font-size: var(--vt-font-size-base);
   // }
 }
-

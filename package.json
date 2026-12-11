@@ -17,8 +17,10 @@
     "test:coverage": "vitest run --coverage",
     "type-check": "vue-tsc --build",
     "type-check:only": "vue-tsc --noEmit",
-    "lint": "eslint . --fix",
-    "format": "prettier --write src/"
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write src/",
+    "format:check": "prettier --check src/"
   },
   "dependencies": {
     "@dagrejs/dagre": "^1.1.5",

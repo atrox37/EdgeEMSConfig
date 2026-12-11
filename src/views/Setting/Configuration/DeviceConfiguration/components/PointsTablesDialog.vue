@@ -22,7 +22,7 @@
               </div>
             </div>
             <div class="config-section__tabs-wrapper">
-              <LoadingBg :loading="globalStore.loading">
+              <LoadingBg :loading="pointsLoading || submitLoading">
                 <DevicePointsTablesTabs
                   ref="deviceTabsRef"
                   v-model:active-tab="activeTab"
@@ -32,7 +32,6 @@
                   :edit-filters="editFilters"
                   :is-editing="isEditing"
                   :is-publish="isPublish"
-                  :property-rows="propertyRows"
                   :measurement-rows="measurementRows"
                   :action-rows="actionRows"
                   :original-points-data="originalPointsData"
@@ -55,7 +54,7 @@
 
     <template #dialog-footer>
       <div class="dc-points-dialog__toolbar">
-        <el-button v-if="!isPublish" @click="handleCancel">
+        <el-button v-if="!isPublish" :disabled="submitLoading" @click="handleCancel">
           {{ isEditing ? 'Cancel Edit' : 'Cancel' }}
         </el-button>
         <el-button
@@ -69,7 +68,7 @@
           Submit
         </el-button>
         <el-button
-          v-if="!isEditing && isPublish && (activeTab === 'action' || activeTab === 'measurement')"
+          v-if="!isEditing && isPublish"
           type="primary"
           :disabled="!publishDirty"
           :loading="publishLoading"
@@ -87,7 +86,6 @@ import { ref, watch } from 'vue'
 import FormDialog from '@/components/dialog/FormDialog.vue'
 import LoadingBg from '@/components/common/LoadingBg.vue'
 import DevicePointsTablesTabs from './DevicePointsTablesTabs.vue'
-import { useGlobalStore } from '@/stores/global'
 import { useDevicePointsTablesHost } from '@/composables/useDevicePointsTablesHost'
 
 withDefaults(
@@ -101,7 +99,6 @@ withDefaults(
   },
 )
 
-const globalStore = useGlobalStore()
 const dialogRef = ref<InstanceType<typeof FormDialog>>()
 const deviceTabsRef = ref<InstanceType<typeof DevicePointsTablesTabs>>()
 const submitLoading = ref(false)
@@ -125,8 +122,8 @@ const {
   activeTab,
   measurementRows,
   actionRows,
-  propertyRows,
   originalPointsData,
+  pointsLoading,
   channelsForRouting,
   handleTabChange,
   getHasChanges,

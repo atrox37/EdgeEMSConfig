@@ -16,7 +16,12 @@ vi.mock('@/utils/request', () => ({
 
 describe('System API', () => {
   it('should get MQTT config', async () => {
-    const mockData = { code: 200, message: 'success', data: { mqtt_connection: { broker: {} } }, success: true }
+    const mockData = {
+      code: 200,
+      message: 'success',
+      data: { mqtt_connection: { broker: {} } },
+      success: true,
+    }
     const { Request } = await import('@/utils/request')
     vi.mocked(Request.get).mockResolvedValue(mockData)
 
@@ -37,7 +42,12 @@ describe('System API', () => {
   })
 
   it('should disconnect MQTT', async () => {
-    const mockData = { code: 200, message: 'success', data: { status: 'disconnected' }, success: true }
+    const mockData = {
+      code: 200,
+      message: 'success',
+      data: { status: 'disconnected' },
+      success: true,
+    }
     const { Request } = await import('@/utils/request')
     vi.mocked(Request.post).mockResolvedValue(mockData)
 
@@ -66,4 +76,3 @@ describe('System API', () => {
     expect(Request.get).toHaveBeenCalledWith('/netApi/mqtt/status')
   })
 })
-

@@ -132,12 +132,7 @@
             class="field-grid__control"
             placeholder="Operator"
           >
-            <el-option
-              v-for="op in arithmeticOperatorOptions"
-              :key="op"
-              :label="op"
-              :value="op"
-            />
+            <el-option v-for="op in arithmeticOperatorOptions" :key="op" :label="op" :value="op" />
           </el-select>
           <el-select
             v-model="variable.formula[2]"
@@ -163,7 +158,10 @@
           </el-select>
           <span class="field-grid__action-spacer" aria-hidden="true" />
 
-          <template v-for="pairIdx in getCombinedExtraPairCount(variable)" :key="`pair-${idx}-${pairIdx}`">
+          <template
+            v-for="pairIdx in getCombinedExtraPairCount(variable)"
+            :key="`pair-${idx}-${pairIdx}`"
+          >
             <span class="variable-card__tree-cell" aria-hidden="true" />
             <el-select
               v-model="variable.formula[3 + (pairIdx - 1) * 2]"
@@ -189,12 +187,7 @@
               reserve-keyword
               @change="
                 (val: unknown) =>
-                  emit(
-                    'combined-extra-operand-change',
-                    variable,
-                    3 + (pairIdx - 1) * 2 + 1,
-                    val,
-                  )
+                  emit('combined-extra-operand-change', variable, 3 + (pairIdx - 1) * 2 + 1, val)
               "
             >
               <el-option
@@ -240,7 +233,9 @@ const props = defineProps<{
   instanceOptions: Array<{ label: string; value: number | string }>
   arithmeticOperatorOptions: string[]
   getVarPointOptions: (index: number) => Array<{ label: string; value: number | string }>
-  getVariableOptionsExcluding: (index: number) => Array<{ label: string; value: string | number; tooltip?: string }>
+  getVariableOptionsExcluding: (
+    index: number,
+  ) => Array<{ label: string; value: string | number; tooltip?: string }>
   getCombinedExtraPairCount: (variable: any) => number
 }>()
 
@@ -263,4 +258,3 @@ const expandCollapsed = () => {
   emit('expand')
 }
 </script>
-

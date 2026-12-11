@@ -1,8 +1,8 @@
 import type { Connection, Edge as FlowEdge, Node as FlowNode } from '@vue-flow/core'
 import type {
-  ProductListItem,
   ProductTopologyConnectionRule,
 } from '@/types/deviceConfiguration'
+import { getCatalogProductDisplayName, type ProductCatalogLookup } from '@/constants/deviceProducts'
 import type { TopologyHandleSide } from '@/types/visualModeling'
 
 export interface ProductConnectionRuleState {
@@ -14,47 +14,38 @@ export interface ProductConnectionRuleState {
   count: number
 }
 
-let topologyProductsByName = new Map<string, ProductListItem>()
-
-/** Refreshes all topology rules from the products API response. */
-export function setModelFlowProductRules(products?: ProductListItem[] | null) {
-  topologyProductsByName = new Map(
-    (products ?? [])
-      .filter((product) => !!product.topology)
-      .map((product) => [product.product_name, product]),
-  )
-}
-
 function getConnectionRule(
+  products: ProductCatalogLookup,
   productName: string,
   peerProductName: string,
 ): ProductTopologyConnectionRule | undefined {
-  return topologyProductsByName
+  return products
     .get(productName)
     ?.topology
     ?.connections
     ?.find((rule) => rule.products.includes(peerProductName))
 }
 
-function isProductPairAllowed(productA: string, productB: string): boolean {
+function isProductPairAllowed(products: ProductCatalogLookup, productA: string, productB: string): boolean {
   if (productA === productB) return false
-  return !!getConnectionRule(productA, productB) && !!getConnectionRule(productB, productA)
+  return !!getConnectionRule(products, productA, productB) && !!getConnectionRule(products, productB, productA)
 }
 
 export function getNodeProductName(node?: FlowNode | null): string | undefined {
   return (node?.data as { productName?: string } | undefined)?.productName
 }
 
-export function canConnectNodes(source?: FlowNode | null, target?: FlowNode | null): boolean {
+export function canConnectNodes(products: ProductCatalogLookup, source?: FlowNode | null, target?: FlowNode | null): boolean {
   if (!source || !target || source.id === target.id) return false
   const sourceProductName = getNodeProductName(source)
   const targetProductName = getNodeProductName(target)
   return !!sourceProductName
     && !!targetProductName
-    && isProductPairAllowed(sourceProductName, targetProductName)
+    && isProductPairAllowed(products, sourceProductName, targetProductName)
 }
 
 function getConnectedPeerNodes(
+  products: ProductCatalogLookup,
   node: FlowNode,
   nodes: FlowNode[],
   edges: Array<Pick<FlowEdge, 'source' | 'target'>>,
@@ -67,18 +58,19 @@ function getConnectedPeerNodes(
   }
   return Array.from(peerIds)
     .map((id) => nodesById.get(id))
-    .filter((peer): peer is FlowNode => !!peer && canConnectNodes(node, peer))
+    .filter((peer): peer is FlowNode => !!peer && canConnectNodes(products, node, peer))
 }
 
 export function getNodeConnectionRuleStates(
+  products: ProductCatalogLookup,
   node: FlowNode,
   nodes: FlowNode[],
   edges: Array<Pick<FlowEdge, 'source' | 'target'>>,
 ): ProductConnectionRuleState[] {
   const productName = getNodeProductName(node)
   if (!productName) return []
-  const peers = getConnectedPeerNodes(node, nodes, edges)
-  return (topologyProductsByName.get(productName)?.topology?.connections ?? []).map((rule) => ({
+  const peers = getConnectedPeerNodes(products, node, nodes, edges)
+  return (products.get(productName)?.topology?.connections ?? []).map((rule) => ({
     nodeId: node.id,
     productName,
     products: [...rule.products],
@@ -92,6 +84,7 @@ export function getNodeConnectionRuleStates(
 }
 
 function getConnectionLimitHint(
+  products: ProductCatalogLookup,
   source: FlowNode,
   target: FlowNode,
   nodes: FlowNode[],
@@ -99,10 +92,12 @@ function getConnectionLimitHint(
 ): string {
   for (const [node, peer] of [[source, target], [target, source]] as const) {
     const peerProductName = getNodeProductName(peer)
-    const state = getNodeConnectionRuleStates(node, nodes, edges)
+    const state = getNodeConnectionRuleStates(products, node, nodes, edges)
       .find((rule) => !!peerProductName && rule.products.includes(peerProductName))
     if (state?.max != null && state.count >= state.max) {
-      return `${state.productName} allows at most ${state.max} connection(s) across ${state.products.join(', ')}`
+      const name = getCatalogProductDisplayName(products, state.productName)
+      const peers = state.products.map((product) => getCatalogProductDisplayName(products, product))
+      return `${name} allows at most ${state.max} connection(s) across ${peers.join(', ')}`
     }
   }
   return ''
@@ -156,11 +151,11 @@ function normalizeHandleId(handle: string | null | undefined, kind: 'source' | '
 }
 
 /** Keeps the drag order because topology edges are currently undirected. */
-export function resolveConnectionEndpoints(connection: Connection, nodes: FlowNode[]) {
+export function resolveConnectionEndpoints(products: ProductCatalogLookup, connection: Connection, nodes: FlowNode[]) {
   if (!connection.source || !connection.target) return null
   const source = nodes.find((node) => node.id === connection.source)
   const target = nodes.find((node) => node.id === connection.target)
-  if (!canConnectNodes(source, target)) return null
+  if (!canConnectNodes(products, source, target)) return null
   return {
     source: source!,
     target: target!,
@@ -182,27 +177,29 @@ export function correctEdgeDirection<T extends {
 }
 
 export function canPreviewNodePair(
+  products: ProductCatalogLookup,
   source: FlowNode | null | undefined,
   target: FlowNode | null | undefined,
   nodes: FlowNode[],
   edges: Array<Pick<FlowEdge, 'source' | 'target'>> = [],
 ): boolean {
   if (!source || !target || source.id === target.id) return false
-  return canConnectNodes(source, target)
+  return canConnectNodes(products, source, target)
     && !hasEdgeBetweenNodesEitherDirection(edges, source.id, target.id)
-    && !getConnectionLimitHint(source, target, nodes, edges)
+    && !getConnectionLimitHint(products, source, target, nodes, edges)
 }
 
 export function getConnectionRuleHint(
+  products: ProductCatalogLookup,
   source?: FlowNode | null,
   target?: FlowNode | null,
   edges: Array<Pick<FlowEdge, 'source' | 'target'>> = [],
   nodes: FlowNode[] = [],
 ): string {
   if (!source || !target) return 'Invalid connection'
-  if (!canConnectNodes(source, target)) return 'Both products must allow this connection in their topology configuration'
+  if (!canConnectNodes(products, source, target)) return 'Both products must allow this connection in their topology configuration'
   if (hasEdgeBetweenNodesEitherDirection(edges, source.id, target.id)) return 'An edge already exists between these two nodes'
-  const limitHint = getConnectionLimitHint(source, target, nodes, edges)
+  const limitHint = getConnectionLimitHint(products, source, target, nodes, edges)
   if (limitHint) return limitHint
   return ''
 }

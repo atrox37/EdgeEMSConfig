@@ -67,7 +67,7 @@ export function parseDeviceRoutingCsv(content: string): DeviceRoutingCsvParseRes
   let invalidRows = 0
   rows.forEach((row) => {
     const pid = Number((row as any).point_id) || 0
-    let channel_id = (row as any).channel_id ? Number((row as any).channel_id) : undefined
+    const channel_id = (row as any).channel_id ? Number((row as any).channel_id) : undefined
     const channel_type = String((row as any).channel_point_type || '')
     const channel_point_id = (row as any).channel_point_id
       ? Number((row as any).channel_point_id)

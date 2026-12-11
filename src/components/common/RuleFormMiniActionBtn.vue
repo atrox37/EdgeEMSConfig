@@ -2,10 +2,7 @@
   <button
     type="button"
     class="rule-form-mini-action"
-    :class="[
-      `rule-form-mini-action--${kind}`,
-      `rule-form-mini-action--${size}`,
-    ]"
+    :class="[`rule-form-mini-action--${kind}`, `rule-form-mini-action--${size}`]"
     :title="title"
     :aria-label="title"
     @click.stop="emit('click')"
@@ -76,7 +73,7 @@ const iconSrc = computed(() => (props.kind === 'add' ? topologyAddIcon : topolog
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--vt-bg-elevated);
   box-shadow: 0 1px 3px rgba(15, 31, 61, 0.12);
 }
 

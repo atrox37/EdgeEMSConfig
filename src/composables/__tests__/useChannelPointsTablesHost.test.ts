@@ -7,18 +7,23 @@ import {
 } from '@/composables/useChannelPointsTablesHost'
 import { destroyComposableMount, mountComposable } from './composableTestUtils'
 
-const { confirmMock, elMessage, getPointsTablesMock, postPointsBatchMock, batchUpdateMappingPointMock } =
-  vi.hoisted(() => ({
-    confirmMock: vi.fn(),
-    elMessage: {
-      info: vi.fn(),
-      success: vi.fn(),
-      error: vi.fn(),
-    },
-    getPointsTablesMock: vi.fn(),
-    postPointsBatchMock: vi.fn(),
-    batchUpdateMappingPointMock: vi.fn(),
-  }))
+const {
+  confirmMock,
+  elMessage,
+  getPointsTablesMock,
+  postPointsBatchMock,
+  batchUpdateMappingPointMock,
+} = vi.hoisted(() => ({
+  confirmMock: vi.fn(),
+  elMessage: {
+    info: vi.fn(),
+    success: vi.fn(),
+    error: vi.fn(),
+  },
+  getPointsTablesMock: vi.fn(),
+  postPointsBatchMock: vi.fn(),
+  batchUpdateMappingPointMock: vi.fn(),
+}))
 
 vi.mock('element-plus', () => ({
   ElMessage: elMessage,
@@ -56,7 +61,9 @@ function createTabInstance(overrides: Record<string, unknown> = {}) {
   }
 }
 
-function createChannelTabsRef(tabOverrides: Partial<Record<ChannelTabName, Record<string, unknown>>> = {}) {
+function createChannelTabsRef(
+  tabOverrides: Partial<Record<ChannelTabName, Record<string, unknown>>> = {},
+) {
   const instances = Object.fromEntries(
     CHANNEL_TAB_NAMES.map((tab) => [tab, createTabInstance(tabOverrides[tab])]),
   ) as Record<ChannelTabName, ReturnType<typeof createTabInstance>>
@@ -79,10 +86,12 @@ const samplePointsData = {
   adjustment: [],
 }
 
-async function mountHost(options: {
-  restorePointsOnCancelEdit?: boolean
-  tabOverrides?: Partial<Record<ChannelTabName, Record<string, unknown>>>
-} = {}) {
+async function mountHost(
+  options: {
+    restorePointsOnCancelEdit?: boolean
+    tabOverrides?: Partial<Record<ChannelTabName, Record<string, unknown>>>
+  } = {},
+) {
   const channelTabsRef = createChannelTabsRef(options.tabOverrides)
   const mounted = await mountComposable(() =>
     useChannelPointsTablesHost({
@@ -133,7 +142,8 @@ describe('useChannelPointsTablesHost', () => {
       control: [],
       adjustment: [],
     } as unknown as typeof result.pointsData.value
-    result.originalPointsData.value = samplePointsData as unknown as typeof result.originalPointsData.value
+    result.originalPointsData.value =
+      samplePointsData as unknown as typeof result.originalPointsData.value
     result.isEditing.value = true
 
     result.performDiscardEdit()
@@ -154,7 +164,8 @@ describe('useChannelPointsTablesHost', () => {
     } as unknown as typeof result.pointsData.value
 
     result.pointsData.value = edited
-    result.originalPointsData.value = samplePointsData as unknown as typeof result.originalPointsData.value
+    result.originalPointsData.value =
+      samplePointsData as unknown as typeof result.originalPointsData.value
     result.isEditing.value = true
 
     result.performDiscardEdit()

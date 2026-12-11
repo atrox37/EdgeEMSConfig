@@ -25,15 +25,17 @@ export function useRowStatusHelpers<T>(options: UseRowStatusHelpersOptions<T>) {
   const getFieldClass = (item: T, fieldName: string) => {
     const status = getRowStatus(item)
     if (status === 'added') return 'field-added'
-    if (status === 'modified' && getModifiedFields(item)?.includes(fieldName)) return 'field-modified'
+    if (status === 'modified' && getModifiedFields(item)?.includes(fieldName))
+      return 'field-modified'
     if (status === 'deleted') return 'field-deleted'
     return ''
   }
 
   const hasChanges = () => {
     const list = options.listRef.value || []
-    return list.some((p: any) =>
-      p && (p.rowStatus === 'modified' || p.rowStatus === 'added' || p.rowStatus === 'deleted'),
+    return list.some(
+      (p: any) =>
+        p && (p.rowStatus === 'modified' || p.rowStatus === 'added' || p.rowStatus === 'deleted'),
     )
   }
 

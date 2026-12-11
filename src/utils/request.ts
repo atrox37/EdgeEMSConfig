@@ -14,8 +14,13 @@ import type { ApiConfig } from '@/utils/apiConfig'
 import { saveBytesWithPreferredPath } from '@/utils/downloadSave'
 import { goToLogin } from '@/utils/navigation'
 
-// 存储所有pending的请求（使用 ref 包装 Map 以确保响应式）
-const pendingRequests = ref(new Map<string, AbortController>())
+// 存储所有 pending 请求，按「请求实例 id」登记。
+// 旧实现按 URL+body 的 key 登记：同 key 并发时后到者会覆盖先到者，先到者完成/取消时
+// 又按同一 key 删除，把后到者的记录一并删掉，导致 globalStore.loading 与实际在途请求不一致。
+const pendingRequests = ref(new Map<number, PendingRequestEntry>())
+// key → 最新的请求实例 id，仅用于「同 key 只看最后一次」的去抖定位
+const latestRequestIdByKey = new Map<string, number>()
+let requestSeq = 0
 
 const isConfigOperationBusy = () => !!getActivePinia() && useConfigOperationStore().busy
 const isConfigRequestStale = (config?: RequestConfig) => config?._configOperationGeneration !== undefined
@@ -77,6 +82,7 @@ const normalizeForKey = (value: any): any => {
 const buildRequestKey = (config: any): string => {
   const method = (config?.method || 'get').toLowerCase()
   const url = config?.url || ''
+  if (url === '/api/v1/cloud-link/activate') return `${method}-${url}`
   // GET/DELETE 使用 params，其它使用 data
   const source = method === 'get' || method === 'delete' ? config?.params : config?.data
   const normalized = normalizeForKey(source)
@@ -98,6 +104,12 @@ export interface ApiResponse<T = any> {
   [key: string]: any
 }
 
+interface PendingRequestEntry {
+  controller: AbortController
+  /** 去重 key，仅用于清理 latestRequestIdByKey，不参与 pending 删除 */
+  key: string
+}
+
 // 定义请求配置的扩展接口
 export interface RequestConfig {
   url?: string
@@ -113,10 +125,14 @@ export interface RequestConfig {
   showSuccessMessage?: boolean // 是否显示成功消息，默认false
   skipGlobalLoading?: boolean // 是否跳过全局loading，默认false
   requireConfigSuccess?: boolean // Configuration mutations require HTTP 200 + success === true; never replay automatically.
+  requireSuccess200?: boolean // Require HTTP 200 + success === true and bound the full response wait.
   _configOperationGeneration?: number
   _isRefreshTokenRequest?: boolean // 是否为刷新token请求（内部使用，避免重复刷新）
   _retry?: boolean
+  /** 去重 key（同 key 只保留最后一次请求），内部使用 */
   _requestKey?: string
+  /** 本次请求在 pendingRequests 中的唯一实例 id，内部使用 */
+  _requestId?: number
   _abortController?: AbortController
   signal?: AbortSignal
   onUploadProgress?: (event: { loaded?: number; total?: number; percent?: number }) => void
@@ -384,8 +400,8 @@ const service = {
     }
 
     try {
-      const response = await (mergedConfig.requireConfigSuccess
-        ? performConfigRequest(mergedConfig)
+      const response = await (mergedConfig.requireConfigSuccess || mergedConfig.requireSuccess200
+        ? performRequestWithDeadline(mergedConfig)
         : performRequest(mergedConfig))
       if (this.interceptors.response.onFulfilled) {
         return this.interceptors.response.onFulfilled(response)
@@ -419,18 +435,20 @@ const isInvalidArrayLengthError = (err: any) =>
   err?.message === 'Invalid array length' || String(err?.message || '').includes('Invalid array length')
 
 // connectTimeout alone does not bound the time spent waiting for a final body.
-const performConfigRequest = async (config: RequestConfig): Promise<HttpResponse> => {
+const performRequestWithDeadline = async (config: RequestConfig): Promise<HttpResponse> => {
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
     return await Promise.race([
       performRequest(config),
       new Promise<never>((_resolve, reject) => {
         timer = setTimeout(() => {
-          const error = Object.assign(new Error('Configuration request timed out'), {
+          const error = Object.assign(new Error(
+            config.requireConfigSuccess ? 'Configuration request timed out' : 'Request timed out',
+          ), {
             code: 'ECONNABORTED', config,
           })
           reject(error)
-          config._abortController?.abort('configuration request timeout')
+          config._abortController?.abort(config.requireConfigSuccess ? 'configuration request timeout' : 'request timeout')
         }, config.timeout ?? 180_000)
       }),
     ])
@@ -695,6 +713,7 @@ const requestInterceptor = (config: any) => {
   // 注意：这里使用处理后的 URL 进行比较
   if (
     config.method?.toLowerCase() === 'get' &&
+    processedUrl !== '/api/v1/cloud-link' &&
     processedUrl !== '/api/instances/search' &&
     processedUrl !== '/api/channels/search'
   ) {
@@ -714,23 +733,31 @@ const requestInterceptor = (config: any) => {
 
   // 如果存在相同的pending请求，取消它（但需要检查是否跳过全局loading）
   // 这是“同 key 仅保留最后一次请求”的去抖策略，避免重复点击触发并发请求。
-  if (!skipGlobalLoading && pendingRequests.value.has(requestKey)) {
-    const cancelController = pendingRequests.value.get(requestKey)
-    cancelController?.abort('request canceled')
-    pendingRequests.value.delete(requestKey)
-    updateGlobalLoading()
+  if (!skipGlobalLoading) {
+    const staleId = latestRequestIdByKey.get(requestKey)
+    if (staleId !== undefined) {
+      const stale = pendingRequests.value.get(staleId)
+      if (stale) {
+        stale.controller.abort('request canceled')
+        pendingRequests.value.delete(staleId)
+        updateGlobalLoading()
+      }
+    }
   }
 
   // 创建新的 AbortController
   const abortController = new AbortController()
   config.signal = abortController.signal
   config._abortController = abortController
-  // 将 requestKey 保存到 config 中，以便在错误处理时能够清除
+  // 记录 key（去抖定位）与实例 id（pending 清理），二者职责不同，不能混用
   config._requestKey = requestKey
+  const requestId = ++requestSeq
+  config._requestId = requestId
 
   // 如果配置了 skipGlobalLoading，则不添加到 pendingRequests
   if (!skipGlobalLoading) {
-    pendingRequests.value.set(requestKey, abortController)
+    pendingRequests.value.set(requestId, { controller: abortController, key: requestKey })
+    latestRequestIdByKey.set(requestKey, requestId)
     updateGlobalLoading()
   }
 
@@ -752,22 +779,46 @@ const requestInterceptor = (config: any) => {
     }
   }
 
-  console.log(`[请求] ${config.method?.toUpperCase()} ${config.url}`, config)
+  const requestLabel = `[请求] ${config.method?.toUpperCase()} ${config.url}`
+  if (isSensitiveRequest(config)) console.log(requestLabel)
+  else console.log(requestLabel, config)
   return config
+}
+
+function isAuthRequest(config?: RequestConfig) {
+  return config?.url?.includes('/api/v1/auth/') === true
+}
+
+/**
+ * 从 pendingRequests 中移除指定请求。
+ *
+ * 只按「请求实例 id」删除自己的记录；key 索引只在仍指向自己时才清理，
+ * 这样同 key 的后来者不会被前一个请求的完成/取消误删。
+ */
+const removePendingRequest = (config?: RequestConfig) => {
+  const requestId = config?._requestId
+  if (requestId === undefined) return
+
+  const entry = pendingRequests.value.get(requestId)
+  pendingRequests.value.delete(requestId)
+  if (entry && latestRequestIdByKey.get(entry.key) === requestId) {
+    latestRequestIdByKey.delete(entry.key)
+  }
+  updateGlobalLoading()
+}
+
+// Do not log credentials or request headers for auth and activation requests.
+function isSensitiveRequest(config?: RequestConfig) {
+  return isAuthRequest(config) || config?.url === '/api/v1/cloud-link'
+    || config?.url === '/api/v1/cloud-link/activate'
 }
 
 const requestErrorInterceptor = (error: any) => {
   if (isRequestCanceled(error)) return Promise.reject(error)
-  console.error('[请求错误]', error)
-  // 如果错误对象有 config，尝试清除 pendingRequests
-  const requestErrorConfig = error.config as any
-  if (error.config?._requestKey && !requestErrorConfig?.skipGlobalLoading) {
-    const requestKey = error.config._requestKey
-    if (pendingRequests.value.has(requestKey)) {
-      pendingRequests.value.delete(requestKey)
-      updateGlobalLoading()
-    }
-  }
+  if (isSensitiveRequest(error.config)) console.error('[请求错误]', error.config.url)
+  else console.error('[请求错误]', error)
+  // 如果错误对象有 config，清除该请求自己的 pending 记录
+  removePendingRequest(error.config as RequestConfig | undefined)
   ElMessage.error('Request configuration error')
   return Promise.reject(error)
 }
@@ -805,29 +856,24 @@ const createResponseInterceptor = (
 ): [(response: any) => any, (error: any) => any] => {
   // 响应成功时的处理
   const responseSuccessHandler = (response: any) => {
-    // 请求完成后，从pendingRequests中移除
-    // 优先使用 config._requestKey，如果没有则使用 buildRequestKey 生成
-    const requestKey = response.config?._requestKey || buildRequestKey(response.config)
-    const responseConfig = response.config as any
-    // 如果配置了 skipGlobalLoading，则不需要从 pendingRequests 中移除
-    if (!responseConfig?.skipGlobalLoading && requestKey && pendingRequests.value.has(requestKey)) {
-      pendingRequests.value.delete(requestKey)
-      updateGlobalLoading()
-    }
+    // 请求完成后，按实例 id 移除自己的 pending 记录
+    removePendingRequest(response.config as RequestConfig | undefined)
 
     const { data } = response
     const customConfig = response.config as any
     if (!customConfig.requireConfigSuccess && (isConfigOperationBusy() || isConfigRequestStale(response.config))) {
       return Promise.reject(operationCanceledError(response.config))
     }
-    if (customConfig.requireConfigSuccess) {
+    if (customConfig.requireConfigSuccess || customConfig.requireSuccess200) {
       if (response.status === 200 && data?.success === true) return response
       return Promise.reject(Object.assign(new Error(extractServerMessage(data) || 'Final configuration result not confirmed'), {
         response, config: response.config, request: response.request,
       }))
     }
     // 开发模式下分组输出请求/响应，便于在 DevTools Console 中查看
-    if (import.meta.env.DEV) {
+    if (isAuthRequest(response.config)) {
+      console.log(`[认证响应] ${response.config.method?.toUpperCase()} ${response.config.url}`, response.status)
+    } else if (import.meta.env.DEV) {
       const label = `${response.config.method?.toUpperCase()} ${response.config.url}`
       console.groupCollapsed(`[HTTP 响应] ${label}`)
       console.log('URL:', response.url)
@@ -886,38 +932,20 @@ const createResponseInterceptor = (
 
   // 响应失败时的处理
   const responseErrorHandler = async (error: any) => {
-    // 如果是取消请求的错误，尝试清除 pendingRequests
+    // 无论取消还是失败，都按实例 id 移除该请求自己的 pending 记录
+    removePendingRequest(error?.config as RequestConfig | undefined)
+
     if (isRequestCanceled(error)) {
-      console.log(`${logPrefix}[请求已取消] ${error.message}`)
-      // 尝试从 error.config 中获取 requestKey（Cancel 错误可能没有 config）
-      const cancelError = error as any
-      if (cancelError.config) {
-        const requestKey = cancelError.config._requestKey || buildRequestKey(cancelError.config)
-        const cancelConfig = cancelError.config as any
-        // 如果配置了 skipGlobalLoading，则不需要从 pendingRequests 中移除
-        if (
-          !cancelConfig?.skipGlobalLoading &&
-          requestKey &&
-          pendingRequests.value.has(requestKey)
-        ) {
-          pendingRequests.value.delete(requestKey)
-          updateGlobalLoading()
-        }
-      }
+      console.log(
+        `${logPrefix}[请求已取消] ${isSensitiveRequest(error.config) ? error.config?.url : error.message}`,
+      )
       return Promise.reject(error)
     }
-
-    // 请求完成后，从pendingRequests中移除
-    // 优先使用 config._requestKey，如果没有则使用 buildRequestKey 生成
-    const requestKey =
-      error.config?._requestKey || (error.config ? buildRequestKey(error.config) : null)
-    const errorConfig = error.config as any
-    // 如果配置了 skipGlobalLoading，则不需要从 pendingRequests 中移除
-    if (!errorConfig?.skipGlobalLoading && requestKey && pendingRequests.value.has(requestKey)) {
-      pendingRequests.value.delete(requestKey)
-      updateGlobalLoading()
+    if (isSensitiveRequest(error.config)) {
+      console.error(`${logPrefix}[响应错误]`, error.config.url, error.response?.status)
+    } else {
+      console.error(`${logPrefix}[响应错误]`, error)
     }
-    console.error(`${logPrefix}[响应错误]`, error)
 
     const originalRequest = error.config
     const requestConfig = originalRequest as any
@@ -1185,20 +1213,23 @@ class Request {
 
 // 取消所有pending请求的方法
 export const cancelAllPendingRequests = () => {
-  pendingRequests.value.forEach((cancelController) => {
-    cancelController.abort('request canceled')
+  pendingRequests.value.forEach((entry) => {
+    entry.controller.abort('request canceled')
   })
   pendingRequests.value.clear()
+  latestRequestIdByKey.clear()
   updateGlobalLoading()
 }
 
 // 取消指定 URL 的 pending 请求（按 method 前缀匹配）
 export const cancelPendingRequestsByUrl = (url: string, method: string = 'post') => {
   const prefix = `${method.toLowerCase()}-${url}-`
-  pendingRequests.value.forEach((cancelController, key: string) => {
-    if (key.startsWith(prefix)) {
-      cancelController.abort('request canceled')
-      pendingRequests.value.delete(key)
+  pendingRequests.value.forEach((entry, requestId: number) => {
+    if (!entry.key.startsWith(prefix)) return
+    entry.controller.abort('request canceled')
+    pendingRequests.value.delete(requestId)
+    if (latestRequestIdByKey.get(entry.key) === requestId) {
+      latestRequestIdByKey.delete(entry.key)
     }
   })
   updateGlobalLoading()

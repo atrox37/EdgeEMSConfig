@@ -1,0 +1,101 @@
+@use './_table-row.scss' as table-row;
+
+// ============================================
+// Element Plus: Table V2 (el-table-v2)
+// ============================================
+
+// --- Base ---
+.el-table-v2 {
+  background-color: transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  // --- Header ---
+  .el-table-v2__header {
+    background: var(--vt-bg-glass);
+
+    .el-table-v2__header-row {
+      height: var(--vt-table-row-height);
+      background: transparent;
+    }
+
+    .el-table-v2__header-cell {
+      @include table-row.vt-table-cell-shell;
+      padding-left: var(--vt-table-cell-padding-x);
+      padding-right: var(--vt-table-cell-padding-x);
+      color: var(--vt-white-60);
+      font-weight: 400;
+      background: transparent;
+
+      &.is-fixed-right,
+      &.is-fixed-left {
+        background-color: var(--vt-table-fixed-bg);
+      }
+    }
+  }
+
+  // --- Body ---
+  .el-table-v2__body {
+    background: transparent;
+  }
+
+  // --- Row ---
+  .el-table-v2__row {
+    height: var(--vt-table-row-height);
+    transition:
+      background 0.2s,
+      box-shadow 0.2s,
+      color 0.2s;
+
+    &:hover {
+      background: var(--vt-table-row-hover-bg);
+    }
+  }
+
+  // --- Cell ---
+  .el-table-v2__cell {
+    @include table-row.vt-table-cell-shell;
+    padding-left: var(--vt-table-cell-padding-x);
+    padding-right: var(--vt-table-cell-padding-x);
+    color: var(--vt-text-primary);
+    background: transparent;
+
+    &.is-fixed-right,
+    &.is-fixed-left {
+      background-color: var(--vt-table-fixed-bg);
+    }
+  }
+
+  // --- Empty ---
+  .el-table-v2__empty {
+    background: transparent;
+
+    .el-table-v2__empty-text {
+      color: var(--vt-text-empty);
+      font-size: 14px;
+    }
+  }
+}
+
+// --- Transparent helpers ---
+.el-table-v2__main,
+.el-table-v2__header,
+.el-table-v2__body,
+.el-table-v2__row,
+.el-table-v2__header-row,
+.el-table-v2__cell,
+.el-table-v2__header-cell {
+  background-color: transparent;
+}

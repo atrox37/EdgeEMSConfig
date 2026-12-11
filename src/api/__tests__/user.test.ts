@@ -98,6 +98,29 @@ describe('User API', () => {
     expect(Request.put).toHaveBeenCalledWith('/api/v1/auth/users/1', userData)
   })
 
+  it('requests the full user list for local pagination', async () => {
+    const { Request } = await import('@/utils/request')
+    const response = { code: 200, message: 'success', success: true, data: { list: [], total: 0 } }
+    vi.mocked(Request.get).mockResolvedValue(response)
+
+    expect(await userApi.listUsers()).toEqual(response)
+    expect(Request.get).toHaveBeenLastCalledWith('/api/v1/auth/users')
+  })
+
+  it('sends the hashed password alongside profile fields when resetting a password', async () => {
+    const { Request } = await import('@/utils/request')
+    const { default: MD5 } = await import('crypto-js/md5')
+    vi.mocked(Request.put).mockResolvedValue({ success: true, code: 200, message: '', data: null })
+
+    await userApi.updateUser(7, { role_id: 3, is_active: false, password: 'Test123' })
+
+    expect(Request.put).toHaveBeenLastCalledWith('/api/v1/auth/users/7', {
+      role_id: 3,
+      is_active: false,
+      password: MD5('Test123').toString(),
+    })
+  })
+
   it('should delete user', async () => {
     const mockData = { code: 200, message: 'success', success: true, data: null }
     const { Request } = await import('@/utils/request')

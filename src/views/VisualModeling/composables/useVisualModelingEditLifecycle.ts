@@ -6,18 +6,16 @@ import type { FitView } from '@vue-flow/core'
 import { STATION_EDITOR_ID } from '@/stores/visualModeling'
 import { alignEdgeHandlesToLayout, layoutModelGraph } from '../useModelLayout'
 import { isEmptyFlow, repairMissingFlowEdges } from '@/utils/defaultModelFlow'
-import { enrichTopologyNodesWithImages } from '@/utils/enrichTopologyNodes'
+import { enrichTopologyNodes } from '@/utils/enrichTopologyNodes'
 import type { ModelFlowData, ModelFlowNode, ModelInstanceBinding } from '@/types/visualModeling'
 import { validateTopologyForPersistence } from '@/utils/topologyNormalize'
-import { setModelFlowProductRules } from '@/utils/modelFlowRules'
+import type { useProductCatalogStore } from '@/stores/productCatalog'
 import type TopologyIssuesDialog from '../components/dialogs/TopologyIssuesDialog.vue'
 import type { ProductListItem, DeviceInstanceBasic } from '@/types/deviceConfiguration'
 
 interface VisualModelingStoreBridge {
-  products: ProductListItem[]
   instances: DeviceInstanceBasic[]
   hasUnsavedChanges: boolean
-  loadProducts: (force?: boolean) => Promise<void>
   loadInstances: (force?: boolean) => Promise<void>
   loadStationTopology: (force?: boolean) => Promise<void>
   getModelById: (id: string) => { flowJson?: ModelFlowData } | null | undefined
@@ -28,6 +26,7 @@ interface VisualModelingStoreBridge {
 export interface UseVisualModelingEditLifecycleOptions {
   modelId?: string
   store: VisualModelingStoreBridge
+  catalog: Pick<ReturnType<typeof useProductCatalogStore>, 'products' | 'productsByName' | 'load'>
   isViewMode: Ref<boolean>
   isCanvasLoading: Ref<boolean>
   isFullscreen: Ref<boolean>
@@ -100,7 +99,7 @@ export function useVisualModelingEditLifecycle(options: UseVisualModelingEditLif
   }
 
   async function refreshTopologyValidationData() {
-    await Promise.all([options.store.loadProducts(true), options.store.loadInstances(true)])
+    await Promise.all([options.catalog.load(), options.store.loadInstances(true)])
   }
 
   function buildPersistedFlow() {
@@ -108,7 +107,7 @@ export function useVisualModelingEditLifecycle(options: UseVisualModelingEditLif
   }
 
   function validatePersistedFlow(flow: ModelFlowData) {
-    return validateTopologyForPersistence(flow, options.store.products, persistenceValidationOptions())
+    return validateTopologyForPersistence(flow, options.catalog.products, persistenceValidationOptions())
   }
 
   function updateFixedBinding(kind: 'station' | 'environment', value: ModelInstanceBinding | null) {
@@ -181,9 +180,9 @@ export function useVisualModelingEditLifecycle(options: UseVisualModelingEditLif
       options.secondaryTopLevelProduct.value?.product_name,
     )
     const topologyNodes = flow.nodes as FlowNode[]
-    const nodesWithImages = enrichTopologyNodesWithImages(topologyNodes, options.store.products)
-    const flowEdges = options.normalizeFlowEdges(flow.edges as FlowEdge[], nodesWithImages)
-    await options.applyFlowState(nodesWithImages, flowEdges)
+    const enrichedNodes = enrichTopologyNodes(topologyNodes, options.catalog.productsByName)
+    const flowEdges = options.normalizeFlowEdges(flow.edges as FlowEdge[], enrichedNodes)
+    await options.applyFlowState(enrichedNodes, flowEdges)
   }
 
   async function restoreToSavedSnapshot() {
@@ -390,7 +389,7 @@ export function useVisualModelingEditLifecycle(options: UseVisualModelingEditLif
       await Promise.all([
         options.store.loadStationTopology(true),
         options.store.loadInstances(true),
-        options.store.loadProducts(true),
+        options.catalog.load(),
       ])
     } catch (err) {
       console.error('[TopologyConfig] load topology failed', err)
@@ -413,7 +412,6 @@ export function useVisualModelingEditLifecycle(options: UseVisualModelingEditLif
     flow = repairMissingFlowEdges(flow)
 
     options.store.setCurrentModel(modelId)
-    setModelFlowProductRules(options.store.products)
     await hydrateCanvasFromFlow(flow)
 
     options.setRestoring(true)

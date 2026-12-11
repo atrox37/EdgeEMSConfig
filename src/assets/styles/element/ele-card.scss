@@ -1,15 +1,15 @@
-@use "@/assets/styles/_variables.scss" as *;
+@use '@/assets/styles/_variables.scss' as *;
 
 .el-card {
   border-radius: var(--vt-radius-md);
-  border: 1px solid var(--vt-color-black-12);
-  background: linear-gradient(180deg, var(--vt-color-white-05), transparent);
+  border: 1px solid var(--vt-card-border);
+  background: var(--vt-card-bg-soft);
   box-shadow: var(--vt-shadow-base);
   color: var(--vt-text-primary);
 
   .el-card__header {
     padding: 10px 12px;
-    border-bottom: 1px solid var(--vt-color-black-12);
+    border-bottom: 1px solid var(--vt-card-border);
     color: var(--vt-text-primary);
     font-weight: var(--vt-font-weight-semibold);
   }

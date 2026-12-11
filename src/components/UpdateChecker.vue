@@ -20,10 +20,10 @@
               checkError
                 ? checkError
                 : dialogMode === 'manual'
-                ? updateInfo
-                  ? `You're running version ${currentVersion || '-'}. A newer version is available.`
-                  : `You're running version ${currentVersion || '-'}. This is the latest version.`
-                : 'A new version is available. Update now or remind later.'
+                  ? updateInfo
+                    ? `You're running version ${currentVersion || '-'}. A newer version is available.`
+                    : `You're running version ${currentVersion || '-'}. This is the latest version.`
+                  : 'A new version is available. Update now or remind later.'
             }}
           </p>
           <div class="update-row">
@@ -46,16 +46,38 @@
           </div>
         </div>
 
-        <div v-if="isInstalling || progressBarStatus !== ''" class="update-progress" :class="{ 'is-success-state': progressBarStatus === 'success', 'is-exception-state': progressBarStatus === 'exception' }">
+        <div
+          v-if="isInstalling || progressBarStatus !== ''"
+          class="update-progress"
+          :class="{
+            'is-success-state': progressBarStatus === 'success',
+            'is-exception-state': progressBarStatus === 'exception',
+          }"
+        >
           <div class="update-progress__header">
             <div class="update-progress__title">
               {{ installPhase === 'installing' ? 'Installing Update' : 'Downloading Update' }}
             </div>
-            <div class="update-progress__percent" :class="{ 'is-exception': progressBarStatus === 'exception', 'is-success': progressBarStatus === 'success' }">{{ `${progressPercentDisplay}%` }}</div>
+            <div
+              class="update-progress__percent"
+              :class="{
+                'is-exception': progressBarStatus === 'exception',
+                'is-success': progressBarStatus === 'success',
+              }"
+            >
+              {{ `${progressPercentDisplay}%` }}
+            </div>
           </div>
-          <el-progress :percentage="progressPercentDisplay" :stroke-width="10" :status="progressBarStatus || undefined" :show-text="false" />
+          <el-progress
+            :percentage="progressPercentDisplay"
+            :stroke-width="10"
+            :status="progressBarStatus || undefined"
+            :show-text="false"
+          />
           <div class="update-progress__message">{{ progressMessageDisplay }}</div>
-          <div v-if="progressBytesDisplay" class="update-progress__bytes">{{ progressBytesDisplay }}</div>
+          <div v-if="progressBytesDisplay" class="update-progress__bytes">
+            {{ progressBytesDisplay }}
+          </div>
         </div>
 
         <div class="update-notes">
@@ -86,8 +108,19 @@
       <el-button :disabled="isInstalling" @click="closeDialog">
         {{ dialogMode === 'manual' ? 'Close' : 'Remind Later' }}
       </el-button>
-      <el-button type="primary" :loading="isInstalling" :disabled="!updateInfo || isInstalling" @click="handleInstall">
-        {{ !isInstalling ? 'Update Now' : installPhase === 'installing' ? 'Installing...' : 'Downloading...' }}
+      <el-button
+        type="primary"
+        :loading="isInstalling"
+        :disabled="!updateInfo || isInstalling"
+        @click="handleInstall"
+      >
+        {{
+          !isInstalling
+            ? 'Update Now'
+            : installPhase === 'installing'
+              ? 'Installing...'
+              : 'Downloading...'
+        }}
       </el-button>
     </template>
   </FormDialog>
@@ -200,14 +233,19 @@ const parseChangelogSections = (notes?: string): ChangelogSection[] => {
       return
     }
 
-    const cleaned = line.replace(/^[-*]\s+/, '').replace(/^\d+\.\s+/, '').trim()
+    const cleaned = line
+      .replace(/^[-*]\s+/, '')
+      .replace(/^\d+\.\s+/, '')
+      .trim()
 
     if (!cleaned) return
     ensureDefaultSection()
     currentSection!.items.push(cleaned)
   })
 
-  return sections.length > 0 ? sections : [{ title: 'Updates', items: ['No update details provided'] }]
+  return sections.length > 0
+    ? sections
+    : [{ title: 'Updates', items: ['No update details provided'] }]
 }
 
 const openDialog = () => {
@@ -285,19 +323,22 @@ watch(
       openDialog()
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 watch(isInstalling, (val) => {
   isAppUpdating.value = val
 })
 
-watch(() => configOperation.visible, (visible) => {
-  if (!visible && deferredOpen.value) {
-    deferredOpen.value = false
-    openDialog()
-  }
-})
+watch(
+  () => configOperation.visible,
+  (visible) => {
+    if (!visible && deferredOpen.value) {
+      deferredOpen.value = false
+      openDialog()
+    }
+  },
+)
 
 onMounted(async () => {
   currentVersion.value = await getVersion()
@@ -378,7 +419,9 @@ onUnmounted(() => {
   border: var(--vt-border-width-base) solid rgba(255, 138, 0, 0.18);
   border-radius: var(--vt-radius-sm);
   background: linear-gradient(180deg, rgba(255, 138, 0, 0.08) 0%, rgba(255, 138, 0, 0.03) 100%);
-  transition: border-color var(--vt-transition-base), background var(--vt-transition-base);
+  transition:
+    border-color var(--vt-transition-base),
+    background var(--vt-transition-base);
 
   .update-progress.is-success-state {
     border-color: rgba(103, 194, 58, 0.3);
@@ -387,7 +430,11 @@ onUnmounted(() => {
 
   .update-progress.is-exception-state {
     border-color: rgba(245, 108, 108, 0.3);
-    background: linear-gradient(180deg, rgba(245, 108, 108, 0.08) 0%, rgba(245, 108, 108, 0.03) 100%);
+    background: linear-gradient(
+      180deg,
+      rgba(245, 108, 108, 0.08) 0%,
+      rgba(245, 108, 108, 0.03) 100%
+    );
   }
 
   .update-progress__header {
@@ -459,13 +506,13 @@ onUnmounted(() => {
     max-height: 130px;
     overflow-y: auto;
     padding: var(--vt-space-4);
-    background: #f5f6f7;
+    background: var(--vt-bg-body);
     border-radius: var(--vt-radius-sm);
     line-height: var(--vt-line-height-loose);
-    color: #3f444d;
+    color: var(--vt-text-regular);
 
     .notes-content--empty {
-      color: #6b7280;
+      color: var(--vt-text-secondary);
       font-style: italic;
     }
 
@@ -482,13 +529,13 @@ onUnmounted(() => {
     .notes-section + .notes-section {
       margin-top: var(--vt-space-4);
       padding-top: var(--vt-space-2);
-      border-top: var(--vt-border-width-base) solid rgba(63, 68, 77, 0.14);
+      border-top: var(--vt-border-width-base) solid var(--vt-border-color-soft);
     }
 
     .notes-section__title {
       font-weight: var(--vt-font-weight-semibold);
       margin-bottom: var(--vt-space-1);
-      color: #2f3440;
+      color: var(--vt-text-primary);
     }
   }
 }

@@ -12,6 +12,7 @@
       <FixedBindingCard
         kind="station"
         :label="stationLabel"
+        :product-name="stationProductName"
         :icon-image="topologyStationIcon"
         :instances="stationInstances"
         :readonly="isViewMode"
@@ -22,6 +23,7 @@
         v-if="showEnvironment"
         kind="environment"
         :label="environmentLabel"
+        :product-name="environmentProductName"
         :icon-image="topologyEnvironmentIcon"
         :instances="environmentInstances"
         :readonly="isViewMode"
@@ -63,7 +65,7 @@
       @pane-click="$emit('pane-click')"
     >
       <TopologyConnectionHint />
-      <Background variant="lines" :gap="10" color="rgba(220, 226, 238, 0.78)" />
+      <Background variant="dots" :gap="24" :size="1.25" color="var(--vt-topology-grid)" />
       <MiniMap
         v-show="showMiniMap"
         class="modeling-editor__minimap"
@@ -73,8 +75,8 @@
         :node-stroke-color="miniMapNodeStrokeColor"
         :node-stroke-width="1.5"
         :node-border-radius="4"
-        mask-color="rgba(255, 105, 0, 0.06)"
-        mask-stroke-color="#ff6900"
+        mask-color="color-mix(in srgb, var(--vt-color-primary) 6%, transparent)"
+        mask-stroke-color="var(--vt-topology-edge-active)"
         :mask-stroke-width="2"
         :pannable="true"
         :zoomable="true"
@@ -169,6 +171,8 @@ defineProps<{
   fixedEnvironmentBinding: ModelInstanceBinding | null
   stationLabel: string
   environmentLabel: string
+  stationProductName?: string
+  environmentProductName?: string
   showEnvironment: boolean
   stationInstances: DeviceInstanceBasic[]
   environmentInstances: DeviceInstanceBasic[]

@@ -1,8 +1,9 @@
 use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu, WINDOW_SUBMENU_ID};
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
-pub const MENU_SETTINGS: &str = "settings";
 pub const MENU_CHECK_UPDATE: &str = "check-update";
+pub const MENU_PREVIEW_SETUP_CLOUD: &str = "preview-setup-cloud";
+pub const MENU_PREVIEW_SETUP_FULL: &str = "preview-setup-full";
 
 pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let pkg = app.package_info();
@@ -15,9 +16,26 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         ..Default::default()
     };
 
-    let settings = MenuItem::with_id(app, MENU_SETTINGS, "Settings...", true, Some("Cmd+,"))?;
     let check_update = MenuItem::with_id(app, MENU_CHECK_UPDATE, "Check for Updates...", true, None::<&str>)?;
 
+    #[cfg(debug_assertions)]
+    let preview_setup_cloud = MenuItem::with_id(
+        app,
+        MENU_PREVIEW_SETUP_CLOUD,
+        "Preview: Setup Cloud Binding…",
+        true,
+        None::<&str>,
+    )?;
+    #[cfg(debug_assertions)]
+    let preview_setup_full = MenuItem::with_id(
+        app,
+        MENU_PREVIEW_SETUP_FULL,
+        "Preview: Full First-Time Setup…",
+        true,
+        None::<&str>,
+    )?;
+
+    #[cfg(debug_assertions)]
     let app_menu = Submenu::with_items(
         app,
         &app_name,
@@ -25,7 +43,29 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         &[
             &PredefinedMenuItem::about(app, None, Some(about_metadata))?,
             &PredefinedMenuItem::separator(app)?,
-            &settings,
+            &preview_setup_cloud,
+            &preview_setup_full,
+            &PredefinedMenuItem::separator(app)?,
+            &check_update,
+            &PredefinedMenuItem::separator(app)?,
+            &PredefinedMenuItem::services(app, None)?,
+            &PredefinedMenuItem::separator(app)?,
+            &PredefinedMenuItem::hide(app, None)?,
+            &PredefinedMenuItem::hide_others(app, None)?,
+            &PredefinedMenuItem::show_all(app, None)?,
+            &PredefinedMenuItem::separator(app)?,
+            &PredefinedMenuItem::quit(app, None)?,
+        ],
+    )?;
+
+    #[cfg(not(debug_assertions))]
+    let app_menu = Submenu::with_items(
+        app,
+        &app_name,
+        true,
+        &[
+            &PredefinedMenuItem::about(app, None, Some(about_metadata))?,
+            &PredefinedMenuItem::separator(app)?,
             &check_update,
             &PredefinedMenuItem::separator(app)?,
             &PredefinedMenuItem::services(app, None)?,
@@ -74,11 +114,14 @@ pub fn handle_event<R: Runtime>(app: &AppHandle<R>, event: &tauri::menu::MenuEve
         return;
     };
     match event.id().as_ref() {
-        MENU_SETTINGS => {
-            let _ = window.emit("app-menu:settings", ());
-        }
         MENU_CHECK_UPDATE => {
             let _ = window.emit("app-menu:check-update", ());
+        }
+        MENU_PREVIEW_SETUP_CLOUD => {
+            let _ = window.emit("app-menu:preview-setup-cloud", ());
+        }
+        MENU_PREVIEW_SETUP_FULL => {
+            let _ = window.emit("app-menu:preview-setup-full", ());
         }
         _ => {}
     }

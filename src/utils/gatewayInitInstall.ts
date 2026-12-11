@@ -41,9 +41,7 @@ function normalizeErrorMessage(error: unknown): string {
  * SSH test → SCP upload → chmod → run installer (.run -- --auto).
  * Used by the /setup wizard (and matches the former init dialog flow).
  */
-export async function runGatewayInitInstall(
-  params: RunGatewayInitInstallParams
-): Promise<boolean> {
+export async function runGatewayInitInstall(params: RunGatewayInitInstallParams): Promise<boolean> {
   const {
     host,
     port,

@@ -1,4 +1,11 @@
 import type { ModelNodeData } from '@/types/visualModeling'
+import { getProductDisplayName } from '@/constants/deviceProducts'
+
+export function getNodeDisplayLabel(data: ModelNodeData, displayName?: string): string {
+  const label = data.label?.trim()
+  if (label && label !== data.productName) return data.label
+  return data.productDisplayName || getProductDisplayName(data.productName ?? '', displayName)
+}
 
 export function getNodeInstanceId(data: ModelNodeData): number | null {
   if (data.instanceId === null || data.instanceId === undefined) return null

@@ -1,8 +1,5 @@
 <template>
   <div class="voltage-class rule-management" ref="ruleManagementRef">
-    <div class="rule-management__header">
-      <PageTitle title="Model Config" />
-    </div>
     <div class="rule-management__content">
       <div class="rule-management__search-form" ref="levelSelectRef">
         <!-- 桌面端：显示筛选框 -->
@@ -82,7 +79,6 @@
       </div>
       <div class="rule-management__table">
         <el-table
-          stripe
           v-loading="loading"
           :data="tableData"
           class="rule-management__table-content"
@@ -93,12 +89,16 @@
             prop="instance_name"
             label="Instance Name"
             min-width="200"
+            show-overflow-tooltip
           />
           <el-table-column
             prop="product_name"
             label="Product Name"
             min-width="200"
-          />
+            show-overflow-tooltip
+          >
+            <template #default="{ row }">{{ productLabel(instanceRow(row).product_name) }}</template>
+          </el-table-column>
           <el-table-column label="Operation" width="340" fixed="right">
             <template #default="{ row }">
               <div class="rule-management__operation">
@@ -172,17 +172,13 @@
 
 <script setup lang="ts">
 import AppIcon from "@/components/AppIcon.vue";
-import PageTitle from "@/components/common/PageTitle.vue";
 import IconButton from "@/components/common/IconButton.vue";
 
 const userAddIcon = "i-tabler-plus";
 
 import InstanceDetailDialog from "./components/InstanceDetailDialog.vue";
-import type {
-  DeviceInstanceBasic,
-  ProductListItem,
-} from "@/types/deviceConfiguration";
-import { getProducts } from "@/api/devicesManagement";
+import type { DeviceInstanceBasic } from "@/types/deviceConfiguration";
+import { useProductCatalogStore } from "@/stores/productCatalog";
 import { useTableData, type TableConfig } from "@/composables/useTableData";
 import { useRouter } from "vue-router";
 import { asTableRow } from "@/utils/tableRow";
@@ -232,7 +228,7 @@ const updateFilterTags = () => {
     activeFilterTags.value.push({
       key: "product_name",
       label: "Product Name",
-      value: filters.product_name,
+      value: productLabel(filters.product_name),
     });
   }
 };
@@ -272,16 +268,11 @@ watch(
   { deep: true },
 );
 
-const productOptions = ref<Array<{ label: string; value: string }>>([]);
-const getProductOptions = async () => {
-  const res = await getProducts();
-  productOptions.value = (res?.data?.products || [])
-    .map((it: ProductListItem) => ({
-      label: it.product_name,
-      value: it.product_name,
-    }));
-};
-onMounted(() => getProductOptions());
+const catalog = useProductCatalogStore();
+const productOptions = computed(() => catalog.productOptions);
+const productLabel = (name: string) => catalog.displayName(name);
+watch(() => catalog.products, updateFilterTags);
+onMounted(() => catalog.load());
 
 const instanceDetailDialogRef = ref();
 // const MappingsDialogRef = ref()
@@ -314,19 +305,14 @@ const openPointsDialog = (row: DeviceInstanceBasic) => {
 </script>
 
 <style scoped lang="scss">
+@use '@/assets/styles/components/management-list-layout' as listLayout;
+
 .voltage-class .rule-management {
   // position: relative;
   height: 100%;
   width: 100%;
   display: flex;
   flex-direction: column;
-
-  .rule-management__header {
-    height: 64px;
-    padding: 0 20px;
-    display: flex;
-    align-items: center;
-  }
 
   .rule-management__content {
     display: flex;
@@ -335,15 +321,7 @@ const openPointsDialog = (row: DeviceInstanceBasic) => {
     min-height: 0;
 
     .rule-management__search-form {
-      position: relative;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 0 20px 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid #dcdfe6;
+      @include listLayout.filter-row;
       //   padding-bottom: 20px;
       :deep(.el-form-item) {
         margin-bottom: 0;
@@ -376,6 +354,7 @@ const openPointsDialog = (row: DeviceInstanceBasic) => {
       }
 
       .rule-management__reload-icon {
+        color: var(--vt-color-primary);
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -393,9 +372,6 @@ const openPointsDialog = (row: DeviceInstanceBasic) => {
         img {
           width: 32px;
           height: 32px;
-          // 主题色 rgba(255, 105, 0, 1)
-          filter: brightness(0) saturate(100%) invert(48%) sepia(100%)
-            saturate(7498%) hue-rotate(1deg) brightness(102%) contrast(101%);
         }
       }
 
@@ -439,11 +415,7 @@ const openPointsDialog = (row: DeviceInstanceBasic) => {
     }
 
     .rule-management__search-form-second-row {
-      width: 100%;
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 12px;
-      padding:0 20px;
+      @include listLayout.action-row;
     }
 
     .rule-management__table-operations {
@@ -464,7 +436,7 @@ const openPointsDialog = (row: DeviceInstanceBasic) => {
 
     // 筛选弹出框样式
     :deep(.el-popover) {
-      background-color: #f5f5f5 !important;
+      background-color: var(--vt-bg-panel) !important;
 
       .rule-management__filter-form {
         .rule-management__filter-form-item {
@@ -478,11 +450,7 @@ const openPointsDialog = (row: DeviceInstanceBasic) => {
     }
 
     .rule-management__table {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      padding: 0 20px 22px;
+      @include listLayout.table-region;
 
       .rule-management__table-content {
         flex: 1;
@@ -509,7 +477,7 @@ const openPointsDialog = (row: DeviceInstanceBasic) => {
 
             .rule-management__operation-text {
               font-size: 14px;
-              color: #000000;
+              color: inherit;
             }
           }
         }
@@ -522,8 +490,7 @@ const openPointsDialog = (row: DeviceInstanceBasic) => {
       }
 
       .rule-management__pagination {
-        display: flex;
-        justify-content: flex-end;
+        @include listLayout.pagination-row;
       }
     }
   }

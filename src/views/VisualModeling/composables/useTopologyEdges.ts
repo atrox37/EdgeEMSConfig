@@ -1,9 +1,5 @@
 import type { Edge, Node } from '@vue-flow/core'
-import {
-  correctEdgeDirection,
-  toSourceHandle,
-  toTargetHandle,
-} from '@/utils/modelFlowRules'
+import { correctEdgeDirection, toSourceHandle, toTargetHandle } from '@/utils/modelFlowRules'
 
 export function normalizeTopologyEdges(raw: Edge[], nodes: Node[]): Edge[] {
   return raw

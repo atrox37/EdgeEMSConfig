@@ -2,60 +2,67 @@ import {
   provide,
   readonly,
   ref,
-  watch,
   type Ref,
 } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getAllChannels } from '@/api/channelsManagement'
-import { executeAction, getInstancePoints, updateInstanceRouting } from '@/api/devicesManagement'
+import {
+  executeAction,
+  getInstancePoints,
+  updateInstanceRouting,
+  type InstanceRoutingItem,
+  type RoutingFieldErrors,
+} from '@/api/devicesManagement'
 import { usePointsTablesPage } from '@/composables/usePointsTablesPage'
+import type { DeviceEnumDataEdit } from '@/composables/deviceRouting/useDeviceRoutingEditor'
 import type {
   InstanceActionItem,
   InstanceMeasurementItem,
   InstancePointList,
-  InstancePropertyItem,
 } from '@/types/deviceConfiguration'
 import { InstanceIdKey, InstanceNameKey } from '@/utils/key'
 import wsManager from '@/utils/websocket'
 
-export type DeviceTabName = 'measurement' | 'action' | 'property'
+export type DeviceTabName = 'measurement' | 'action'
 
-export const DEVICE_TAB_NAMES: DeviceTabName[] = ['measurement', 'action', 'property']
+export const DEVICE_TAB_NAMES: DeviceTabName[] = ['measurement', 'action']
+
+/** 批量发布命令：枚举动作带 enum_key，数值动作带 value。 */
+export type DevicePublishCommand =
+  | { id: string | number; value: number }
+  | { id: string | number; enum_key: string }
 
 export interface DevicePointsData {
   measurement: InstanceMeasurementItem[]
   action: InstanceActionItem[]
-  property: InstancePropertyItem[]
 }
 
 const emptyOriginalPointsData = (): DevicePointsData => ({
   measurement: [],
   action: [],
-  property: [],
 })
 
 const deepCloneRows = <T,>(rows: T[]): T[] => JSON.parse(JSON.stringify(rows))
+
+interface DeviceRoutingTableHandle {
+  hasChanges?: () => boolean
+  hasInvalid?: () => boolean
+  getEditedData?: () => unknown[]
+  getEnumDataEdits?: () => DeviceEnumDataEdit[]
+  applyServerErrors?: (errors: RoutingFieldErrors) => boolean
+  clearImportedFileName?: () => void
+}
 
 export interface UseDevicePointsTablesHostOptions {
   deviceTabsRef: Ref<{
     resetPublishForTab: (tab: DeviceTabName) => void
     hasPublishChangesForTab: (tab: DeviceTabName) => boolean
     getPointsTable: (tab: DeviceTabName) => {
-      getPublishCommands?: () => Array<{ id: string | number; value: number }>
+      getPublishCommands?: () => DevicePublishCommand[]
       resetPublish?: () => void
     } | null | undefined
-    getMeasurementRouting: () => {
-      hasChanges?: () => boolean
-      hasInvalid?: () => boolean
-      getEditedData?: () => unknown[]
-      clearImportedFileName?: () => void
-    } | null | undefined
-    getActionRouting: () => {
-      hasChanges?: () => boolean
-      hasInvalid?: () => boolean
-      getEditedData?: () => unknown[]
-      clearImportedFileName?: () => void
-    } | null | undefined
+    getMeasurementRouting: () => DeviceRoutingTableHandle | null | undefined
+    getActionRouting: () => DeviceRoutingTableHandle | null | undefined
     applyRealtimeValues?: (
       tab: DeviceTabName,
       values: Record<string, unknown>,
@@ -67,7 +74,7 @@ export interface UseDevicePointsTablesHostOptions {
   publishLoading?: Ref<boolean>
 }
 
-function toRoutingItem(item: any, pointType: 'M' | 'A') {
+function toRoutingItem(item: any, pointType: 'M' | 'A'): InstanceRoutingItem {
   return {
     channel_id: Number(item.routing.channel_id),
     channel_point_id: Number(item.routing.channel_point_id),
@@ -82,20 +89,25 @@ export function useDevicePointsTablesHost(options: UseDevicePointsTablesHostOpti
   const {
     deviceTabsRef,
     restorePointsOnCancelEdit = false,
-    submitLoading,
+    submitLoading = ref(false),
     publishLoading,
   } = options
 
   const isEditing = ref(false)
-  const activeTab = ref<DeviceTabName>('property')
+  const activeTab = ref<DeviceTabName>('measurement')
   const instanceName = ref('')
   const instanceId = ref(0)
   const measurementRows = ref<InstanceMeasurementItem[]>([])
   const actionRows = ref<InstanceActionItem[]>([])
-  const propertyRows = ref<InstancePropertyItem[]>([])
   const channelsForRouting = ref<Array<{ id: number; name: string }>>([])
   const originalPointsData = ref<DevicePointsData>(emptyOriginalPointsData())
   const pageId = ref('')
+  /**
+   * 本页点表数据自己的加载态。
+   * 不用 globalStore.loading：那是「全站任意请求在途」的并集，
+   * 后台轮询/告警刷新都会点亮它，导致无关的转圈和表格重挂载。
+   */
+  const pointsLoading = ref(false)
 
   const resetPublishForTab = (tab: DeviceTabName) => deviceTabsRef.value?.resetPublishForTab(tab)
   const resetPublishAll = () => {
@@ -115,15 +127,6 @@ export function useDevicePointsTablesHost(options: UseDevicePointsTablesHostOpti
   provide(InstanceNameKey, readonly(instanceName))
   provide(InstanceIdKey, readonly(instanceId))
 
-  watch(
-    () => pageUi.viewMode.value,
-    (mode) => {
-      if (mode === 'routing' && activeTab.value === 'property') {
-        activeTab.value = 'measurement'
-      }
-    },
-  )
-
   const getHasChanges = (): boolean =>
     !!(
       deviceTabsRef.value?.getMeasurementRouting()?.hasChanges?.() ||
@@ -133,23 +136,26 @@ export function useDevicePointsTablesHost(options: UseDevicePointsTablesHostOpti
   const applyPointsList = (data: InstancePointList) => {
     measurementRows.value = data.measurements ? Object.values(data.measurements) : []
     actionRows.value = data.actions ? Object.values(data.actions) : []
-    propertyRows.value = data.properties ? Object.values(data.properties) : []
     originalPointsData.value = {
       measurement: deepCloneRows(measurementRows.value),
       action: deepCloneRows(actionRows.value),
-      property: deepCloneRows(propertyRows.value),
     }
   }
 
   const refreshPointsBaseline = async () => {
+    pointsLoading.value = true
     try {
       const res = await getInstancePoints(instanceId.value)
       if (res.success) {
         applyPointsList(res.data as InstancePointList)
+        return true
       }
     } catch {
       console.error('Failed to refresh points data')
+    } finally {
+      pointsLoading.value = false
     }
+    return false
   }
 
   const loadChannelsForRouting = async () => {
@@ -181,6 +187,7 @@ export function useDevicePointsTablesHost(options: UseDevicePointsTablesHostOpti
   }
 
   const handleSubmit = async () => {
+    if (submitLoading.value) return
     if (pageUi.viewMode.value !== 'routing') {
       isEditing.value = false
       return
@@ -200,45 +207,72 @@ export function useDevicePointsTablesHost(options: UseDevicePointsTablesHostOpti
 
     const measurementMappings = measurementRouting?.getEditedData?.() || []
     const actionMappings = actionRouting?.getEditedData?.() || []
-    const mappings = [...measurementMappings, ...actionMappings]
-    if (!mappings.length) {
-      ElMessage.info('No routing changes to submit')
-      return
-    }
-
     const routingPayload = [
       ...measurementMappings.map((item) => toRoutingItem(item, 'M')),
       ...actionMappings.map((item) => toRoutingItem(item, 'A')),
     ]
+    const enumData = [
+      ...(measurementRouting?.getEnumDataEdits?.() ?? []).map((edit) => ({ ...edit, point_type: 'M' as const })),
+      ...(actionRouting?.getEnumDataEdits?.() ?? []).map((edit) => ({ ...edit, point_type: 'A' as const })),
+    ]
+    if (!routingPayload.length && !enumData.length) {
+      ElMessage.info('No routing changes to submit')
+      return
+    }
 
-    if (submitLoading) submitLoading.value = true
+    submitLoading.value = true
     try {
-      const res = await updateInstanceRouting(instanceId.value, routingPayload)
-      if (res.success) {
-        ElMessage.success('Routings updated successfully')
-        isEditing.value = false
-        pageUi.resetStatusFilters()
-        await refreshPointsBaseline()
+      measurementRouting?.applyServerErrors?.({})
+      actionRouting?.applyServerErrors?.({})
+      await updateInstanceRouting(instanceId.value, {
+        ...(routingPayload.length ? { routing: routingPayload } : {}),
+        ...(enumData.length ? { enumData } : {}),
+      })
+
+      const refreshed = await refreshPointsBaseline()
+      isEditing.value = false
+      pageUi.resetStatusFilters()
+      if (refreshed) ElMessage.success('Routings updated successfully')
+      else ElMessage.warning('Changes were saved, but points could not be refreshed')
+    } catch (error) {
+      const failure = error as {
+        response?: {
+          status: number
+          data?: { error?: { message?: string; field_errors?: RoutingFieldErrors }; message?: string }
+        }
+      } | null
+      const { status, data } = failure?.response ?? {}
+      if (status === 422) {
+        const fields = data?.error?.field_errors ?? {}
+        const hasMeasurementErrors = measurementRouting?.applyServerErrors?.(fields)
+        const hasActionErrors = actionRouting?.applyServerErrors?.(fields)
+        if (hasMeasurementErrors || hasActionErrors) {
+          pageUi.resetStatusFilters()
+          if (!hasMeasurementErrors) activeTab.value = 'action'
+          else if (!hasActionErrors || activeTab.value !== 'action') activeTab.value = 'measurement'
+        }
       }
+      ElMessage.error(data?.error?.message || data?.message || 'Failed to update routings')
     } finally {
-      if (submitLoading) submitLoading.value = false
+      submitLoading.value = false
     }
   }
 
   const handleSubmitPublish = async () => {
-    const sourceRef =
-      activeTab.value === 'action'
-        ? deviceTabsRef.value?.getPointsTable('action')
-        : activeTab.value === 'measurement'
-          ? deviceTabsRef.value?.getPointsTable('measurement')
-          : null
+    const sourceRef = deviceTabsRef.value?.getPointsTable(activeTab.value)
     const commands = sourceRef?.getPublishCommands?.() ?? []
     if (!Array.isArray(commands) || commands.length === 0) return
 
     if (publishLoading) publishLoading.value = true
     try {
-      for (const { id, value } of commands) {
-        await executeAction(instanceId.value, { point_id: String(id), value })
+      for (const command of commands) {
+        const point_id = String(command.id)
+        await executeAction(
+          instanceId.value,
+          'enum_key' in command
+            ? { point_id, enum_key: command.enum_key }
+            : { point_id, value: command.value },
+        )
       }
       pageUi.publishDirty.value = false
       pageUi.isPublish.value = false
@@ -252,7 +286,6 @@ export function useDevicePointsTablesHost(options: UseDevicePointsTablesHostOpti
     if (restorePointsOnCancelEdit) {
       measurementRows.value = deepCloneRows(originalPointsData.value.measurement)
       actionRows.value = deepCloneRows(originalPointsData.value.action)
-      propertyRows.value = deepCloneRows(originalPointsData.value.property)
     }
     isEditing.value = false
     pageUi.resetStatusFilters()
@@ -263,15 +296,6 @@ export function useDevicePointsTablesHost(options: UseDevicePointsTablesHostOpti
 
   const handleCancelEdit = () => {
     pageUi.handleCancelEdit(getHasChanges, performDiscardEdit)
-  }
-
-  const togglePublishMode = async () => {
-    if (!pageUi.isPublish.value) {
-      if (activeTab.value !== 'action' && activeTab.value !== 'measurement') {
-        activeTab.value = 'action'
-      }
-    }
-    await pageUi.togglePublishMode()
   }
 
   const teardownWebSocket = () => {
@@ -291,7 +315,7 @@ export function useDevicePointsTablesHost(options: UseDevicePointsTablesHostOpti
       {
         source: 'inst',
         channels: [localInstanceId] as unknown as number[],
-        dataTypes: ['A', 'M', 'P'] as unknown as Array<'A' | 'M' | 'P'>,
+        dataTypes: ['A', 'M'],
         interval: 1000,
       } as Parameters<typeof wsManager.subscribe>[0],
       {
@@ -307,8 +331,6 @@ export function useDevicePointsTablesHost(options: UseDevicePointsTablesHostOpti
               deviceTabsRef.value?.applyRealtimeValues?.('measurement', values, ts)
             } else if (dataType === 'A') {
               deviceTabsRef.value?.applyRealtimeValues?.('action', values, ts)
-            } else if (dataType === 'P') {
-              deviceTabsRef.value?.applyRealtimeValues?.('property', values, ts)
             }
           })
         },
@@ -328,7 +350,7 @@ export function useDevicePointsTablesHost(options: UseDevicePointsTablesHostOpti
     pageUi.resetPublishState()
     pageUi.resetStatusFilters()
     pageUi.viewModeSwitch.value = false
-    activeTab.value = 'property'
+    activeTab.value = 'measurement'
   }
 
   return {
@@ -339,17 +361,17 @@ export function useDevicePointsTablesHost(options: UseDevicePointsTablesHostOpti
     instanceId,
     measurementRows,
     actionRows,
-    propertyRows,
     channelsForRouting,
     originalPointsData,
+    pointsLoading,
     pageId,
     getHasChanges,
     handleEdit,
     handleSubmit,
+    submitLoading,
     handleSubmitPublish,
     handleCancelEdit,
     performDiscardEdit,
-    togglePublishMode,
     refreshPointsBaseline,
     loadInstanceContext,
     resetHostState,

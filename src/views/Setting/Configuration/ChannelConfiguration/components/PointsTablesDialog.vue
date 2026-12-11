@@ -33,7 +33,7 @@
                 :points-data="pointsData"
                 :original-points-data="originalPointsData"
                 :channel-protocol="channelProtocol"
-                :loading="globalStore.loading"
+                :loading="pointsLoading"
                 tabs-type="card"
                 status-filter-tone="dialog"
                 :before-leave="handleBeforeLeave"
@@ -82,14 +82,12 @@
 import { nextTick, ref, watch } from 'vue'
 import FormDialog from '@/components/dialog/FormDialog.vue'
 import ChannelPointsTablesTabs from './ChannelPointsTablesTabs.vue'
-import { useGlobalStore } from '@/stores/global'
 import {
   useChannelPointsTablesHost,
   type ChannelProtocol,
 } from '@/composables/useChannelPointsTablesHost'
 
 const submitIcon = 'i-tabler-check'
-const globalStore = useGlobalStore()
 
 const dialogRef = ref<InstanceType<typeof FormDialog>>()
 const channelTabsRef = ref<InstanceType<typeof ChannelPointsTablesTabs>>()
@@ -115,6 +113,7 @@ const {
   channelProtocol,
   pointsData,
   originalPointsData,
+  pointsLoading,
   getHasChanges,
   handleEdit,
   handleSubmit,

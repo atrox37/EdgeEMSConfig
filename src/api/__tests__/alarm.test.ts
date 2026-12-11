@@ -73,7 +73,7 @@ describe('Alarm API', () => {
     const { Request } = await import('@/utils/request')
     vi.mocked(Request.put).mockResolvedValue(mockData)
 
-    const ruleData = { name: 'updated rule' }
+    const ruleData = { rule_name: 'updated rule' }
     const result = await updateRule('1', ruleData)
     expect(result).toEqual(mockData)
     expect(Request.put).toHaveBeenCalledWith('/alarmApi/rules/1', ruleData)

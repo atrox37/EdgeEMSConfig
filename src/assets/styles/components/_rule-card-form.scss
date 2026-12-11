@@ -27,11 +27,11 @@
       justify-content: space-between;
       margin-bottom: 10px;
       padding-bottom: 8px;
-      border-bottom: 1px solid #e8edf5;
+      border-bottom: 1px solid var(--vt-border-color-soft);
       .section__title {
         font-weight: 700;
         font-size: 14px;
-        color: #354c7b;
+        color: var(--vt-text-primary);
       }
       .section__title-text {
         display: inline;
@@ -108,7 +108,7 @@
     padding-right: 8px;
     font-size: 13px;
     font-weight: 600;
-    color: #354c7b;
+    color: var(--vt-text-primary);
     line-height: 32px;
     justify-content: flex-start;
   }
@@ -143,15 +143,15 @@
   }
   @media (min-width: 1401px) {
     .variable-section {
-      border-right: 1px solid #e8edf5;
+      border-right: 1px solid var(--vt-border-color-soft);
     }
   }
   .variable-card,
   .rule-card {
     padding: 12px;
-    border: 1px solid #e8edf5;
+    border: 1px solid var(--vt-border-color);
     border-radius: 8px;
-    background: #f8f9fb;
+    background: var(--vt-bg-page);
   }
   .variable-card__header,
   .rule-card__header {
@@ -191,7 +191,7 @@
   .variable-card__tree-cell {
     align-self: stretch;
     min-height: 28px;
-    border-left: 2px solid #dce4f0;
+    border-left: 2px solid var(--vt-border-color);
   }
 
   .rule-card__rule-delete {
@@ -218,7 +218,7 @@
     flex-shrink: 0;
     font-size: 13px;
     font-weight: 700;
-    color: #354c7b;
+    color: var(--vt-text-primary);
   }
   .variable-card__mode {
     flex: 1 1 auto;
@@ -249,7 +249,7 @@
   .field-grid__eq {
     font-size: 14px;
     font-weight: 700;
-    color: #667085;
+    color: var(--vt-text-secondary);
     text-align: center;
     padding: 0 2px;
   }
@@ -280,8 +280,8 @@
     gap: 8px;
     padding: 8px 12px;
     border-radius: 8px;
-    background: rgba(3, 93, 239, 0.08);
-    color: #354c7b;
+    background: color-mix(in srgb, var(--vt-color-primary) 12%, var(--vt-bg-page));
+    color: var(--vt-text-regular);
   }
   .section__expand-hint {
     display: none;
@@ -302,7 +302,7 @@
     width: 16px;
     height: 16px;
     flex-shrink: 0;
-    color: #035def !important;
+    color: var(--vt-color-primary) !important;
   }
   .option-remind-row {
     display: block;

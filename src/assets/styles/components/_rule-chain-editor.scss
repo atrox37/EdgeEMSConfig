@@ -18,7 +18,7 @@
     z-index: 10000;
     height: 100vh;
     width: 100vw;
-    background-color: #ffffff;
+    background-color: var(--vt-bg-body);
     background-image: none;
   }
 
@@ -56,21 +56,21 @@
       z-index: 10;
       width: 348px;
       min-width: 348px;
-      background: #ffffff;
-      border: 2px solid #e3e6e9;
-      border-radius: 4px;
+      background: var(--vt-bg-panel);
+      border: 1px solid var(--vt-border-color);
+      border-radius: var(--vt-radius-sm);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 6px 0 12px rgba(15, 31, 61, 0.08);
+      box-shadow: var(--vt-shadow-dialog);
       pointer-events: auto;
 
       .rule-chain-editor__left-title {
         padding: 14px 16px;
         font-size: 16px;
         font-weight: 700;
-        color: #354c7b;
-        background: #ededf6;
+        color: var(--vt-text-primary);
+        background: var(--vt-bg-elevated);
       }
 
       .rule-chain-editor__chain-selector {
@@ -87,31 +87,56 @@
         :deep(.el-collapse) {
           border: none;
           padding: 0 5px;
+          background: transparent;
         }
 
         :deep(.el-collapse-item) {
-          margin-bottom: 8px;
+          margin-bottom: var(--vt-space-2);
         }
 
         :deep(.el-collapse-item__header) {
-          height: auto;
-          min-height: 32px;
-          margin-bottom: 8px;
-          padding: 0;
-          font-size: 14px;
-          font-weight: 700;
-          color: #354c7b;
+          height: calc(var(--vt-control-height-lg) - var(--vt-space-1));
+          min-height: calc(var(--vt-control-height-lg) - var(--vt-space-1));
+          margin-bottom: 0;
+          padding: 0 var(--vt-space-2);
+          gap: var(--vt-space-2);
+          justify-content: flex-start;
+          font-size: var(--vt-font-size-base);
+          font-weight: var(--vt-font-weight-semibold);
+          color: var(--vt-text-primary);
           background: transparent;
           border: none;
+          border-radius: 0;
+          box-shadow: none;
+          backdrop-filter: none;
+          line-height: var(--vt-line-height-normal);
+          cursor: pointer;
+        }
+
+        :deep(.el-collapse-item__header:hover) {
+          color: var(--vt-color-primary);
+          background: transparent;
+        }
+
+        :deep(.el-collapse-item__title) {
+          padding-left: 0;
+        }
+
+        :deep(.el-collapse-item__arrow) {
+          margin: 0;
+          color: var(--vt-text-secondary);
+          font-size: var(--vt-font-size-sm);
         }
 
         :deep(.el-collapse-item__wrap) {
           border: none;
+          border-radius: 0;
           background: transparent;
         }
 
         :deep(.el-collapse-item__content) {
-          padding: 0 0 4px;
+          padding: var(--vt-space-2);
+          color: var(--vt-text-regular);
           background: transparent;
         }
 
@@ -143,7 +168,7 @@
       position: relative;
       z-index: 1;
       min-width: 0;
-      background-color: #fbfcff;
+      background-color: var(--vt-bg-body);
       border-radius: 10px;
 
       .rule-chain-editor__flow {
@@ -161,7 +186,7 @@
       }
 
       :deep(.active-edge .vue-flow__edge-path) {
-        stroke: #ffd166 !important;
+        stroke: var(--vt-color-warning) !important;
         stroke-width: 3 !important;
         stroke-linecap: round;
         vector-effect: non-scaling-stroke;
@@ -169,7 +194,7 @@
         stroke-dasharray: 8 12 !important;
         animation: active-edge-dash 2s linear infinite;
         will-change: stroke-dashoffset;
-        filter: drop-shadow(0 0 3px rgba(255, 209, 102, 0.6));
+        filter: drop-shadow(0 0 3px color-mix(in srgb, var(--vt-color-warning) 60%, transparent));
         backface-visibility: hidden;
         transform: translateZ(0);
       }
@@ -180,13 +205,13 @@
       }
 
       :deep(.vue-flow__edge-path) {
-        stroke: #b3cefa;
+        stroke: var(--vt-topology-edge);
         stroke-width: 3;
       }
 
       :deep(.vue-flow__edge.selected .vue-flow__edge-path) {
         stroke-width: 6 !important;
-        stroke: #035def !important;
+        stroke: var(--vt-topology-edge-active) !important;
         filter: none;
       }
 
@@ -200,13 +225,13 @@
 
       @keyframes active-node-pulse {
         0% {
-          filter: drop-shadow(0 0 2px rgba(255, 209, 102, 0.25));
+          filter: drop-shadow(0 0 2px color-mix(in srgb, var(--vt-color-warning) 25%, transparent));
         }
         50% {
-          filter: drop-shadow(0 0 10px rgba(255, 209, 102, 0.95));
+          filter: drop-shadow(0 0 10px color-mix(in srgb, var(--vt-color-warning) 95%, transparent));
         }
         100% {
-          filter: drop-shadow(0 0 2px rgba(255, 209, 102, 0.25));
+          filter: drop-shadow(0 0 2px color-mix(in srgb, var(--vt-color-warning) 25%, transparent));
         }
       }
 
@@ -222,9 +247,27 @@
         overflow: visible;
       }
 
+      .node-vars-bubble {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        z-index: 1;
+        width: 100%;
+        max-height: 300px;
+        overflow: hidden;
+        padding: 8px 12px;
+        pointer-events: none;
+        background: var(--vt-bg-panel);
+        border: 1px solid var(--vt-border-color);
+        border-radius: 6px;
+        box-shadow: var(--vt-shadow-dialog);
+        color: var(--vt-text-primary);
+        font-size: 12px;
+      }
+
       .node-vars-bubble__row {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         gap: 8px;
 
@@ -233,28 +276,24 @@
         }
       }
 
-      .node-vars-bubble__left {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex: 1;
+      .node-vars-bubble__label {
         min-width: 0;
-
-        .var-item {
-          font-size: 12px;
-          color: #cfe2ff;
-          opacity: 0.9;
-          word-break: break-word;
-          word-wrap: break-word;
-          overflow-wrap: break-word;
-          white-space: normal;
-        }
+        overflow-wrap: anywhere;
+        line-height: 1.4;
       }
 
-      .node-vars-bubble__right {
-        font-size: 12px;
-        color: #fff;
-        opacity: 0.95;
+      .node-vars-bubble__value {
+        display: flex;
+        align-items: baseline;
+        justify-content: flex-end;
+        flex-shrink: 0;
+        gap: 4px;
+        text-align: right;
+      }
+
+      .node-vars-bubble__unit {
+        font-size: 10px;
+        color: var(--vt-color-primary);
       }
     }
   }

@@ -25,7 +25,11 @@
       <el-form-item label="Point Refs:" required class="trigger-config-form__point-refs-item">
         <div class="trigger-config-form__point-refs">
           <div class="trigger-config-form__point-refs-header">
-            <el-button class="trigger-config-form__add-btn section__add-btn" type="primary" @click="addPointRef">
+            <el-button
+              class="trigger-config-form__add-btn section__add-btn"
+              type="primary"
+              @click="addPointRef"
+            >
               <AppIcon name="i-tabler-plus" className="section__add-btn-icon" />
             </el-button>
           </div>
@@ -138,10 +142,7 @@ const instanceOptions = ref<Array<{ label: string; value: number }>>([])
 const pointOptionsByRow = ref<Record<number, Array<{ label: string; value: number }>>>({})
 const instancePointsCache = ref<Record<number, any>>({})
 
-function getPointRefKey(
-  ref: TriggerConfigFormState['point_refs'][number],
-  idx: number,
-): string {
+function getPointRefKey(ref: TriggerConfigFormState['point_refs'][number], idx: number): string {
   return `${idx}-${ref.instance ?? 'none'}-${ref.point_type || 'none'}-${ref.point ?? 'none'}`
 }
 

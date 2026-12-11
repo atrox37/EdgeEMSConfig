@@ -114,7 +114,9 @@ describe('UpdateChecker', () => {
     const operation = useConfigOperationStore()
     operation.visible = true
     const wrapper = mount(UpdateChecker, {
-      global: { stubs: { FormDialog: FormDialogStub, ElButton: ElButtonStub, ElProgress: ElProgressStub } },
+      global: {
+        stubs: { FormDialog: FormDialogStub, ElButton: ElButtonStub, ElProgress: ElProgressStub },
+      },
     })
     const dialog = wrapper.findComponent(FormDialogStub).vm.$.exposed as { dialogVisible: boolean }
     dialog.dialogVisible = false

@@ -138,7 +138,9 @@ watch(
   text-align: left;
   color: var(--vt-text-primary);
   position: relative;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .light-collapse-card__header::before {
@@ -151,7 +153,9 @@ watch(
   border-radius: 2px;
   background: var(--vt-color-secondary);
   opacity: 0.6;
-  transition: opacity 0.2s ease, background-color 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .light-collapse-card__header:hover:not(:disabled):not([data-collapsible='false']) {
@@ -186,7 +190,9 @@ watch(
   border-right: 2px solid var(--vt-color-secondary);
   border-bottom: 2px solid var(--vt-color-secondary);
   transform: rotate(-45deg);
-  transition: transform 0.25s ease, border-color 0.2s ease;
+  transition:
+    transform 0.25s ease,
+    border-color 0.2s ease;
 }
 
 .light-collapse-card__header[data-collapsible='false'] .light-collapse-card__icon {
@@ -196,7 +202,9 @@ watch(
 .light-collapse-card__body {
   height: calc(100% - 42.5px);
   overflow: hidden;
-  transition: max-height 0.28s ease, opacity 0.2s ease;
+  transition:
+    max-height 0.28s ease,
+    opacity 0.2s ease;
   will-change: max-height, opacity;
 }
 

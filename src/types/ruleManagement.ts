@@ -1,7 +1,7 @@
 // 控制管理相关类型定义
 
 // 操作符类型
-export type Operator = '>' | '>=' | '<' | '<=' | '=' | 'gt' | 'gte' | 'lt' | 'lte' | 'eq'
+export type Operator = '>' | '>=' | '<' | '<=' | '=' | 'gt' | 'gte' | 'lt' | 'lte' | 'eq' | '==' | '!='
 
 // 规则表单模型类型
 export interface RuleFormModel {
@@ -9,7 +9,7 @@ export interface RuleFormModel {
   service_type: string
   channel_id: number | undefined
   point_id: number | null
-  data_type: 'T' | 'S' | null
+  data_type: string | null
   warning_level: number | null
   operator: Operator | null
   value: number | null
@@ -24,15 +24,18 @@ export interface RuleInfo {
   rule_name: string
   service_type: string
   point_id: number | null
-  data_type: 'T' | 'S' | null
+  data_type: string | null
   warning_level: number | null
   operator: Operator | null
   value: number | null
   notification?: string[]
   enabled: boolean
   description?: string
-  created_at: string
-  updated_at?: string
+  device_name?: string | null
+  point_name?: string | null
+  unit?: string | null
+  created_at: number | string
+  updated_at?: number | string
 }
 
 // 对话框暴露类型

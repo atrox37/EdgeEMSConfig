@@ -22,7 +22,6 @@ interface MonitorRuntimeBridge {
   stopMonitorSubscription: () => void
   clearSimulation: () => void
   resetRuntimeVisuals: () => void
-  visibleVarsNodes: Ref<Set<string>>
   clearMonitorOverlay: () => void
   startMonitorSubscription: () => void
   startSimulation: () => void
@@ -202,7 +201,7 @@ export function useRuleChainEditLifecycle(options: UseRuleChainEditLifecycleOpti
     options.monitorRuntime.stopMonitorSubscription()
     options.monitorRuntime.clearSimulation()
     options.monitorRuntime.resetRuntimeVisuals()
-    options.monitorRuntime.visibleVarsNodes.value.clear()
+    options.monitorRuntime.clearMonitorOverlay()
     editHistory.clear()
     nextTick(() => saveEditSnapshot())
   }

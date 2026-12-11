@@ -79,6 +79,8 @@ export default function useModelDnd() {
         label: template.label,
         description: '',
         productName: template.productName,
+        productType: template.productType,
+        productDisplayName: template.label,
         instanceId: null,
         imageUrl: template.imageUrl,
       },

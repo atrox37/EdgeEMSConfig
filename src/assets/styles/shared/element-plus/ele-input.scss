@@ -1,0 +1,205 @@
+// ============================================
+// Element Plus: Input / InputNumber / Textarea
+// Overrides: wrapper, inner, prefix/suffix, sizes
+// ============================================
+// ---- Input (base) ----
+.el-input.el-input,
+.el-textarea.el-textarea {
+  --el-input-bg-color: var(--vt-control-surface);
+  --el-input-border-color: var(--vt-border-color);
+  --el-input-hover-border-color: var(--vt-control-hover-border);
+  --el-input-focus-border-color: var(--vt-control-focus);
+  --el-input-text-color: var(--vt-text-primary);
+  --el-input-placeholder-color: var(--vt-text-placeholder);
+  --el-input-icon-color: var(--vt-text-secondary);
+  --el-input-transparent-bg-color: transparent;
+
+  width: 100%;
+  min-height: var(--vt-control-height);
+
+  // -- Size variants --
+  &.el-input--small {
+    width: 100%;
+
+    .el-input__wrapper {
+      min-height: var(--vt-control-height-sm);
+      padding: 0 var(--vt-space-1) !important;
+    }
+
+    .el-input__inner {
+      font-size: var(--vt-font-size-sm);
+    }
+  }
+
+  &.el-input--large {
+    .el-input__wrapper {
+      min-height: var(--vt-control-height-lg);
+      padding: 0 var(--vt-space-4) !important;
+    }
+
+    .el-input__inner {
+      font-size: var(--vt-font-size-lg);
+    }
+  }
+
+  // -- State: disabled --
+  &.is-disabled .el-input__wrapper {
+    box-shadow: none;
+  }
+
+  // ---- Elements ----
+  .el-input__prefix,
+  .el-input__suffix {
+    .el-input__prefix-inner,
+    .el-input__suffix-inner {
+      .el-input__icon {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        font-size: 16px;
+      }
+    }
+
+    .el-input__prefix-inner > :last-child {
+      margin-right: 8px;
+    }
+
+    .el-input__suffix-inner > :last-child {
+      margin-left: 8px;
+    }
+  }
+
+  .el-input__clear,
+  .el-input__password {
+    color: var(--vt-text-secondary);
+    font-size: 16px;
+    transition: color var(--vt-transition-fast);
+
+
+  }
+
+  .el-input__count {
+    margin-left: var(--vt-space-1);
+    color: var(--vt-text-secondary);
+    font-size: var(--vt-font-size-sm);
+  }
+
+  // ---- Input__wrapper (shared element, inside `.el-input`) ----
+  .el-input__wrapper {
+    display: flex;
+    align-items: center;
+    position: relative;
+    background-color: var(--vt-bg-input);
+    border: 1px solid var(--vt-border-color);
+    border-radius: var(--vt-radius-none);
+    // EP Input also uses inset box-shadow as border; clear it so only our border shows.
+    box-shadow: none;
+    // line-height: 32px;
+    transition:
+      border-color var(--vt-transition-fast),
+      box-shadow var(--vt-transition-fast),
+      background-color var(--vt-transition-fast);
+    padding: 1px 11px;
+
+    &:hover {
+      border-color: var(--vt-control-border);
+      box-shadow: none;
+    }
+
+    &.is-focus,
+    &.is-focused {
+      border-color: var(--vt-control-focus);
+      box-shadow: none;
+    }
+
+    &.is-disabled {
+      background-color: var(--vt-control-disabled-bg);
+      border-color: var(--vt-control-disabled-border);
+      box-shadow: none;
+    }
+  }
+
+  // ---- Input__inner + range-input (shared element) ----
+  .el-input__inner,
+  .el-range-input,
+  .el-textarea__inner {
+    width: 100%;
+    height: 100%;
+
+    &::placeholder {
+      color: var(--vt-text-placeholder);
+    }
+
+    &:disabled {
+      color: var(--vt-text-disabled);
+      cursor: not-allowed;
+    }
+
+    &:read-only {
+      color: var(--vt-text-secondary);
+    }
+  }
+
+  .el-textarea__inner {
+    min-height: 32px !important;
+  }
+
+  // ---- Textarea (separate block) ----
+  // .el-textarea {
+  //   --el-input-bg-color: var(--vt-control-surface);
+  //   --el-input-border-color: var(--vt-border-color);
+  //   --el-input-hover-border-color: var(--vt-control-hover-border);
+  //   --el-input-focus-border-color: var(--vt-border-color);
+  //   --el-input-text-color: var(--vt-text-primary);
+  //   --el-input-placeholder-color: var(--vt-text-placeholder);
+  //   --el-input-icon-color: var(--vt-text-secondary);
+  //   --el-input-transparent-bg-color: transparent;
+
+  //   .el-textarea__inner {
+  //     min-height: 80px;
+  //     padding: var(--vt-space-2);
+  //     border: 1px solid var(--vt-border-color);
+  //     border-radius: var(--vt-radius-none);
+  //     background-color: var(--vt-bg-input);
+  //     color: var(--vt-text-primary);
+  //     font-size: var(--vt-font-size-base);
+  //     line-height: var(--vt-line-height-relaxed);
+  //     resize: none;
+  //     box-shadow: none;
+  //     transition:
+  //       border-color var(--vt-transition-fast),
+  //       box-shadow var(--vt-transition-fast);
+
+  //     &:hover {
+  //       border-color: var(--vt-border-color);
+  //       box-shadow: none;
+  //     }
+
+  //     &:focus {
+  //       border-color: var(--vt-border-color);
+  //       box-shadow: none;
+  //     }
+
+  //     &::placeholder {
+  //       color: var(--vt-text-placeholder);
+  //     }
+
+  //     &:disabled {
+  //       color: var(--vt-text-disabled);
+  //       cursor: not-allowed;
+  //     }
+  //   }
+
+  //   .el-input__count {
+  //     margin-left: var(--vt-space-1);
+  //     color: var(--vt-text-secondary);
+  //     font-size: var(--vt-font-size-sm);
+  //     background-color: var(--vt-bg-input);
+  //   }
+  // }
+}
+
+// ---- InputNumber (shared input styling) ----
+.el-input-number.el-input-number {
+  width: 100%;
+}

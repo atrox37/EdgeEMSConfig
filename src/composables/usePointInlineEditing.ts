@@ -71,7 +71,10 @@ export function usePointInlineEditing(options: UsePointInlineEditingOptions) {
       const itemRowKey = (item as any).rowKey
       const idx = options.editPoints.value.findIndex((p: any) => (p as any).rowKey === itemRowKey)
       if (idx !== -1) options.editPoints.value.splice(idx, 1)
-      if (options.pendingNewRow.value && (options.pendingNewRow.value as any).rowKey === itemRowKey) {
+      if (
+        options.pendingNewRow.value &&
+        (options.pendingNewRow.value as any).rowKey === itemRowKey
+      ) {
         options.pendingNewRow.value = null
       }
       options.recomputeAllValidity()

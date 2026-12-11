@@ -23,6 +23,7 @@
 import { computed, inject } from "vue";
 import { Handle, Position, useNodeConnections, useVueFlow } from "@vue-flow/core";
 import { canPreviewNodePair, toSourceHandle, toTargetHandle } from "@/utils/modelFlowRules";
+import { useProductCatalogStore } from "@/stores/productCatalog";
 import { TOPOLOGY_CONNECTION_HINT_KEY } from "../composables/useTopologyConnectionHint";
 
 const props = withDefaults(
@@ -33,6 +34,8 @@ const props = withDefaults(
   }>(),
   { viewMode: false, borderColor: "#B3CEFA" },
 );
+
+const catalog = useProductCatalogStore();
 
 function handleStyle(side: (typeof SIDES)[number]["id"]) {
   return {
@@ -100,7 +103,7 @@ const previewTarget = computed(() => {
   const thisNode = findNode(props.nodeId);
   if (!fromNode || !thisNode) return null;
 
-  return canPreviewNodePair(fromNode, thisNode, getNodes.value, getEdges.value);
+  return canPreviewNodePair(catalog.productsByName, fromNode, thisNode, getNodes.value, getEdges.value);
 });
 
 function handleClass(side: string, type: "source" | "target") {
@@ -149,9 +152,9 @@ function handleClass(side: string, type: "source" | "target") {
   width: 15px;
   height: 15px;
   box-sizing: border-box;
-  border: 1px solid var(--node-connection-border, #b3cefa);
+  border: 1px solid var(--node-connection-border, var(--vt-topology-edge));
   border-radius: 50%;
-  background-color: #fff;
+  background-color: var(--vt-bg-page);
   opacity: 0;
   pointer-events: none !important;
   z-index: 50;
@@ -180,7 +183,7 @@ function handleClass(side: string, type: "source" | "target") {
 
 .node-connection-handle--edit {
   pointer-events: all !important;
-  // background-color: #fff;
+  // background-color: var(--vt-bg-page);
 }
 
 .node-connection-handle--edit.node-connection-handle--target {
@@ -188,8 +191,8 @@ function handleClass(side: string, type: "source" | "target") {
 }
 
 .node-connection-handle--source-active {
-  background-color: #035def;
-  border-color: #035def;
+  background-color: var(--vt-accent-text);
+  border-color: var(--vt-accent-text);
 }
 
 .node-connection-handle--preview-valid {
@@ -203,12 +206,12 @@ function handleClass(side: string, type: "source" | "target") {
 }
 
 .node-connection-handle--target-valid {
-  background-color: #ecfdf3;
+  background-color: var(--vt-notification-success-bg);
   border-color: #12b76a;
 }
 
 .node-connection-handle--target-invalid {
-  background-color: #fef3f2;
+  background-color: var(--vt-notification-error-bg);
   border-color: #f04438;
 }
 </style>

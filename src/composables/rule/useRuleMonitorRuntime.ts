@@ -1,11 +1,9 @@
-import { ref, nextTick, type Ref } from 'vue'
+import { computed, ref, type Ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getCurrentFontSize } from '@/utils/responsive'
 import wsManager from '@/utils/websocket'
 import type { Edge as FlowEdge, Node as FlowNode } from '@vue-flow/core'
 
 interface RuleChainStoreMonitorApi {
-  isFullscreen: boolean
   updateMonitorNodes: (nodes: FlowNode[]) => void
   updateMonitorEdges: (edges: FlowEdge[]) => void
 }
@@ -13,14 +11,23 @@ interface RuleChainStoreMonitorApi {
 interface UseRuleMonitorRuntimeOptions {
   currentChainId: Ref<string>
   isMonitorMode: Ref<boolean>
-  centerPanelRef: Ref<HTMLElement | null>
   edges: Ref<FlowEdge[]>
   ruleChainStore: RuleChainStoreMonitorApi
   findNode: (id: string) => FlowNode | undefined
-  viewport: Ref<{ zoom?: number; x?: number; y?: number } | undefined>
   setNodes: (payload: FlowNode[] | ((nodes: FlowNode[]) => FlowNode[])) => void
   setEdges: (payload: FlowEdge[] | ((edges: FlowEdge[]) => FlowEdge[])) => void
   toObject: () => { nodes: FlowNode[]; edges: FlowEdge[] }
+}
+
+interface MonitorVariable {
+  type?: string
+  name?: string
+  instance?: number | string
+  instance_name?: string
+  point?: number | string
+  point_name?: string
+  unit?: string
+  value?: number
 }
 
 function isCompositeVariable(varDef: { type?: string }) {
@@ -77,9 +84,7 @@ function normalizeRuleRuntimePayload(rawData: unknown): {
 
 export function useRuleMonitorRuntime(options: UseRuleMonitorRuntimeOptions) {
   const subscriptionId = ref('')
-  const visibleVarsNodes = ref<Set<string>>(new Set())
   const lastActiveNodeIds = ref<Set<string>>(new Set())
-  const nodeVarsPositions = ref<Map<string, { top: number; left: number }>>(new Map())
   const nodeVariablesData = ref<Map<string, Record<string, number>>>(new Map())
 
   let simTimer: ReturnType<typeof setInterval> | null = null
@@ -103,152 +108,25 @@ export function useRuleMonitorRuntime(options: UseRuleMonitorRuntimeOptions) {
     return String(value)
   }
 
-  function getNodeVarsData(nodeId: string) {
-    const node = options.findNode(nodeId)
-    if (!node || node.type === 'start' || node.type === 'end') return null
-
-    const varDefinitions = Array.isArray(node.data?.config?.variables)
-      ? node.data.config.variables.filter(
-          (varDef: { type?: string }) => !isCompositeVariable(varDef),
-        )
-      : []
-
-    const realtimeVars = nodeVariablesData.value.get(nodeId)
-    if (realtimeVars) {
-      return varDefinitions.map((varDef: { name?: string; point?: string }) => {
-        const varName = varDef.name || varDef.point || ''
-        const value = realtimeVars[varName] !== undefined ? realtimeVars[varName] : undefined
-        return {
-          ...varDef,
-          value,
-        }
-      })
-    }
-
-    return varDefinitions
-  }
-
-  function updateBubblePosition(nodeId: string) {
-    const node = options.findNode(nodeId)
-    if (!node || !options.centerPanelRef.value) {
-      visibleVarsNodes.value.delete(nodeId)
-      nodeVarsPositions.value.delete(nodeId)
-      return
-    }
-
-    try {
-      let nodeElement = document.querySelector(`[data-id="${nodeId}"]`) as HTMLElement | null
-      if (!nodeElement) {
-        nodeElement = document.querySelector(
-          `.vue-flow__node[data-id="${nodeId}"]`,
-        ) as HTMLElement | null
+  const nodeVarsById = computed(() => {
+    const rowsByNode = new Map<string, MonitorVariable[]>()
+    for (const [id, values] of nodeVariablesData.value) {
+      const node = options.findNode(id)
+      const definitions: MonitorVariable[] | undefined = node?.data?.config?.variables
+      if (!node || node.type === 'start' || node.type === 'end' || !Array.isArray(definitions)) {
+        continue
       }
 
-      if (!nodeElement) {
-        visibleVarsNodes.value.delete(nodeId)
-        nodeVarsPositions.value.delete(nodeId)
-        return
-      }
-
-      const nodeRect = nodeElement.getBoundingClientRect()
-      if (nodeRect.width === 0 || nodeRect.height === 0) {
-        visibleVarsNodes.value.delete(nodeId)
-        nodeVarsPositions.value.delete(nodeId)
-        return
-      }
-
-      const containerRect = options.centerPanelRef.value.getBoundingClientRect()
-      const isFullscreen = options.ruleChainStore.isFullscreen
-      const headerHeight = isFullscreen ? 0.6 * getCurrentFontSize() : 0
-
-      const maxLeft = isFullscreen ? window.innerWidth : containerRect.right
-      const maxTop = isFullscreen ? window.innerHeight - headerHeight : containerRect.bottom
-      const minLeft = isFullscreen ? 0 : containerRect.left
-      const minTop = isFullscreen ? containerRect.top : containerRect.top
-
-      if (
-        nodeRect.right < minLeft ||
-        nodeRect.left > maxLeft ||
-        nodeRect.bottom < minTop ||
-        nodeRect.top > maxTop
-      ) {
-        visibleVarsNodes.value.delete(nodeId)
-        nodeVarsPositions.value.delete(nodeId)
-        return
-      }
-
-      nodeVarsPositions.value.set(nodeId, {
-        top: nodeRect.bottom,
-        left: nodeRect.left,
-      })
-    } catch {
-      visibleVarsNodes.value.delete(nodeId)
-      nodeVarsPositions.value.delete(nodeId)
+      const rows = definitions
+        .filter((variable) => !isCompositeVariable(variable))
+        .map((variable) => ({
+          ...variable,
+          value: values[variable.name || String(variable.point ?? '')],
+        }))
+      if (rows.length) rowsByNode.set(id, rows)
     }
-  }
-
-  function getBubbleStyle(nodeId: string): Record<string, string> {
-    const position = nodeVarsPositions.value.get(nodeId)
-    if (!position || !options.centerPanelRef.value) return { display: 'none' }
-
-    const node = options.findNode(nodeId)
-    if (!node) {
-      visibleVarsNodes.value.delete(nodeId)
-      nodeVarsPositions.value.delete(nodeId)
-      return { display: 'none' }
-    }
-
-    const currentZoom = options.viewport.value?.zoom || 1
-    const scale = currentZoom
-    const bubbleWidth = 2.5 * getCurrentFontSize() * scale
-    const bubbleHeight = 3 * getCurrentFontSize() * scale
-
-    let left = position.left
-    let top = position.top
-
-    const containerRect = options.centerPanelRef.value.getBoundingClientRect()
-    const isFullscreen = options.ruleChainStore.isFullscreen
-    const headerHeight = isFullscreen ? 0.6 * getCurrentFontSize() : 0
-    const maxLeft = isFullscreen ? window.innerWidth : containerRect.right
-    const maxTop = isFullscreen ? window.innerHeight - headerHeight : containerRect.bottom
-    const minLeft = isFullscreen ? 0 : containerRect.left
-    const minTop = isFullscreen ? containerRect.top : containerRect.top
-
-    if (left + bubbleWidth > maxLeft) {
-      left = Math.max(minLeft, left)
-    }
-    if (left + bubbleWidth < minLeft) {
-      left = minLeft + bubbleWidth
-    }
-
-    if (top > maxTop + bubbleHeight) {
-      top = maxTop - bubbleHeight
-    }
-    if (top < minTop) {
-      top = minTop
-    }
-
-    if (left < minLeft || left + bubbleWidth > maxLeft || top < minTop || top > maxTop) {
-      visibleVarsNodes.value.delete(nodeId)
-      nodeVarsPositions.value.delete(nodeId)
-      return { display: 'none' }
-    }
-
-    return {
-      position: 'fixed',
-      top: `${top}px`,
-      left: `${left}px`,
-      zIndex: '99999',
-      transform: `scale(${scale})`,
-      transformOrigin: 'top left',
-    }
-  }
-
-  function updateAllBubblePositions() {
-    visibleVarsNodes.value.forEach((nodeId) => {
-      updateBubblePosition(nodeId)
-    })
-  }
+    return rowsByNode
+  })
 
   function clearSimulation() {
     if (simTimer) {
@@ -311,7 +189,6 @@ export function useRuleMonitorRuntime(options: UseRuleMonitorRuntimeOptions) {
     if (normalized.ruleId != null && currentRuleId && normalized.ruleId !== currentRuleId) return
     if (!normalized.executionNodeIds.length) return
 
-    visibleVarsNodes.value = new Set(normalized.nodeVariables.keys())
     nodeVariablesData.value = normalized.nodeVariables
 
     const currentActiveSet = new Set<string>(normalized.executionNodeIds)
@@ -323,12 +200,6 @@ export function useRuleMonitorRuntime(options: UseRuleMonitorRuntimeOptions) {
     if (hasChanged) {
       lastActiveNodeIds.value = currentActiveSet
       applyActiveRuntime(normalized.executionNodeIds)
-    }
-
-    if (visibleVarsNodes.value.size > 0) {
-      nextTick(() => {
-        updateAllBubblePositions()
-      })
     }
   }
 
@@ -373,19 +244,13 @@ export function useRuleMonitorRuntime(options: UseRuleMonitorRuntimeOptions) {
   }
 
   function clearMonitorOverlay() {
-    visibleVarsNodes.value.clear()
-    nodeVarsPositions.value.clear()
     nodeVariablesData.value.clear()
     lastActiveNodeIds.value.clear()
   }
 
   return {
-    visibleVarsNodes,
-    nodeVarsPositions,
+    nodeVarsById,
     formatNodeVarValue,
-    getNodeVarsData,
-    getBubbleStyle,
-    updateAllBubblePositions,
     startMonitorSubscription,
     stopMonitorSubscription,
     startSimulation,

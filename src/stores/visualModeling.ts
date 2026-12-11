@@ -1,11 +1,11 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { getAllInstances, getProducts } from '@/api/devicesManagement'
+import { getAllInstances } from '@/api/devicesManagement'
 import { getChannelBindings, getStationTopology, saveStationTopology } from '@/api/stationTopology'
-import type { DeviceInstanceBasic, DeviceInstanceListItem, ProductListItem } from '@/types/deviceConfiguration'
+import type { DeviceInstanceBasic, DeviceInstanceListItem } from '@/types/deviceConfiguration'
 import type { NodeChannelBinding, StationTopology } from '@/types/stationTopology'
 import type { ModelFlowData, VisualModel } from '@/types/visualModeling'
-import { setModelFlowProductRules } from '@/utils/modelFlowRules'
+import { useProductCatalogStore } from '@/stores/productCatalog'
 import { createDefaultModelFlow } from '@/utils/defaultModelFlow'
 import { normalizeTopologyFixedBindings } from '@/utils/topologyNormalize'
 
@@ -34,9 +34,6 @@ export const useVisualModelingStore = defineStore('visualModeling', () => {
   const instances = ref<DeviceInstanceBasic[]>([])
   const instancesLoaded = ref(false)
   const instancesLoading = ref(false)
-  const products = ref<ProductListItem[]>([])
-  const productsLoaded = ref(false)
-  const productsLoading = ref(false)
   const channelBindings = ref<NodeChannelBinding[]>([])
   const channelBindingsLoaded = ref(false)
   const channelBindingsLoading = ref(false)
@@ -68,29 +65,6 @@ export const useVisualModelingStore = defineStore('visualModeling', () => {
       topologyLoaded.value = true
     } finally {
       if (generation === configurationGeneration) topologyLoading.value = false
-    }
-  }
-
-  async function loadProducts(force = false) {
-    const generation = configurationGeneration
-    if (productsLoaded.value && !force) return
-    productsLoading.value = true
-    try {
-      // Station/Env have topology=null but are still needed by the fixed binding cards.
-      const response = await getProducts()
-      if (generation !== configurationGeneration) return
-      products.value = response?.data?.products ?? []
-      productsLoaded.value = true
-    } catch (error) {
-      if (generation !== configurationGeneration) return
-      console.error('[VisualModeling] 加载产品列表失败', error)
-      products.value = []
-      productsLoaded.value = true
-    } finally {
-      if (generation === configurationGeneration) {
-        setModelFlowProductRules(products.value)
-        productsLoading.value = false
-      }
     }
   }
 
@@ -165,7 +139,6 @@ export const useVisualModelingStore = defineStore('visualModeling', () => {
       const response = await saveStationTopology({
         station_id: STATION_TOPOLOGY_ID,
         station_name: 'Station',
-        description: stationTopology.value.description ?? undefined,
         flow_json: flowJson,
       })
       if (!response?.data) return false
@@ -219,25 +192,22 @@ export const useVisualModelingStore = defineStore('visualModeling', () => {
   function invalidateConfiguration() {
     configurationGeneration += 1
     topologyLoading.value = false
-    productsLoading.value = false
     instancesLoading.value = false
     channelBindingsLoading.value = false
     topologyLoaded.value = false
     instancesLoaded.value = false
-    productsLoaded.value = false
     channelBindingsLoaded.value = false
     stationTopology.value = null
     instances.value = []
-    products.value = []
     channelBindings.value = []
-    setModelFlowProductRules([])
+    useProductCatalogStore().invalidate()
   }
 
   return {
     stationTopology, topologyLoading, topologyLoaded, models, currentModelId, currentModel,
-    hasUnsavedChanges, instances, instancesLoaded, instancesLoading, products, productsLoaded,
-    productsLoading, channelBindings, channelBindingsLoaded, channelBindingsLoading,
-    loadStationTopology, loadProducts, loadInstances, loadChannelBindings, getLiveChannelIds,
+    hasUnsavedChanges, instances, instancesLoaded, instancesLoading,
+    channelBindings, channelBindingsLoaded, channelBindingsLoading,
+    loadStationTopology, loadInstances, loadChannelBindings, getLiveChannelIds,
     getModels, getModelById, createModel, updateModelInfo, saveFlowJson, deleteModel, resetTopology,
     setCurrentModel, markUnsaved, exportModel, importModel, invalidateConfiguration,
   }

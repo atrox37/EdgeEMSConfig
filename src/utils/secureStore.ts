@@ -96,4 +96,3 @@ export async function removeItem(key: string) {
   await store.delete(key)
   await store.save()
 }
-

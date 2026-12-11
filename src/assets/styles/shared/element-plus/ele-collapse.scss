@@ -1,0 +1,48 @@
+// ============================================
+// Element Plus: Collapse (el-collapse)
+// Overrides: header, wrap, content
+// ============================================
+
+// ==============================
+// el-collapse
+// ==============================
+.el-collapse.el-collapse {
+  border: none;
+
+  // color: var(--vt-text-primary);
+  .el-collapse-item__header {
+    background-color: var(--vt-bg-glass);
+    border: 1px solid;
+    border-image: var(--vt-border-gradient-popper);
+    box-shadow: 0 4px 10px 0 var(--vt-shadow-color-strong);
+    backdrop-filter: blur(20px);
+    gap: 20px;
+    font-size: 16px;
+    height: 60px;
+    line-height: 60px;
+    min-height: 60px;
+    color: var(--vt-text-primary);
+    font-weight: 600;
+
+    .el-collapse-item__title {
+      padding-left: 30px;
+    }
+
+    .el-collapse-item__arrow {
+      color: var(--vt-text-primary);
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 20px;
+    }
+  }
+
+  .el-collapse-item__wrap {
+    background-color: var(--vt-bg-glass);
+    border: none;
+
+    .el-collapse-item__content {
+      padding-bottom: 10px;
+      // font-style: 16px;
+    }
+  }
+}

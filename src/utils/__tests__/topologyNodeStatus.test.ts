@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import type { Node as FlowNode } from '@vue-flow/core'
-import { setModelFlowProductRules } from '@/utils/modelFlowRules'
 import { getNodeTopologyStatus } from '@/utils/topologyNodeStatus'
 
 const products = [
@@ -12,11 +11,14 @@ const products = [
   },
   {
     product_name: 'Meter',
+    displayName: 'Site meter',
     topology: {
       connections: [{ products: ['PCS'], min: 0, max: null }],
     },
   },
 ]
+
+const productsByName = new Map(products.map((product) => [product.product_name, product]))
 
 function productNode(id: string, productName: string, instanceId?: number): FlowNode {
   return {
@@ -33,29 +35,26 @@ function productNode(id: string, productName: string, instanceId?: number): Flow
 
 describe('getNodeTopologyStatus', () => {
   it('returns warning when required connections are missing', () => {
-    setModelFlowProductRules(products)
     const nodes = [productNode('pcs-1', 'PCS', 1), productNode('meter-1', 'Meter', 2)]
-    const status = getNodeTopologyStatus(nodes[0], nodes, [])
+    const status = getNodeTopologyStatus(productsByName, nodes[0], nodes, [])
 
     expect(status?.level).toBe('warning')
     expect(status?.messages).toContain('Not connected to the topology.')
-    expect(status?.messages.some((message) => message.includes('Meter'))).toBe(true)
+    expect(status?.messages.some((message) => message.includes('Site meter'))).toBe(true)
   })
 
   it('returns ok when connection rules are satisfied', () => {
-    setModelFlowProductRules(products)
     const nodes = [productNode('pcs-1', 'PCS', 1), productNode('meter-1', 'Meter', 2)]
     const edges = [{ source: 'pcs-1', target: 'meter-1' }]
-    const status = getNodeTopologyStatus(nodes[0], nodes, edges)
+    const status = getNodeTopologyStatus(productsByName, nodes[0], nodes, edges)
 
     expect(status?.level).toBe('ok')
     expect(status?.title).toBe('Connections satisfied')
   })
 
   it('returns error when instance binding is missing', () => {
-    setModelFlowProductRules(products)
     const nodes = [productNode('pcs-1', 'PCS')]
-    const status = getNodeTopologyStatus(nodes[0], nodes, [])
+    const status = getNodeTopologyStatus(productsByName, nodes[0], nodes, [])
 
     expect(status?.level).toBe('error')
     expect(status?.messages).toContain('Instance binding is required.')

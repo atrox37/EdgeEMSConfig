@@ -83,7 +83,7 @@ const handleClose = () => {
 const submit = async () => {
   formRef.value.validate(async (valid: boolean) => {
     if (!valid) return
-    let outValue: any = form.value.value
+    const outValue: any = form.value.value
     submitLoading.value = true
     try {
       const res = await publishPointValue(channelId!.value, {

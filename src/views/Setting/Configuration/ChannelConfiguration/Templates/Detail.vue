@@ -193,7 +193,7 @@ const viewMode = computed(() => (viewModeSwitch.value ? 'mappings' : 'points'))
 const templateDetail = ref<ChannelTemplateDetail | null>(null)
 
 const templateProtocol = computed(
-  () => templateDetail.value?.protocol || ('modbus_tcp' as 'modbus_tcp'),
+  () => templateDetail.value?.protocol || 'modbus_tcp',
 )
 
 const emptyPoints: PointInfoResponse = {
@@ -372,6 +372,7 @@ onMounted(() => {
 <style scoped lang="scss">
 @use '@/assets/styles/components/point-table' as pt;
 @use '@/assets/styles/components/points-tables-host' as pth;
+@use '@/assets/styles/variables' as *;
 
 .voltage-class.template-detail-page {
   height: 100%;
@@ -405,6 +406,7 @@ onMounted(() => {
     height: 100%;
     display: flex;
     flex-direction: column;
+    padding: 0 $spacing-lg;
   }
 
   :deep(.el-tabs__content) {
@@ -424,6 +426,8 @@ onMounted(() => {
     overflow: hidden;
     @include pt.point-table-host-layout();
   }
+
+  @include pth.points-tables-point-table-overrides();
 }
 </style>
 

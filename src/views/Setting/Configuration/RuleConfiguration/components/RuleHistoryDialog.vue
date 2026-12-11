@@ -4,7 +4,7 @@
     ref="dialogRef"
     :title="dialogTitle"
     dialog-class="rule-history-dialog-wrapper"
-    style="height: 80%;"
+    style="height: 80%"
   >
     <template #dialog-body>
       <div class="rule-history-dialog">
@@ -81,8 +81,11 @@
                   </div>
 
                   <div class="rule-history-dialog__detail-item">
-                    <span class="rule-history-dialog__detail-label">Execution Steps </span>
-                    <div v-if="getExecutionGraph(historyRow(row))?.nodes.length" class="rule-history-dialog__flow">
+                    <span class="rule-history-dialog__detail-label">Execution Steps</span>
+                    <div
+                      v-if="getExecutionGraph(historyRow(row))?.nodes.length"
+                      class="rule-history-dialog__flow"
+                    >
                       <RuleHistoryExecutionFlow :graph="getExecutionGraph(historyRow(row))!" />
                     </div>
                     <!-- <div
@@ -129,7 +132,10 @@
                     <span v-else class="rule-history-dialog__detail-value">-</span>
                   </div>
 
-                  <div v-if="getDisplayActions(historyRow(row)).length" class="rule-history-dialog__detail-item">
+                  <div
+                    v-if="getDisplayActions(historyRow(row)).length"
+                    class="rule-history-dialog__detail-item"
+                  >
                     <span class="rule-history-dialog__detail-label">Actions Excuted</span>
                     <div class="rule-history-dialog__actions-list">
                       <div
@@ -149,11 +155,7 @@
                           "
                         >
                           {{
-                            action.success === false
-                              ? 'Failed'
-                              : action.success
-                                ? 'Success'
-                                : '-'
+                            action.success === false ? 'Failed' : action.success ? 'Success' : '-'
                           }}
                         </span>
                       </div>
@@ -201,7 +203,6 @@
         </div>
       </div>
     </template>
-
   </FormDialog>
 </template>
 
@@ -402,7 +403,7 @@ defineExpose({ open })
     padding: 0;
     overflow-x: auto;
     overflow-y: auto;
-    background: #f5f6fa;
+    background: var(--vt-bg-body);
   }
 
   .rule-history-dialog__steps {
@@ -465,7 +466,7 @@ defineExpose({ open })
 
   .rule-history-dialog__detail-label {
     margin-top: 20px;
-    color: #333333;
+    color: var(--vt-text-regular);
     font-size: 14px;
     line-height: 22px;
   }
@@ -479,7 +480,7 @@ defineExpose({ open })
     display: flex;
     align-items: center;
     gap: 4px;
-    color: #333333;
+    color: var(--vt-text-regular);
     font-size: 14px;
     line-height: 22px;
   }
@@ -487,7 +488,7 @@ defineExpose({ open })
   .rule-history-dialog__trigger-icon {
     width: 14px;
     height: 14px;
-    color: #3b82f6;
+    color: var(--vt-accent-text);
   }
 
   .rule-history-dialog__trigger-value {
@@ -506,10 +507,10 @@ defineExpose({ open })
     align-items: center;
     gap: 6px;
     padding: 2px 6px;
-    border: 1px solid #fadc19;
+    border: 1px solid var(--vt-color-warning);
     border-radius: 999px;
-    background: #feffe8;
-    color: #cfaf0f;
+    background: color-mix(in srgb, var(--vt-color-warning) 12%, transparent);
+    color: var(--vt-color-warning);
     font-size: 12px;
     line-height: 16px;
   }
@@ -518,7 +519,7 @@ defineExpose({ open })
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #fadc19;
+    background: var(--vt-color-warning);
   }
 
   .rule-history-dialog__detail-value {
@@ -629,7 +630,7 @@ defineExpose({ open })
     display: flex;
     flex-direction: column;
     border-radius: 8px;
-    background: #F5F6FA;
+    background: var(--vt-bg-body);
     // gap: var(--vt-space-1);
   }
 
@@ -637,13 +638,13 @@ defineExpose({ open })
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--vt-space-2); 
+    gap: var(--vt-space-2);
     padding: 9px 20px;
     // border-radius: var(--vt-radius-sm);
     // background: color-mix(in srgb, var(--vt-color-primary) 4%, transparent);
-    border-bottom: 1px solid #ECEDF6;
+    border-bottom: 1px solid var(--vt-border-color-soft);
     line-height: 22px;
-    color: #333333;
+    color: var(--vt-text-regular);
     &:last-child {
       border-bottom: 0;
     }
@@ -654,17 +655,16 @@ defineExpose({ open })
     font-size: var(--vt-font-size-xs);
     line-height: 1.3;
     padding: 2px 6px;
-    border-radius: 10px; 
-
+    border-radius: 10px;
 
     &.is-success {
       color: var(--vt-color-success);
-      background-color: #E8FFEA;
+      background-color: color-mix(in srgb, var(--vt-color-success) 12%, transparent);
     }
 
     &.is-failed {
       color: var(--vt-color-danger);
-      background-color: #FFEBEB;
+      background-color: color-mix(in srgb, var(--vt-color-danger) 12%, transparent);
     }
   }
 }

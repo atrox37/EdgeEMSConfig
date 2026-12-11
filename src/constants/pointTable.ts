@@ -1,3 +1,5 @@
+export const POINT_VALUE_PLACEHOLDER = '--'
+
 /** point-table BEM popper class names（供 schema 与 el-select popper-class 共用） */
 export const POINT_TABLE_POPPER = {
   filter: 'point-table__popper--filter',

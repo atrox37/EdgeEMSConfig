@@ -1,0 +1,171 @@
+// ============================================
+// Element Plus: Menu (el-menu)
+// Overrides: base, items, active, collapse, popup
+// ============================================
+
+// ==============================
+// el-menu
+// ==============================
+.el-menu.el-menu {
+  --el-menu-bg-color: transparent;
+  --el-menu-text-color: var(--vt-text-primary);
+  --el-menu-hover-bg-color: transparent;
+  --el-menu-hover-text-color: var(--vt-text-primary);
+  --el-menu-active-color: var(--vt-text-primary);
+  --el-menu-item-height: var(--vt-nav-item-height);
+  --el-menu-item-font-size: var(--vt-font-size-base);
+  --el-menu-base-level-padding: var(--vt-space-5);
+  --el-menu-icon-width: 24px;
+  --el-menu-border-color: transparent;
+
+  color: var(--vt-text-primary);
+  font-family: var(--vt-font-family-base);
+  background: transparent;
+  border-right: none !important;
+  transition: all 0.3s ease;
+
+  // ---- Items (no border between) ----
+  .el-menu-item:not(:last-child) {
+    border-bottom: none;
+  }
+
+  // ---- Collapse mode ----
+  &.el-menu--collapse {
+    width: 44px;
+
+    .el-menu-item,
+    .el-sub-menu__title {
+      justify-content: center;
+      padding: 0;
+      text-align: center;
+    }
+
+    .el-sub-menu.is-active > .el-sub-menu__title,
+    .el-menu-item.is-active,
+    .el-menu-item.is-active:hover {
+      background: var(--vt-nav-active-bg);
+    }
+
+    .el-menu-item:not(.is-active):hover,
+    .el-sub-menu > .el-sub-menu__title:hover {
+      background: var(--vt-bg-hover);
+    }
+  }
+
+  // ---- Inline sub-menu ----
+  &.el-menu--inline {
+    background: transparent;
+
+    .el-menu-item {
+      justify-content: flex-start;
+      height: var(--vt-nav-child-height);
+      margin-bottom: 10px;
+      padding-left: 55px !important;
+      color: var(--vt-text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: var(--vt-nav-child-height);
+
+      &:hover {
+        background: var(--vt-bg-hover);
+        color: var(--vt-text-primary);
+      }
+
+      &.is-active {
+        color: var(--vt-nav-child-active-text);
+        background: var(--vt-nav-child-active-bg);
+      }
+    }
+  }
+
+  // ---- Sub-menu title padding (non-collapsed) ----
+  &:not(.el-menu--collapse) .el-sub-menu__title {
+    padding-right: 0;
+  }
+}
+
+// ==============================
+// el-menu-item / el-sub-menu__title (shared)
+// ==============================
+.el-menu-item,
+.el-sub-menu__title {
+  display: flex;
+  align-items: center;
+  // height: 42px !important;
+  margin-bottom: var(--vt-nav-item-gap);
+  padding-left: 20px;
+  // font-size: 14px !important;
+  // line-height: 42px !important;
+  // background-color: transparent;
+  border-radius: 0 !important;
+
+  .el-icon.el-sub-menu__icon-arrow {
+    display: none;
+  }
+
+  &:hover {
+    color: var(--vt-text-primary);
+    background: var(--vt-bg-hover);
+  }
+}
+
+// ---- Active states ----
+.el-menu-item.is-active,
+.el-sub-menu.is-active > .el-sub-menu__title {
+  background: var(--vt-nav-active-bg);
+}
+
+.el-menu-item-group .el-menu-item.is-active {
+  background: var(--vt-nav-active-bg);
+}
+
+// ==============================
+// Popup popper (sub-menu dropdown)
+// ==============================
+.el-popper.is-pure:has(.el-menu--vertical:first-child) {
+  position: relative;
+  margin-left: 22px;
+  background: var(--vt-nav-popup-bg);
+  border: 1px solid;
+  border-image: var(--vt-border-gradient-popper);
+  backdrop-filter: blur(100px);
+
+  .el-menu--popup {
+    min-width: 200px;
+    padding: 10px 20px;
+    border-radius: 0;
+
+    .el-menu-item {
+      height: var(--vt-nav-child-height);
+      margin-bottom: 10px;
+      padding-left: 30px;
+      font-size: 12px;
+      line-height: var(--vt-nav-child-height);
+
+      &:hover {
+        color: var(--vt-text-primary);
+        background: var(--vt-bg-hover);
+      }
+
+      &.is-active {
+        color: var(--vt-text-primary);
+        background: var(--vt-nav-child-active-bg);
+      }
+    }
+  }
+
+  // ---- Arrow ----
+  &::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: -5.5px;
+    z-index: 99;
+    width: 10px;
+    height: 10px;
+    background: linear-gradient(45deg, #374b73 50%, transparent 50%);
+    border-bottom: 1px solid #415479;
+    border-left: 1px solid #415479;
+    transform: rotate(45deg);
+  }
+}

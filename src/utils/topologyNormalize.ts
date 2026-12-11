@@ -6,7 +6,8 @@ import {
   isTopologyHandleSide,
   parseTopologyHandleSide,
 } from '@/utils/modelFlowRules'
-import { getNodeInstanceId } from '@/utils/visualModeling'
+import { getCatalogProductDisplayName } from '@/constants/deviceProducts'
+import { getNodeDisplayLabel, getNodeInstanceId } from '@/utils/visualModeling'
 import { countMeterNodes, MAX_METER_NODES, METER_NODE_LIMIT_MESSAGE } from '@/utils/topologyNodeLimits'
 
 export type TopologyIssueLevel = 'error' | 'warning'
@@ -40,7 +41,9 @@ export interface TopologyValidationOptions {
 
 const ROOT_FIELDS = new Set(['nodes', 'edges', 'fixedBindings'])
 const NODE_FIELDS = new Set(['id', 'type', 'position', 'data'])
-const NODE_DATA_FIELDS = new Set(['label', 'description', 'productName', 'instanceId'])
+const NODE_DATA_FIELDS = new Set([
+  'label', 'description', 'productName', 'productType', 'productDisplayName', 'instanceId',
+])
 const EDGE_FIELDS = new Set(['id', 'type', 'source', 'target', 'sourceHandle', 'targetHandle'])
 const FIXED_BINDING_FIELDS = new Set(['stationInstanceId', 'environmentInstanceId'])
 
@@ -49,10 +52,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 function cloneJson<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
-}
-
-function nodeLabel(node: ModelFlowNode): string {
-  return node.data.label?.trim() || node.data.productName || node.id
 }
 
 function finishValidation(issues: TopologyIssue[]): TopologyValidationResult {
@@ -87,6 +86,7 @@ function validateFixedInstance(
   label: 'Station' | 'Environment',
   instancesById: Map<number, DeviceInstanceBasic>,
   issues: TopologyIssue[],
+  displayName: (productName: string) => string,
 ) {
   if (!instanceId) {
     issues.push({
@@ -105,7 +105,7 @@ function validateFixedInstance(
     issues.push({
       level: 'error',
       code: 'instance_product_mismatch',
-      message: `${label} is bound to an instance of ${instance.product_name}, not ${expectedProductName}.`,
+      message: `${label} is bound to an instance of ${displayName(instance.product_name)}, not ${displayName(expectedProductName)}.`,
     })
   }
 }
@@ -123,6 +123,9 @@ export function validateTopologyForPersistence(
   const edgeIds = new Set<string>()
   const instanceOwners = new Map<number, string>()
   const productsByName = new Map(products.map((product) => [product.product_name, product]))
+  const displayName = (name: string) => getCatalogProductDisplayName(productsByName, name)
+  const nodeLabel = (node: ModelFlowNode) =>
+    getNodeDisplayLabel(node.data, displayName(node.data.productName ?? '')) || node.id
   const instancesById = new Map((options?.instances ?? []).map((instance) => [instance.instance_id, instance]))
 
   if (countMeterNodes(nodes) > MAX_METER_NODES) {
@@ -142,7 +145,7 @@ export function validateTopologyForPersistence(
     if (!productName || (productsByName.size > 0 && !productsByName.has(productName))) {
       issues.push({ level: 'error', code: 'unknown_product', message: `Node "${nodeLabel(node)}" references an unknown product.`, nodeId: node.id })
     } else if (!productsByName.get(productName)?.topology) {
-      issues.push({ level: 'error', code: 'product_not_topological', message: `Product "${productName}" cannot be placed in the topology.`, nodeId: node.id })
+      issues.push({ level: 'error', code: 'product_not_topological', message: `Product "${displayName(productName)}" cannot be placed in the topology.`, nodeId: node.id })
     }
     const instanceId = getNodeInstanceId(node.data)
     if (instanceId === null) {
@@ -159,7 +162,7 @@ export function validateTopologyForPersistence(
     if (!instance) {
       issues.push({ level: 'error', code: 'unknown_instance', message: `Node "${nodeLabel(node)}" references an instance that no longer exists.`, nodeId: node.id })
     } else if (productName && instance.product_name !== productName) {
-      issues.push({ level: 'error', code: 'instance_product_mismatch', message: `Node "${nodeLabel(node)}" is bound to an instance of ${instance.product_name}, not ${productName}.`, nodeId: node.id })
+      issues.push({ level: 'error', code: 'instance_product_mismatch', message: `Node "${nodeLabel(node)}" is bound to an instance of ${displayName(instance.product_name)}, not ${displayName(productName)}.`, nodeId: node.id })
     }
   }
 
@@ -192,7 +195,7 @@ export function validateTopologyForPersistence(
       continue
     }
     connectedPairs.add(pair)
-    if (!canConnectNodes(source, target)) {
+    if (!canConnectNodes(productsByName, source, target)) {
       issues.push({ level: 'error', code: 'invalid_connection', message: `Connection between "${nodeLabel(source)}" and "${nodeLabel(target)}" is not allowed.` })
       continue
     }
@@ -201,8 +204,8 @@ export function validateTopologyForPersistence(
   }
 
   for (const node of nodes) {
-    for (const rule of getNodeConnectionRuleStates(node, nodes, edges)) {
-      const group = rule.products.join(', ')
+    for (const rule of getNodeConnectionRuleStates(productsByName, node, nodes, edges)) {
+      const group = rule.products.map(displayName).join(', ')
       if (rule.count < rule.min) {
         issues.push({
           level: 'error',
@@ -249,10 +252,10 @@ export function validateTopologyForPersistence(
     issues.push({ level: 'error', code: 'duplicate_instance_binding', message: `Instance #${fixedBindings.stationInstanceId} is bound to both Station and Environment.` })
   }
   if (fixedBindings?.stationInstanceId) {
-    validateFixedInstance(fixedBindings.stationInstanceId, options?.stationProductName, 'Station', instancesById, issues)
+    validateFixedInstance(fixedBindings.stationInstanceId, options?.stationProductName, 'Station', instancesById, issues, displayName)
   }
   if (fixedBindings?.environmentInstanceId) {
-    validateFixedInstance(fixedBindings.environmentInstanceId, options?.environmentProductName, 'Environment', instancesById, issues)
+    validateFixedInstance(fixedBindings.environmentInstanceId, options?.environmentProductName, 'Environment', instancesById, issues, displayName)
   }
 
   return finishValidation(issues)
@@ -288,6 +291,8 @@ export function createPersistedTopologyFlow(flow: ModelFlowData): ModelFlowData 
         label: node.data?.label ?? '',
         description: node.data?.description ?? '',
         productName: node.data?.productName ?? '',
+        productType: node.data?.productType?.trim() || undefined,
+        productDisplayName: node.data?.productDisplayName?.trim() || undefined,
         instanceId: getNodeInstanceId(node.data),
       },
     })),
@@ -344,7 +349,18 @@ export function validateTopologyImport(
     if (!isRecord(node.data)) {
       issues.push({ level: 'error', code: 'invalid_node_data', message: `Node ${index + 1} has invalid data.` })
     } else {
-      addUnknownFields(node.data, NODE_DATA_FIELDS, `nodes[${index}].data`, issues)
+      const path = `nodes[${index}].data`
+      addUnknownFields(node.data, NODE_DATA_FIELDS, path, issues)
+      for (const field of ['productType', 'productDisplayName']) {
+        const metadata = node.data[field]
+        if (metadata != null && typeof metadata !== 'string') {
+          issues.push({
+            level: 'error',
+            code: 'invalid_product_metadata',
+            message: `"${path}.${field}" must be a string or null.`,
+          })
+        }
+      }
     }
   }
   for (const [index, edge] of (edges ?? []).entries()) {

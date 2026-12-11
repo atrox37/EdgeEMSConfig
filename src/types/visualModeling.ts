@@ -19,6 +19,9 @@ export interface ModelNodeData {
   productName?: string
   /** 当前节点绑定的唯一设备实例；null 表示尚未绑定。 */
   instanceId?: number | null
+  /** 产品元数据，可由后端从产品目录回填。 */
+  productType?: string | null
+  productDisplayName?: string | null
   /** 产品图片 URL（画布展示，不持久化） */
   imageUrl?: string
 }
@@ -69,6 +72,7 @@ export interface ModelNodeTemplate {
   label: string
   description: string
   productName?: string
+  productType?: string
   instanceId?: number
   imageUrl?: string
   /** 拓扑连线规则，来自产品 topology.connections。 */

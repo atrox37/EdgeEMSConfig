@@ -1,11 +1,13 @@
-import { formatRealtimePointValue } from '@/utils/pointRealtime'
+import { formatRealtimePointValue, normalizePointTimestamp } from '@/utils/pointRealtime'
 import { formatUpdateTime } from '@/utils/csvExport'
-import { POINT_TABLE_CELL, POINT_TABLE_COL, POINT_TABLE_POPPER } from '@/constants/pointTable'
+import { formatEnumReading, isEnumPoint } from '@/utils/pointEnum'
+import { POINT_TABLE_CELL, POINT_TABLE_COL, POINT_TABLE_POPPER, POINT_VALUE_PLACEHOLDER } from '@/constants/pointTable'
 import { getDeviceRoutingTypeLabel } from '@/validators/deviceRouting'
+import type { PointTypeMeta } from '@/types/deviceConfiguration'
 
 export type DevicePointCategory = 'measurement' | 'action' | 'property'
 
-export interface DevicePointRow {
+export interface DevicePointRow extends PointTypeMeta {
   name?: string
   value?: number | string | null
   unit?: string
@@ -29,6 +31,23 @@ export interface DevicePointColumn {
   className?: string
   valueClassName?: string
   display: (row: DevicePointRow, ctx: DevicePointColumnContext) => string
+}
+
+/** WebSocket inst M 对枚举点推送的是枚举 key，需要换成标签展示。 */
+export function isEnumMeasurement(row: DevicePointRow, category: DevicePointCategory): boolean {
+  return category === 'measurement' && isEnumPoint(row)
+}
+
+export function formatDevicePointValue(
+  row: DevicePointRow,
+  category: DevicePointCategory,
+  enumEmptyLabel?: string,
+): string {
+  if (isEnumMeasurement(row, category)) {
+    const reading = normalizePointTimestamp(row.update_ts) === undefined ? null : row.value
+    return formatEnumReading(row, reading, undefined, enumEmptyLabel)
+  }
+  return formatRealtimePointValue(row.value, row.update_ts)
 }
 
 export function getDevicePointColumns(ctx: DevicePointColumnContext): DevicePointColumn[] {
@@ -55,7 +74,7 @@ export function getDevicePointColumns(ctx: DevicePointColumnContext): DevicePoin
       valueClassName: POINT_TABLE_CELL.value,
       display: (row) => ctx.category === 'property'
         ? String(row.value ?? '--')
-        : formatRealtimePointValue(row.value, row.update_ts),
+        : formatDevicePointValue(row, ctx.category, POINT_VALUE_PLACEHOLDER),
     },
   ]
 
@@ -136,7 +155,7 @@ export function getDeviceRoutingColumns(ctx: DeviceRoutingColumnContext): Device
     {
       key: 'point_id',
       label: 'Point ID',
-      minWidth: 120,
+      minWidth: 76,
       className: POINT_TABLE_COL.pointId,
       editor: 'readonly',
       fieldClassKey: 'point_id',
@@ -146,7 +165,7 @@ export function getDeviceRoutingColumns(ctx: DeviceRoutingColumnContext): Device
     {
       key: 'point_name',
       label: 'Point Name',
-      minWidth: 220,
+      minWidth: 136,
       className: POINT_TABLE_COL.signalName,
       editor: 'readonly',
       fieldClassKey: 'point_name',
@@ -156,7 +175,7 @@ export function getDeviceRoutingColumns(ctx: DeviceRoutingColumnContext): Device
     {
       key: 'channel',
       label: 'Channel',
-      minWidth: 180,
+      minWidth: 144,
       className: POINT_TABLE_COL.channel,
       editor: 'channel',
       fieldClassKey: 'routing_channel_id',
@@ -168,7 +187,7 @@ export function getDeviceRoutingColumns(ctx: DeviceRoutingColumnContext): Device
     {
       key: 'channel_type',
       label: 'Channel Point Type',
-      minWidth: 180,
+      minWidth: 152,
       className: POINT_TABLE_COL.channelType,
       editor: 'channel-type',
       fieldClassKey: 'routing_channel_type',
@@ -180,7 +199,7 @@ export function getDeviceRoutingColumns(ctx: DeviceRoutingColumnContext): Device
     {
       key: 'channel_point',
       label: 'Channel Point',
-      minWidth: 220,
+      minWidth: 176,
       className: POINT_TABLE_COL.channelPoint,
       editor: 'channel-point',
       fieldClassKey: 'routing_channel_point_id',
@@ -193,7 +212,7 @@ export function getDeviceRoutingColumns(ctx: DeviceRoutingColumnContext): Device
     {
       key: 'enabled',
       label: 'Enabled',
-      minWidth: 120,
+      minWidth: 96,
       className: POINT_TABLE_COL.enabled,
       editor: 'enabled',
       fieldClassKey: 'routing_enabled',

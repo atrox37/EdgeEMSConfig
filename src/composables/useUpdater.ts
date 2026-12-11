@@ -115,7 +115,7 @@ export function useUpdater() {
       `
         <div style="max-height: 400px; overflow-y: auto;">
           <div style="margin-bottom: 15px;">
-            <h3 style="margin: 0 0 10px 0; color: #409EFF;">?????ùùù v${version}</h3>
+            <h3 style="margin: 0 0 10px 0; color: #409EFF;">?????ÔøΩÔøΩÔøΩ v${version}</h3>
             ${dateStr ? `<p style="color: #909399; font-size: 12px; margin: 0;">????????: ${dateStr}</p>` : ''}
           </div>
           <div style="margin-top: 15px; padding: 10px; background: #f5f7fa; border-radius: 4px;">
@@ -134,7 +134,7 @@ export function useUpdater() {
         type: 'info',
         customClass: 'update-dialog',
         showClose: false,
-      }
+      },
     )
       .then(async () => {
         await installUpdate()
@@ -171,7 +171,10 @@ export function useUpdater() {
         if (event.event === 'Progress') {
           downloadedBytes.value += event.data.chunkLength
           if (totalBytes.value && totalBytes.value > 0) {
-            downloadPercent.value = Math.min(100, Math.round((downloadedBytes.value / totalBytes.value) * 100))
+            downloadPercent.value = Math.min(
+              100,
+              Math.round((downloadedBytes.value / totalBytes.value) * 100),
+            )
           }
           return
         }
@@ -190,7 +193,7 @@ export function useUpdater() {
           confirmButtonText: 'OK',
           cancelButtonText: 'Later',
           type: 'success',
-        }
+        },
       )
         .then(() => {
           ElMessage.info('Please restart the application to complete the update')
@@ -204,7 +207,9 @@ export function useUpdater() {
       return true
     } catch (error) {
       console.error('install update failed:', error)
-      ElMessage.error(`install update failed: ${error instanceof Error ? error.message : String(error)}`)
+      ElMessage.error(
+        `install update failed: ${error instanceof Error ? error.message : String(error)}`,
+      )
       isInstalling.value = false
       installPhase.value = 'idle'
       progressMessage.value = 'Update failed. Please try again.'

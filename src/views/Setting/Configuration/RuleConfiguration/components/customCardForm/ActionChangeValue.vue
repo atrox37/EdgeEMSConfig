@@ -1,7 +1,7 @@
 <template>
   <div class="voltage-class rule-card-form action-change-value-form">
-    <el-form ref="formRef" label-width="90px" :model="cardData">
-      <RuleCardBasicSection :card-data="cardData" />
+    <el-form ref="formRef" label-width="90px" :model="localCardData">
+      <RuleCardBasicSection v-model:card-data="localCardData" />
 
       <div
         class="main-section"
@@ -11,7 +11,7 @@
         }"
       >
         <RuleCardVariableSection
-          :card-data="cardData"
+          :card-data="localCardData"
           :collapsed="collapsedSection === 'variable'"
           include-action-point-type
           :instance-options="instanceOptions"
@@ -33,7 +33,7 @@
         />
 
         <ActionChangeValueRuleSection
-          :card-data="cardData"
+          :card-data="localCardData"
           :collapsed="collapsedSection === 'rule'"
           :single-variable-options="singleVariableOptions"
           :variable-options="variableOptions"
@@ -61,16 +61,17 @@ import ActionChangeValueRuleSection from './sections/ActionChangeValueRuleSectio
 
 const formRef = ref()
 const props = defineProps<{ cardData: any }>()
-const cardData = ref<any>({})
+/** 本地可编辑副本：与 props.cardData 区分命名，避免同名遮蔽引起的歧义 */
+const localCardData = ref<any>({})
 
 watch(
   () => props.cardData,
   (value) => {
     if (!value) return
-    cardData.value = value
-    cardData.value.config = cardData.value.config || {}
-    if (!Array.isArray(cardData.value.config.variables)) cardData.value.config.variables = []
-    if (!Array.isArray(cardData.value.config.rule)) cardData.value.config.rule = []
+    localCardData.value = value
+    localCardData.value.config = localCardData.value.config || {}
+    if (!Array.isArray(localCardData.value.config.variables)) localCardData.value.config.variables = []
+    if (!Array.isArray(localCardData.value.config.rule)) localCardData.value.config.rule = []
   },
   { immediate: true },
 )
@@ -103,7 +104,7 @@ const {
   onCombinedOperandChange,
   onCombinedExtraOperandChange,
 } = useFunctionSwitchVariables({
-  cardData,
+  cardData: localCardData,
   includeActionPointType: true,
   onVariablesChanged: () => rulesBridge.clearInvalidVariableReferences(),
 })
@@ -115,7 +116,7 @@ const {
   normalizeRules,
   clearInvalidVariableReferences,
 } = useActionChangeValueRules({
-  cardData,
+  cardData: localCardData,
   variableNameOptions,
 })
 
@@ -126,10 +127,10 @@ function validateForm(): Promise<{ valid: boolean; data: any }> {
     const form = formRef.value as { validate?: (cb: (valid: boolean) => void) => void } | undefined
     if (form && typeof form.validate === 'function') {
       form.validate((valid: boolean) => {
-        resolve({ valid: !!valid, data: cardData.value })
+        resolve({ valid: !!valid, data: localCardData.value })
       })
     } else {
-      resolve({ valid: true, data: cardData.value })
+      resolve({ valid: true, data: localCardData.value })
     }
   })
 }
@@ -141,7 +142,7 @@ onMounted(() => {
 })
 
 watch(
-  () => cardData.value?.config?.variables,
+  () => localCardData.value?.config?.variables,
   () => {
     normalizeVariables()
     normalizeRules()

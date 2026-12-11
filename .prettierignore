@@ -1,0 +1,26 @@
+# 依赖与构建产物
+node_modules
+dist
+dist-ssr
+coverage
+target
+src-tauri/target
+
+# 自动生成的类型声明
+auto-imports.d.ts
+components.d.ts
+
+# 锁文件
+pnpm-lock.yaml
+package-lock.json
+
+# 报告与临时产物
+reports
+stats.html
+*.log
+
+# 静态资源
+public
+
+# 由他人维护的脚本（含模板字符串拼装，格式化会改变输出）
+script

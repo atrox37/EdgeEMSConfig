@@ -45,22 +45,20 @@
     }
 
     &:hover {
-      // color: var(--vt-text-primary);
-      background: url('@/assets/images/sidebar-tag-hover.png') center / 100% 100% no-repeat;
-      background-color: transparent;
+      background: var(--vt-bg-hover);
     }
   }
 
   // ---- Active states ----
   .el-menu-item.is-active,
-  .el-sub-menu.is-active>.el-sub-menu__title {
-    color: #ffffff;
-    background: url('@/assets/images/sidebar-tag-selected.png') center / 100% 100% no-repeat;
+  .el-sub-menu.is-active > .el-sub-menu__title {
+    color: var(--vt-color-primary);
+    background: var(--vt-bg-elevated);
   }
 
   .el-menu-item-group .el-menu-item.is-active {
-    color: #ffffff;
-    background: url('@/assets/images/sidebar-tag-selected.png') center / 100% 100% no-repeat;
+    color: var(--vt-color-primary);
+    background: var(--vt-bg-elevated);
   }
 
   &:not(:last-child) {
@@ -78,17 +76,15 @@
       text-align: center;
     }
 
-    .el-sub-menu.is-active>.el-sub-menu__title,
+    .el-sub-menu.is-active > .el-sub-menu__title,
     .el-menu-item.is-active,
     .el-menu-item.is-active:hover {
-      background: url('@/assets/images/sidebar-collapseTag-selected.png') center / 100% 100% no-repeat;
-      background-color: transparent;
+      background: var(--vt-bg-elevated);
     }
 
     .el-menu-item:not(.is-active):hover,
-    .el-sub-menu>.el-sub-menu__title:hover {
-      background: url('@/assets/images/sidebar-collapseTag-hover.png') center / 100% 100% no-repeat;
-      background-color: transparent;
+    .el-sub-menu > .el-sub-menu__title:hover {
+      background: var(--vt-bg-hover);
     }
   }
 
@@ -123,8 +119,6 @@
     padding-right: 0;
   }
 }
-
-
 
 // ==============================
 // Popup popper (sub-menu dropdown)
@@ -166,13 +160,13 @@
     content: '';
     position: absolute;
     top: 10px;
-    left: -0.5500px;
+    left: -0.55px;
     z-index: 99;
     width: 10px;
     height: 10px;
-    background: linear-gradient(45deg, #374b73 50%, transparent 50%);
-    border-bottom: 1px solid #415479;
-    border-left: 1px solid #415479;
+    background: linear-gradient(45deg, var(--vt-bg-panel) 50%, transparent 50%);
+    border-bottom: 1px solid var(--vt-border-color);
+    border-left: 1px solid var(--vt-border-color);
     transform: rotate(45deg);
   }
 }

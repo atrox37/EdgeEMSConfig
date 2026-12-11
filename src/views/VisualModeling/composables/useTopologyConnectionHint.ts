@@ -6,6 +6,7 @@ import {
   type Node as FlowNode,
   useVueFlow,
 } from '@vue-flow/core'
+import { useProductCatalogStore } from '@/stores/productCatalog'
 import { canPreviewNodePair, getConnectionRuleHint } from '@/utils/modelFlowRules'
 
 export interface UseTopologyConnectionHintOptions {
@@ -15,6 +16,7 @@ export interface UseTopologyConnectionHintOptions {
 }
 
 export function useTopologyConnectionHint(options: UseTopologyConnectionHintOptions) {
+  const catalog = useProductCatalogStore()
   const {
     connectionStartHandle,
     connectionEndHandle,
@@ -34,7 +36,7 @@ export function useTopologyConnectionHint(options: UseTopologyConnectionHintOpti
     const toNode = nodes.find((node) => node.id === connectionEndHandle.value?.nodeId)
     if (!fromNode || !toNode || fromNode.id === toNode.id) return 'invalid'
 
-    return canPreviewNodePair(fromNode, toNode, nodes, edges) ? 'valid' : 'invalid'
+    return canPreviewNodePair(catalog.productsByName, fromNode, toNode, nodes, edges) ? 'valid' : 'invalid'
   })
 
   const connectionLineOptions = computed(() => ({
@@ -65,7 +67,7 @@ export function useTopologyConnectionHint(options: UseTopologyConnectionHintOpti
 
     if (fromNode.id === toNode.id) return 'Cannot connect to the same node.'
 
-    const ruleHint = getConnectionRuleHint(fromNode, toNode, edges, nodes)
+    const ruleHint = getConnectionRuleHint(catalog.productsByName, fromNode, toNode, edges, nodes)
     if (ruleHint) return ruleHint
     if (connectionStatus.value === 'valid') return 'Release to connect.'
     return ''

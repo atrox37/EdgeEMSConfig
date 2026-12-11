@@ -33,7 +33,6 @@
       :row-key="(row: any) => row.point_id"
       :row-class-name="getRowClass"
       :height="tableBodyHeight"
-      stripe
       class="point-table__table"
       empty-text="no Data"
       v-loading="props.loading"
@@ -68,6 +67,7 @@
           :label="col.label"
           :min-width="col.minWidth"
           :class-name="col.className"
+          :show-overflow-tooltip="!props.isEditing && col.key === 'iec61850_address'"
         >
           <template #default="{ row: rawRow }">
             <PointTableCell
@@ -191,13 +191,14 @@ const emit = defineEmits<{
   'change-edit-filter': [value: string]
 }>()
 
-const originalPoints = inject(OriginalPointsKey, ref<PointInfo[]>([]))
+// 与 props.originalPoints 区分命名，避免同名遮蔽
+const injectedOriginalPoints = inject(OriginalPointsKey, ref<PointInfo[]>([]))
 const injectedChannelName = inject(ChannelNameKey, ref(''))
 const originalPointsList = computed<PointInfo[]>(() => {
   if (Array.isArray(props.originalPoints) && props.originalPoints.length >= 0) {
     return props.originalPoints as PointInfo[]
   }
-  return (originalPoints?.value || []) as PointInfo[]
+  return (injectedOriginalPoints?.value || []) as PointInfo[]
 })
 
 const editPoints = ref<PointInfo[]>([])

@@ -1,16 +1,31 @@
 <template>
-  <FormDialog title="Device Instance Detail" width="800px" ref="dialogRef" @close="handleClose" style="height: 80%;">
+  <FormDialog
+    ref="dialogRef"
+    title="Device Instance Detail"
+    width="800px"
+    style="height: 80%;"
+    :show-close="!submitLoading"
+    :close-on-press-escape="!submitLoading"
+    @close="handleClose"
+  >
     <template #dialog-body>
       <div class="voltage-class instance-detail-dialog">
-        <el-form ref="formRef" :model="form" :rules="rules" label-width="120px" class="instance-detail__form">
+        <el-form
+          ref="formRef"
+          :model="form"
+          :rules="rules"
+          :disabled="submitLoading"
+          label-width="120px"
+          class="instance-detail__form"
+        >
           <LightCollapseCard
             v-model="isBasicOpen"
             title="Basic Information"
+            class="instance-detail__basic-card"
             :collapsible="false"
-            class="instance-detail__card"
           >
             <div class="instance-detail__section">
-              <el-form-item v-if="!isCreateMode" label="Instance ID:" prop="instance_id">
+              <el-form-item v-if="isEditing && !isCreateMode" label="Instance ID:" prop="instance_id">
                 <span class="instance-detail__readonly-text">{{ form.instance_id }}</span>
               </el-form-item>
               <el-form-item label="Instance Name:" prop="instance_name">
@@ -25,81 +40,67 @@
                   <el-option v-for="product in props.productOptions" :key="product.value" :label="product.label"
                     :value="product.value" />
                 </el-select>
-                <span v-else class="instance-detail__readonly-text">{{ form.product_name }}</span>
+                <span v-else class="instance-detail__readonly-text">{{ productLabel }}</span>
               </el-form-item>
             </div>
           </LightCollapseCard>
 
           <LightCollapseCard
-            v-if="showPropertiesSection"
+            v-if="selectedProduct"
             v-model="isPropertiesOpen"
             title="Properties"
-            auto-height
+            class="instance-detail__properties-card"
             :collapsible="false"
-            class="instance-detail__card instance-detail__card--grow"
           >
-            <template #actions>
-              <el-button
-                v-if="isEditing"
-                type="primary"
-                size="small"
-                @click.stop="addPropertyAtTop"
-                circle
-              >
-                <AppIcon name="i-tabler-plus" className="instance-detail__btn-icon" />
-              </el-button>
-            </template>
-            <div class="instance-detail__section instance-detail__section--full">
-              <div class="instance-detail__properties">
-                <div class="instance-detail__properties-grid">
-                  <!-- 编辑态：基于数组 editProperties 渲染，可编辑 key 与 value -->
-                  <template v-if="isEditing">
-                    <div v-if="!hasEditProperties" class="instance-detail__properties-empty">
-                      No properties yet. Click the plus button to add one.
-                    </div>
-                    <div v-for="(prop, index) in editProperties" :key="`property-edit-${index}`"
-                      class="instance-detail__property-item">
-                      <div class="instance-detail__property-content">
-                        <div class="instance-detail__property-key-container">
-                          <el-input v-model="prop.key" placeholder="Key" class="instance-detail__property-key-input">
-                          </el-input>
-                        </div>
-                        <span class="instance-detail__property-separator">:</span>
-                        <div class="instance-detail__property-value-container instance-detail__property-value-box">
-                          <el-input v-model="prop.value" placeholder="Value"
-                            class="instance-detail__property-value-input">
-                            <template #suffix>
-                              <el-button @click="removePropertyByIndex(index)" circle>
-                                <AppIcon name="i-tabler-trash" className="instance-detail__btn-icon" />
-                              </el-button>
-                            </template>
-                          </el-input>
-                        </div>
-                      </div>
-                    </div>
-                  </template>
-                  <!-- 只读态：基于对象 entries 渲染显示 key 与 value -->
-                  <template v-else>
-                    <div v-if="!hasProperties" class="instance-detail__properties-empty">
-                      No properties available.
-                    </div>
-                    <div v-for="(value, key) in form.properties" :key="`property-${key}`"
-                      class="instance-detail__property-item">
-                      <div class="instance-detail__property-content">
-                        <div class="instance-detail__property-key-container">
-                          <span class="instance-detail__property-key">{{ key }}</span>
-                        </div>
-                        <span class="instance-detail__property-separator">:</span>
-                        <div class="instance-detail__property-value-container">
-                          <span class="instance-detail__property-value instance-detail__property-value-box">{{
-                            value
-                          }}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </template>
-                </div>
+            <div class="instance-detail__properties">
+              <p v-if="propertyStatus === 'loading'" role="status">Loading properties…</p>
+              <div v-else-if="propertyStatus === 'error'" class="instance-detail__property-error">
+                <span role="alert">Could not load properties for this product.</span>
+                <el-button @click="propertyLoadAttempt++">Retry</el-button>
               </div>
+              <p v-else-if="isStationProduct && !hasCoordinateFields" role="alert">
+                This station template must define Longitude and Latitude.
+              </p>
+              <p v-else-if="propertyFields.length === 0">This product has no properties.</p>
+              <el-form-item
+                v-for="property in propertyFields"
+                :key="property.property_id"
+                class="instance-detail__property"
+                :label="property.name + ':'"
+                label-width="220px"
+                :required="isEditing && isRequiredProperty(property)"
+                :error="propertyError(property)"
+              >
+                <el-select
+                  v-if="isEditing && property.options?.length"
+                  :model-value="propertyValue(property)"
+                  @update:model-value="propertyDrafts[property.property_id] = $event"
+                  clearable
+                  :value-on-clear="''"
+                  :title="property.description || undefined"
+                  placeholder="Select a value"
+                >
+                  <el-option
+                    v-for="option in property.options"
+                    :key="option"
+                    :label="option"
+                    :value="option"
+                  />
+                </el-select>
+                <el-input
+                  v-else
+                  :model-value="propertyValue(property)"
+                  :readonly="!isEditing"
+                  :placeholder="isEditing ? undefined : '—'"
+                  @update:model-value="propertyDrafts[property.property_id] = $event"
+                  :inputmode="property.type === 'number' ? 'decimal' : 'text'"
+                  :title="property.description || undefined"
+                >
+                  <template v-if="property.unit" #suffix>
+                    <span class="instance-detail__property-unit">{{ property.unit }}</span>
+                  </template>
+                </el-input>
+              </el-form-item>
             </div>
           </LightCollapseCard>
         </el-form>
@@ -107,11 +108,19 @@
     </template>
 
     <template #dialog-footer>
-      <el-button @click="handleCancel">{{
+      <el-button :disabled="submitLoading" @click="handleCancel">{{
         isCreateMode ? 'Cancel' : isEditing ? 'Cancel Edit' : 'Cancel'
         }}</el-button>
       <el-button v-if="!isEditing && !forceReadOnly" type="primary" @click="handleEdit"> Edit </el-button>
-      <el-button v-else type="primary" :loading="submitLoading" @click="handleSubmit"> Submit </el-button>
+      <el-button
+        v-else-if="isEditing"
+        type="primary"
+        :loading="submitLoading"
+        :disabled="!canSubmitProperties"
+        @click="handleSubmit"
+      >
+        Submit
+      </el-button>
     </template>
   </FormDialog>
 </template>
@@ -119,17 +128,18 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
-import AppIcon from '@/components/AppIcon.vue'
-import { getInstanceDetail } from '@/api/devicesManagement'
-import type { DeviceInstanceDetail, AddDeviceInstanceDetail } from '@/types/deviceConfiguration'
-import { createInstance, updateInstance } from '@/api/devicesManagement'
+import {
+  createInstance,
+  getInstanceDetail,
+  getProductPoints,
+  updateInstance,
+} from '@/api/devicesManagement'
+import { getProductDisplayName } from '@/constants/deviceProducts'
+import type { AddDeviceInstanceDetail, DeviceInstanceDetail, ProductProperty } from '@/types/deviceConfiguration'
 import LightCollapseCard from '@/components/common/LightCollapseCard.vue'
 const props = defineProps<{
   productOptions: { label: string; value: string }[]
 }>()
-
-/** 暂时隐藏 Properties 区块，恢复时改为 true */
-const showPropertiesSection = false
 
 const formRef = ref<FormInstance>()
 const dialogRef = ref<any>()
@@ -151,8 +161,110 @@ const form = ref<DeviceInstanceDetail>({
   properties: {},
 })
 
-// 编辑时的属性数据副本（数组形式，便于编辑 key 与 value）
-const editProperties = ref<Array<{ key: string; value: string | number }>>([])
+const productLabel = computed(() => {
+  const name = form.value.product_name
+  return props.productOptions.find((product) => product.value === name)?.label ?? getProductDisplayName(name)
+})
+
+const selectedProduct = computed(() =>
+  dialogRef.value?.dialogVisible ? form.value.product_name : '',
+)
+const propertyFields = ref<ProductProperty[]>([])
+const propertyDrafts = ref<Record<number, string>>({})
+const propertyStatus = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
+const propertyLoadAttempt = ref(0)
+const productType = ref<string>()
+const stationCoordinateNames = ['Longitude', 'Latitude']
+const isStationProduct = computed(
+  () => selectedProduct.value === 'Station' || productType.value === 'Station',
+)
+
+function isRequiredProperty(property: ProductProperty) {
+  return isStationProduct.value && stationCoordinateNames.includes(property.name)
+}
+
+const hasCoordinateFields = computed(() =>
+  stationCoordinateNames.every((name) => propertyFields.value.some((property) => property.name === name)),
+)
+
+function savedPropertyValue(property: ProductProperty): string {
+  const saved = form.value.properties[property.name]
+  if (saved === null && isRequiredProperty(property)) return ''
+  return typeof saved === 'string' ? saved : (JSON.stringify(saved) ?? '')
+}
+
+function propertyValue(property: ProductProperty): string {
+  return propertyDrafts.value[property.property_id] ?? savedPropertyValue(property)
+}
+
+function invalidPropertyNumber(property: ProductProperty) {
+  const raw = propertyValue(property)
+  return (
+    isEditing.value &&
+    property.type === 'number' &&
+    raw !== savedPropertyValue(property) &&
+    raw.trim() !== '' &&
+    !Number.isFinite(Number(raw))
+  )
+}
+
+function propertyError(property: ProductProperty) {
+  if (
+    isEditing.value &&
+    isRequiredProperty(property) &&
+    propertyDrafts.value[property.property_id]?.trim() === ''
+  ) {
+    return property.name + ' is required.'
+  }
+  return invalidPropertyNumber(property) ? 'Enter a valid number.' : ''
+}
+
+function parsePropertyInput(property: ProductProperty) {
+  const raw = propertyValue(property)
+  return property.type === 'number' ? Number(raw) : raw
+}
+
+const canSubmitProperties = computed(() => {
+  if ((isCreateMode.value || isStationProduct.value) && propertyStatus.value !== 'ready') return false
+  if (isStationProduct.value && !hasCoordinateFields.value) return false
+
+  return !propertyFields.value.some(
+    (property) =>
+      invalidPropertyNumber(property) ||
+      (isRequiredProperty(property) && propertyValue(property).trim() === ''),
+  )
+})
+
+watch(
+  [selectedProduct, propertyLoadAttempt],
+  async ([productName], _previous, onCleanup) => {
+    propertyFields.value = []
+    propertyDrafts.value = {}
+    productType.value = undefined
+    propertyStatus.value = productName ? 'loading' : 'idle'
+    if (!productName) return
+
+    let active = true
+    onCleanup(() => {
+      active = false
+    })
+    try {
+      const response = await getProductPoints(productName, { skipGlobalLoading: true })
+      if (!active) return
+      const product = response.success && response.data?.product
+      if (!product) {
+        propertyStatus.value = 'error'
+        return
+      }
+      productType.value = product.type
+      propertyFields.value = product.properties ?? []
+      propertyStatus.value = 'ready'
+    } catch {
+      if (active) propertyStatus.value = 'error'
+    }
+  },
+  { flush: 'sync' },
+)
 
 // 原始表单快照，用于取消编辑时恢复
 const originalFormSnapshot = ref<DeviceInstanceDetail | null>(null)
@@ -161,13 +273,11 @@ const applyDetail = (detailData: DeviceInstanceDetail) => {
     instance_id: detailData.instance_id,
     instance_name: detailData.instance_name,
     product_name: detailData.product_name,
-    properties: detailData.properties,
-  } as any
+    properties: detailData.properties ?? {},
+  }
+  propertyDrafts.value = {}
   originalFormSnapshot.value = JSON.parse(JSON.stringify(form.value))
 }
-
-const hasProperties = computed(() => Object.keys(form.value.properties || {}).length > 0)
-const hasEditProperties = computed(() => editProperties.value.length > 0)
 
 // 表单验证规则
 const rules = {
@@ -179,17 +289,6 @@ const rules = {
   product_name: [{ required: true, message: 'Please select product', trigger: 'change' }],
 }
 
-const addPropertyAtTop = () => {
-  if (!isEditing.value) return
-  editProperties.value.unshift({ key: '', value: '' })
-}
-
-// 删除属性
-const removePropertyByIndex = (index: number) => {
-  if (!isEditing.value) return
-  editProperties.value.splice(index, 1)
-}
-
 // 打开对话框
 const open = async (
   instanceIdOrNull: number | null,
@@ -199,7 +298,7 @@ const open = async (
   // 新建：传入 null 时，清空表单并进入编辑状态
   try {
     if (!instanceIdOrNull) {
-      isEditing.value = true
+      isEditing.value = false
       isBasicOpen.value = true
       isPropertiesOpen.value = true
       didUpdate.value = false
@@ -209,7 +308,7 @@ const open = async (
         product_name: options?.productName ?? '',
         properties: {},
       } as any
-      editProperties.value = []
+      isEditing.value = true
       originalFormSnapshot.value = JSON.parse(JSON.stringify(form.value))
     } else {
       isEditing.value = false
@@ -243,11 +342,11 @@ const handleCancel = () => {
   // 重置编辑状态
   if (isEditing.value && !isCreateMode.value) {
     isEditing.value = false
+    propertyDrafts.value = {}
     // 恢复原始表单
     if (originalFormSnapshot.value) {
       form.value = JSON.parse(JSON.stringify(originalFormSnapshot.value))
     }
-    editProperties.value = []
   } else {
     if (didUpdate.value) {
       emit('submit')
@@ -260,11 +359,6 @@ const handleCancel = () => {
 // 编辑
 const handleEdit = () => {
   if (forceReadOnly.value) return
-  // 创建编辑数据副本
-  editProperties.value = Object.entries(form.value.properties).map(([k, v]) => ({
-    key: k,
-    value: v as string | number,
-  }))
   // 生成原始快照（若尚未生成）
   if (!originalFormSnapshot.value) {
     originalFormSnapshot.value = JSON.parse(JSON.stringify(form.value))
@@ -275,23 +369,18 @@ const handleEdit = () => {
 // 提交
 const handleSubmit = () => {
   formRef.value?.validate(async (valid) => {
-    if (valid) {
-      if (showPropertiesSection) {
-        const newProps: Record<string, string | number> = {}
-        for (const item of editProperties.value) {
-          if (item.key !== '') newProps[item.key] = item.value
-        }
-        form.value.properties = newProps
-      } else if (isCreateMode.value) {
-        form.value.properties = {}
-      }
+    if (valid && !submitLoading.value && canSubmitProperties.value) {
       submitLoading.value = true
       try {
         if (isCreateMode.value) {
           const data: AddDeviceInstanceDetail = {
             instance_name: form.value.instance_name,
             product_name: form.value.product_name,
-            properties: form.value.properties,
+            properties: Object.fromEntries(
+              propertyFields.value
+                .filter((property) => propertyValue(property).trim() !== '')
+                .map((property) => [property.name, parsePropertyInput(property)]),
+            ),
           }
           const res = await createInstance(data)
           if (res.success) {
@@ -306,14 +395,40 @@ const handleSubmit = () => {
             close()
           }
         } else {
-          const res = await updateInstance(form.value)
+          const { instance_id, instance_name } = form.value
+          const changedProperties = propertyFields.value.filter(
+            (property) => propertyValue(property) !== savedPropertyValue(property),
+          )
+          const nameChanged = instance_name !== originalFormSnapshot.value?.instance_name
+          if (!nameChanged && changedProperties.length === 0) {
+            propertyDrafts.value = {}
+            isEditing.value = false
+            return
+          }
+
+          const data: Parameters<typeof updateInstance>[0] = { instance_id }
+          if (nameChanged) data.instance_name = instance_name
+          if (changedProperties.length) {
+            // The update endpoint replaces the whole property map. Preserve the latest sibling values.
+            const current = await getInstanceDetail(instance_id)
+            if (!current.success) return
+            data.properties = { ...current.data.instance.properties }
+            for (const property of changedProperties) {
+              if (propertyValue(property).trim() === '') {
+                delete data.properties[property.name]
+              } else {
+                data.properties[property.name] = parsePropertyInput(property)
+              }
+            }
+          }
+
+          const res = await updateInstance(data)
           if (res.success) {
             ElMessage.success('Device instance updated successfully')
             isEditing.value = false
             didUpdate.value = true
-            const detailData = await getInstanceDetail(form.value.instance_id as number)
-            applyDetail(detailData.data.instance)
-            editProperties.value = []
+            const updated = res.data?.instance ?? (await getInstanceDetail(instance_id)).data.instance
+            applyDetail(updated)
           }
         }
       } finally {
@@ -328,7 +443,6 @@ const handleClose = () => {
   // 重置编辑状态
   if (isEditing.value) {
     isEditing.value = false
-    editProperties.value = []
   }
   if (didUpdate.value) {
     emit('submit')
@@ -350,15 +464,16 @@ defineExpose({ open, close })
 <style scoped lang="scss">
 @use '@/assets/styles/_variables.scss' as *;
 
-.voltage-class .instance-detail-dialog {
+.voltage-class.instance-detail-dialog {
   height: 100%;
-  overflow-y: auto;
+  min-height: 0;
 
   .instance-detail__form {
     display: flex;
     flex-direction: column;
     gap: 20px;
     height: 100%;
+    min-height: 0;
   }
 
   .instance-detail__section {
@@ -366,18 +481,6 @@ defineExpose({ open, close })
     flex-wrap: wrap;
     column-gap: 12px;
     row-gap: 16px;
-  }
-
-  .instance-detail__section--full {
-    flex-direction: column;
-    gap: 10px;
-    flex: 1;
-    min-height: 0;
-  }
-
-  .instance-detail__form-item {
-    width: calc(50% - 6px);
-    margin-right: 0;
   }
 
   :deep(.el-form-item) {
@@ -397,125 +500,65 @@ defineExpose({ open, close })
     font-size: 14px;
   }
 
-  :deep(.instance-detail__btn-icon) {
-    width: 16px;
-    height: 16px;
-  }
-
   :deep(.el-form-item__content) {
     align-items: flex-start !important;
   }
 
-  .instance-detail__properties {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: visible;
-    background-color: var(--vt-color-white-05);
-    position: relative;
-    border: 1px solid var(--vt-color-white-10);
-    border-radius: var(--vt-radius-md);
-    padding: 8px;
-
-    .instance-detail__properties-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-    }
-
-    .instance-detail__property-item {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 6px;
-      background-color: transparent;
-      min-height: 32px;
-      position: relative;
-      // padding: 6px 8px;
-      border-bottom: 1px dashed var(--vt-color-white-10);
-
-      .instance-detail__property-item:last-child {
-        border-bottom: none;
-      }
-    }
-
-    .instance-detail__property-content {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .instance-detail__property-key-container {
-      width: 180px;
-      flex: 0 0 180px;
-    }
-
-    .instance-detail__property-value-container {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .instance-detail__property-key-input {
-      width: 100%;
-    }
-
-    .instance-detail__property-value-input {
-      width: 100%;
-    }
-
-    .instance-detail__property-key,
-    .instance-detail__property-value {
-      font-size: 14px;
-      color: var(--vt-text-primary);
-      word-break: break-all;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      display: block;
-    }
-
-    .instance-detail__property-key {
-      text-align: right;
-    }
-
-    .instance-detail__property-separator {
-      color: var(--vt-text-secondary);
-      font-weight: 600;
-      margin: 0 2px;
-      flex-shrink: 0;
-      font-size: 14px;
-    }
-
-    .instance-detail__property-value-box {
-      display: block;
-      padding: 4px 8px;
-      background: var(--vt-color-white-05);
-      border: 1px solid var(--vt-color-white-15);
-      border-radius: var(--vt-radius-sm);
-      color: var(--vt-text-primary);
-    }
-
-    .instance-detail__properties-empty {
-      padding: 10px 8px;
-      font-size: 13px;
-      color: var(--vt-text-secondary);
-    }
+  .instance-detail__basic-card {
+    flex-shrink: 0;
   }
 
-  .instance-detail__card {
-    display: block;
-  }
-
-  .instance-detail__card--grow {
-    flex: 1;
-    min-height: 0;
+  .instance-detail__properties-card {
     display: flex;
+    flex: 1;
     flex-direction: column;
+    min-height: 0;
 
+    :deep(.light-collapse-card__header) {
+      flex-shrink: 0;
+    }
 
-
+    :deep(.light-collapse-card__body),
+    :deep(.light-collapse-card__body-inner) {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      height: auto;
+      min-height: 0;
+    }
   }
 
+  .instance-detail__properties {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 0;
+    padding-right: 6px;
+    padding-bottom: 18px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+
+    p {
+      margin: 0;
+      color: var(--vt-text-secondary);
+    }
+  }
+
+  .instance-detail__property-error {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  :deep(.instance-detail__property) {
+    flex-shrink: 0;
+    width: 100%;
+  }
+
+  .instance-detail__property-unit {
+    color: var(--vt-text-secondary);
+    white-space: nowrap;
+  }
 }
 </style>

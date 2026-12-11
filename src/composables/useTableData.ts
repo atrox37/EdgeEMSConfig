@@ -209,37 +209,43 @@ export function useTableData<
     confirmMessage?: string,
     appendTo?: HTMLElement | null,
   ) => {
+    if (!config.deleteUrl) {
+      ElMessage.warning('Delete function is not enabled')
+      return false
+    }
+
     try {
-      if (!config.deleteUrl) {
-        ElMessage.warning('Delete function is not enabled')
-        return false
-      } else {
-        const deleteUrl = config.deleteUrl!.replace('{id}', String(id))
-        ElMessageBox.confirm(
-          confirmMessage || 'Are you sure you want to delete this record?',
-          'Delete Confirmation',
-          {
-            confirmButtonText: 'Confirm',
-            cancelButtonText: 'Cancel',
-            type: 'warning',
-            center: true,
-            customClass: 'delete-confirm-box',
-            showClose: false,
-            cancelButtonType: 'text',
-            confirmButtonType: 'danger',
-            appendTo: appendTo || 'body',
-          },
-        ).then(async () => {
-          loading.value = true
-          const response = await Request.delete(deleteUrl)
-          if (response.success) {
-            ElMessage.success('Deleted successfully')
-            await fetchTableData()
-            return true
-          }
-        })
+      await ElMessageBox.confirm(
+        confirmMessage || 'Are you sure you want to delete this record?',
+        'Delete Confirmation',
+        {
+          confirmButtonText: 'Confirm',
+          cancelButtonText: 'Cancel',
+          type: 'warning',
+          center: true,
+          customClass: 'delete-confirm-box',
+          showClose: false,
+          cancelButtonType: 'text',
+          confirmButtonType: 'danger',
+          appendTo: appendTo || 'body',
+        },
+      )
+    } catch {
+      return false
+    }
+
+    loading.value = true
+    try {
+      const response = await Request.delete(config.deleteUrl.replace('{id}', String(id)))
+      if (!response.success) {
+        ElMessage.error(response.message || 'Failed to delete record.')
         return false
       }
+      ElMessage.success('Deleted successfully')
+      await fetchTableData()
+      return true
+    } catch {
+      return false
     } finally {
       loading.value = false
     }

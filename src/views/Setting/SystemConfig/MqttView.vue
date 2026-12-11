@@ -1,25 +1,5 @@
 <template>
   <div class="system-mqtt">
-    <div class="system-mqtt__header">
-      <div class="system-mqtt__title-row">
-        <h2 class="system-mqtt__title">Cloud Link</h2>
-        <span v-permission="'engineer'" class="system-mqtt__header-sync">
-          <el-button
-            type="primary"
-            :loading="syncing"
-            :disabled="isBusy || mqttStatus.connected !== true"
-            @click="handleSyncToCloud"
-          >
-            <AppIcon v-if="!syncing" name="i-tabler-cloud-upload" />
-            Sync to Cloud
-          </el-button>
-        </span>
-      </div>
-      <p class="system-mqtt__desc">
-        Configure MQTT and TLS for the cloud platform, then publish saved device models and topology when linked.
-      </p>
-    </div>
-
     <div class="system-mqtt__panel">
       <div class="system-mqtt__body">
         <div class="system-mqtt__left">
@@ -162,13 +142,6 @@
                 v-model="form.client_id"
                 :disabled="isBusy"
                 placeholder="Client ID"
-              />
-            </el-form-item>
-            <el-form-item label="Device SN:" prop="device_sn" required>
-              <el-input
-                v-model="form.device_sn"
-                :disabled="isBusy"
-                placeholder="Device serial number"
               />
             </el-form-item>
             <el-form-item label="Product SN:" prop="product_sn" required>
@@ -339,10 +312,31 @@
         </div>
 
         <div class="system-mqtt__right">
-          <el-card class="system-mqtt__status-card">
-            <template #header>
-              <div class="system-mqtt__status-title">Connection Status</div>
+          <CloudAccountBindingPanel
+            layout="sidebar"
+            class="system-mqtt__binding-card"
+          >
+            <template #footer-actions>
+              <el-button
+                v-permission="'engineer'"
+                type="primary"
+                size="small"
+                class="system-mqtt__sync-btn"
+                :loading="syncing"
+                :disabled="isBusy"
+                @click="handleSyncToCloud"
+              >
+                <AppIcon v-if="!syncing" name="i-tabler-cloud-upload" />
+                Sync to Cloud
+              </el-button>
             </template>
+          </CloudAccountBindingPanel>
+          <el-card
+            class="system-mqtt__status-card"
+            shadow="never"
+            header="Transport (MQTT)"
+            footer-class="cloud-link-card-actions"
+          >
             <div class="system-mqtt__status-line">
               <div
                 class="system-mqtt__status-main"
@@ -377,23 +371,7 @@
               <span>Broker</span>
               <span class="system-mqtt__status-value">{{ mqttStatus.broker || '-' }}</span>
             </div>
-            <div class="system-mqtt__status-field">
-              <span>Device SN</span>
-              <span class="system-mqtt__status-value">{{ mqttStatus.device_sn || '-' }}</span>
-            </div>
-            <div class="system-mqtt__status-field">
-              <span>Product SN</span>
-              <span class="system-mqtt__status-value">{{ mqttStatus.product_sn || mqttStatus.product_name || '-' }}</span>
-            </div>
-            <div class="system-mqtt__status-field">
-              <span>TLS</span>
-              <span class="system-mqtt__status-value">{{ sslStatusText }}</span>
-            </div>
-            <div v-if="effectiveTlsEnabled" class="system-mqtt__status-field">
-              <span>TLS Files</span>
-              <span class="system-mqtt__status-value">{{ tlsFilesStatusText }}</span>
-            </div>
-            <div v-permission="'engineer'" class="system-mqtt__status-actions">
+            <template v-if="canManageConnection" #footer>
               <el-button
                 size="small"
                 type="primary"
@@ -412,7 +390,7 @@
               >
                 Disconnect
               </el-button>
-            </div>
+            </template>
           </el-card>
         </div>
       </div>
@@ -424,7 +402,9 @@
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { CircleCheckFilled, Delete, InfoFilled, Loading, Upload, WarningFilled } from '@element-plus/icons-vue'
 import LightCollapseCard from '@/components/common/LightCollapseCard.vue'
+import CloudAccountBindingPanel from '@/components/cloudBinding/CloudAccountBindingPanel.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import { cloudLinkFailureMessage } from '@/api/cloudBinding'
 import { useUserStore } from '@/stores/user'
 import { canAccessConfigTool } from '@/utils/rolePermission'
 import { isRequestCanceled } from '@/utils/request'
@@ -451,8 +431,8 @@ import {
   getMqttConfig,
   getMqttStatus,
   reconnectMqtt,
-  uploadCertificateFile,
   updateMqttConfig,
+  uploadCertificateFile,
   triggerInstSync,
 } from '@/api/systemConfig'
 
@@ -485,7 +465,7 @@ const certUploadingType = ref<CertificateType | ''>('')
 const certDeletingType = ref<CertificateType | ''>('')
 
 const mqttStatus = reactive<MqttStatusSnapshot>({
-  broker: '', connected: undefined, device_sn: '', product_name: '', product_sn: '', ssl_enabled: undefined,
+  broker: '', connected: undefined, device_sn: '', ssl_enabled: undefined,
 })
 
 const certInfo = reactive<CertificateInfoSnapshot>({ cert_dir: '', files: [] })
@@ -525,8 +505,16 @@ const form = reactive<MqttFormModel>({
 })
 
 const isBusy = computed(
-  () => loading.value || saving.value || disconnecting.value || reconnecting.value || statusLoading.value || syncing.value || certLoading.value
-    || Boolean(certUploadingType.value) || Boolean(certDeletingType.value),
+  () =>
+    loading.value ||
+    saving.value ||
+    disconnecting.value ||
+    reconnecting.value ||
+    statusLoading.value ||
+    syncing.value ||
+    certLoading.value ||
+    Boolean(certUploadingType.value) ||
+    Boolean(certDeletingType.value),
 )
 
 const statusText = computed(() => {
@@ -544,32 +532,31 @@ const statusIconClass = computed(() => {
   if (mqttStatus.connected === false) return 'is-disconnected'
   return 'is-unknown'
 })
-const effectiveTlsEnabled = computed(() => {
-  if (typeof mqttStatus.ssl_enabled === 'boolean') return mqttStatus.ssl_enabled
-  return form.ssl_enabled
-})
-const sslStatusText = computed(() => {
-  if (typeof mqttStatus.ssl_enabled === 'boolean') {
-    return mqttStatus.ssl_enabled ? 'Enabled' : 'Disabled'
-  }
-  return form.ssl_enabled ? 'Enabled (pending apply)' : 'Disabled (pending apply)'
-})
+
 const certFileList = computed(() => certInfo.files || [])
-const installedCertificateCount = computed(() =>
-  certTypeOptions.filter((item) => getCertExists(item.type)).length,
+const getCertRecord = (certType: CertificateType): CertificateFileSnapshot | undefined => {
+  const fileNames: Record<CertificateType, string[]> = {
+    ca_cert: ['amazonrootca1.pem', 'ca.pem'],
+    client_cert: ['certificate.pem.crt', 'client.crt'],
+    client_key: ['private.pem.key', 'client.key'],
+  }
+  const matches = certFileList.value.filter((item) =>
+    fileNames[certType].includes(String(item.file || '').toLowerCase()),
+  )
+  return matches.find((item) => item.exists) || matches[0]
+}
+const getCertExists = (certType: CertificateType) =>
+  certificateInfoLoaded.value && Boolean(getCertRecord(certType)?.exists)
+
+const missingCertificates = computed(() =>
+  certTypeOptions.filter((item) => !getCertExists(item.type)),
 )
-const tlsFilesStatusText = computed(() => {
-  if (!certificateInfoLoaded.value) return 'Unknown'
-  return `${installedCertificateCount.value} / ${certTypeOptions.length} installed`
-})
-const missingCertificates = computed(() => certTypeOptions.filter((item) => !getCertExists(item.type)))
 const certificateValidationError = computed(() => {
   if (!form.ssl_enabled || !certificateValidationAttempted.value || certLoading.value) return ''
   if (!certificateInfoLoaded.value) return 'Could not verify TLS files. Apply settings again to retry.'
   if (!missingCertificates.value.length) return ''
   return `Upload the missing TLS files: ${missingCertificates.value.map((item) => item.label).join(', ')}.`
 })
-
 const splitPatterns = (text: string) =>
   text.split(/[\n,]/).map((s) => s.trim()).filter(Boolean)
 
@@ -612,7 +599,6 @@ const rules: FormRules = {
   broker_keepalive_secs: [{ validator: validateIntMin('Broker Keepalive', 5), trigger: 'change' }],
   broker_port: [{ validator: validatePort, trigger: 'change' }],
   client_id: [{ validator: validateRequired('Client ID'), trigger: 'blur' }],
-  device_sn: [{ validator: validateRequired('Device SN'), trigger: 'blur' }],
   product_sn: [{ validator: validateRequired('Product SN'), trigger: 'blur' }],
   reconnect_delay_secs: [{ validator: validateIntMin('Reconnect Delay', 1), trigger: 'change' }],
   reconnect_max_attempts: [{ validator: validateIntMin('Reconnect Max Attempts', 1), trigger: 'change' }],
@@ -633,7 +619,6 @@ const sectionFieldMap: Record<string, () => void> = {
   username: () => { openBasic.value = true },
   password: () => { openBasic.value = true },
   client_id: () => { openDevice.value = true },
-  device_sn: () => { openDevice.value = true },
   product_sn: () => { openDevice.value = true },
   report_batch_size: () => { openReporting.value = true },
   report_interval_secs: () => { openReporting.value = true },
@@ -698,26 +683,6 @@ const loadMqttConfig = async () => {
   }
 }
 
-const loadMqttStatus = async () => {
-  cancelMqttStatusGetRequests()
-  statusLoading.value = true
-  mqttStatus.connected = undefined
-  mqttStatus.ssl_enabled = undefined
-  try {
-    const res = await getMqttStatus()
-    const payload = parseMqttStatusPayload(res)
-    mqttStatus.broker = String(payload.broker || '')
-    mqttStatus.connected = typeof payload.connected === 'boolean' ? payload.connected : undefined
-    mqttStatus.device_sn = String(payload.device_sn || '')
-    mqttStatus.product_name = String(payload.product_name || '')
-    mqttStatus.product_sn = String(payload.product_sn || '')
-    const tlsEnabled = payload.ssl_enabled ?? payload.ssl
-    mqttStatus.ssl_enabled = typeof tlsEnabled === 'boolean' ? tlsEnabled : undefined
-  } finally {
-    statusLoading.value = false
-  }
-}
-
 const loadCertificateInfo = async () => {
   cancelCertificateInfoRequests()
   certLoading.value = true
@@ -734,24 +699,17 @@ const loadCertificateInfo = async () => {
   }
 }
 
-const getCertRecord = (certType: CertificateType): CertificateFileSnapshot | undefined => {
-  const fileNames: Record<CertificateType, string[]> = {
-    ca_cert: ['amazonrootca1.pem', 'ca.pem'],
-    client_cert: ['certificate.pem.crt', 'client.crt'],
-    client_key: ['private.pem.key', 'client.key'],
-  }
-  const matches = certFileList.value.filter((item) => fileNames[certType].includes(String(item.file || '').toLowerCase()))
-  return matches.find((item) => item.exists) || matches[0]
-}
-const getCertExists = (certType: CertificateType) => certificateInfoLoaded.value && Boolean(getCertRecord(certType)?.exists)
-
 const uploadTlsCertificate = async (certType: CertificateType, file: File) => {
   const fileName = String(file.name || '').toLowerCase()
   const allowedExtensions = ['.pem', '.crt', '.key', '.cer']
   if (!allowedExtensions.some((ext) => fileName.endsWith(ext))) {
-    ElMessage.error('Only .pem/.crt/.key/.cer files are supported'); return
+    ElMessage.error('Only .pem/.crt/.key/.cer files are supported')
+    return
   }
-  if (file.size > 1024 * 1024) { ElMessage.error('Certificate file must be <= 1MB'); return }
+  if (file.size > 1024 * 1024) {
+    ElMessage.error('Certificate file must be <= 1MB')
+    return
+  }
   cancelCertificateUploadRequests()
   certUploadingType.value = certType
   try {
@@ -788,26 +746,44 @@ const handleDeleteCertificate = async (certType: CertificateType) => {
   }
 }
 
-// The endpoint confirms publication, not cloud-side application.
-const handleSyncToCloud = async () => {
-  if (!canManageConnection.value || isBusy.value || mqttStatus.connected !== true) return
-  syncing.value = true
-  try {
-    const res = await triggerInstSync()
-    if (res.success === true) ElMessage.success('Configuration sent to cloud.')
-    else ElMessage.warning(res.message || 'Could not send configuration. Check the cloud connection and try again.')
-  } catch (error: unknown) {
-    // Request errors are displayed centrally by the request wrapper.
-    if (isRequestCanceled(error)) return
-  } finally {
-    syncing.value = false
-  }
-}
-
 const revealCertificates = async () => {
   openBasic.value = true
   await nextTick()
-  certificatesPanelRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  certificatesPanelRef.value?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+}
+
+const loadMqttStatus = async () => {
+  cancelMqttStatusGetRequests()
+  statusLoading.value = true
+  mqttStatus.connected = undefined
+  mqttStatus.ssl_enabled = undefined
+  try {
+    const res = await getMqttStatus()
+    const payload = parseMqttStatusPayload(res)
+    mqttStatus.broker = String(payload.broker || '')
+    mqttStatus.connected = typeof payload.connected === 'boolean' ? payload.connected : undefined
+    mqttStatus.device_sn = String(payload.device_sn || '')
+    const tlsEnabled = payload.ssl_enabled ?? payload.ssl
+    mqttStatus.ssl_enabled = typeof tlsEnabled === 'boolean' ? tlsEnabled : undefined
+  } finally {
+    statusLoading.value = false
+  }
+}
+
+// The endpoint confirms publication, not cloud-side application.
+const handleSyncToCloud = async () => {
+  if (!canManageConnection.value || isBusy.value) return
+  syncing.value = true
+  try {
+    const response = await triggerInstSync()
+    const messageId = response.data?.msgId
+    ElMessage.success(messageId ? `Device sync message sent. Message ID: ${messageId}` : 'Device sync message sent.')
+  } catch (error: unknown) {
+    const message = cloudLinkFailureMessage(error, 'sync')
+    if (message && userStore.isLoggedIn) ElMessage.warning(message)
+  } finally {
+    syncing.value = false
+  }
 }
 
 const handleApply = async () => {
@@ -876,14 +852,14 @@ onMounted(async () => {
 
 onUnmounted(() => {
   cancelInstSyncRequests()
-  cancelCertificateInfoRequests()
-  cancelCertificateUploadRequests()
-  cancelCertificateDeleteRequests()
   cancelMqttConfigGetRequests()
   cancelMqttConfigUpdateRequests()
   cancelMqttDisconnectRequests()
   cancelMqttReconnectRequests()
   cancelMqttStatusGetRequests()
+  cancelCertificateInfoRequests()
+  cancelCertificateUploadRequests()
+  cancelCertificateDeleteRequests()
 })
 </script>
 
@@ -894,40 +870,7 @@ onUnmounted(() => {
   flex-direction: column;
 }
 
-.system-mqtt__header {
-  margin-bottom: 16px;
-}
-
-.system-mqtt__title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 32px;
-}
-
-.system-mqtt__title {
-  margin: 0;
-  height: 32px;
-  line-height: 32px;
-  font-size: var(--vt-font-size-md);
-  font-weight: var(--vt-font-weight-semibold);
-  color: var(--vt-text-primary);
-}
-
-.system-mqtt__desc {
-  margin: 8px 0 0;
-  font-size: var(--vt-font-size-sm);
-  color: var(--vt-text-secondary);
-  line-height: 1.6;
-}
-
-.system-mqtt__header-sync {
-  display: inline-flex;
-  flex-shrink: 0;
-}
-
-.system-mqtt__header-sync .iconify {
+.system-mqtt__sync-btn .iconify {
   margin-right: 8px;
 }
 
@@ -1022,22 +965,140 @@ onUnmounted(() => {
   margin-top: 12px;
 }
 
+.system-mqtt__certificates {
+  width: 100%;
+  border: 1px solid var(--vt-border-color);
+  border-radius: var(--vt-radius-sm);
+  background: var(--vt-bg-page);
+  overflow: hidden;
+}
+
+.system-mqtt__certificate-error {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--vt-color-danger);
+  font-size: var(--vt-font-size-sm);
+  line-height: 1.5;
+  border-bottom: 1px solid var(--vt-border-color);
+  background: color-mix(in srgb, var(--vt-color-danger) 6%, var(--vt-bg-page));
+}
+
+.system-mqtt__certificate-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--vt-border-color);
+}
+
+.system-mqtt__certificate-row:last-child {
+  border-bottom: 0;
+}
+
+.system-mqtt__certificate-meta {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.system-mqtt__certificate-label {
+  color: var(--vt-text-secondary);
+  font-size: var(--vt-font-size-sm);
+  font-weight: var(--vt-font-weight-medium);
+  white-space: nowrap;
+}
+
+.system-mqtt__certificate-file {
+  margin: 0;
+  padding: 2px 6px;
+  border-radius: var(--vt-radius-sm);
+  background: rgba(57, 85, 131, 0.04);
+  color: var(--vt-text-primary);
+  font-size: var(--vt-font-size-xs);
+  font-family: var(--vt-font-family-mono, ui-monospace, monospace);
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+.system-mqtt__certificate-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.system-mqtt__certificate-actions .system-mqtt__icon-button {
+  width: 26px;
+  height: 26px;
+  font-size: 16px;
+}
+
+.system-mqtt__icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--vt-radius-sm);
+  background: transparent;
+  color: var(--vt-color-secondary);
+  font-size: 18px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.system-mqtt__icon-button:hover:not(:disabled) {
+  background: var(--vt-bg-elevated);
+  color: var(--vt-color-primary);
+  box-shadow: inset 0 0 0 1px var(--vt-border-color);
+}
+
+.system-mqtt__icon-button:active:not(:disabled) {
+  background: var(--vt-border-color);
+}
+
+.system-mqtt__icon-button:focus-visible {
+  outline: 2px solid var(--vt-color-primary);
+  outline-offset: 2px;
+}
+
+.system-mqtt__icon-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.system-mqtt__icon-button.is-danger {
+  color: var(--vt-color-danger);
+}
+
+.system-mqtt__icon-button.is-danger:hover:not(:disabled) {
+  color: var(--vt-color-danger);
+  background: color-mix(in srgb, var(--vt-color-danger) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vt-color-danger) 35%, transparent);
+}
+
 .system-mqtt__right {
-  width: 280px;
+  width: 300px;
+  max-height: 100%;
   flex-shrink: 0;
   align-self: flex-start;
   position: sticky;
   top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
 }
 
+.system-mqtt__binding-card,
 .system-mqtt__status-card {
   flex-shrink: 0;
-}
-
-.system-mqtt__status-title {
-  font-size: var(--vt-font-size-base);
-  font-weight: var(--vt-font-weight-semibold);
-  color: var(--vt-text-primary);
 }
 
 .system-mqtt__status-line {
@@ -1142,147 +1203,33 @@ onUnmounted(() => {
   word-break: break-all;
 }
 
-.system-mqtt__status-actions {
+.system-mqtt__right :deep(.cloud-link-card-actions) {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--vt-border-color);
-}
 
-.system-mqtt__certificates {
-  width: 100%;
-  border: 1px solid var(--vt-border-color);
-  border-radius: var(--vt-radius-sm);
-  background: var(--vt-bg-page);
-  overflow: hidden;
-}
-
-.system-mqtt__certificate-error {
-  margin: 0;
-  padding: 8px 12px;
-  color: var(--vt-color-danger);
-  font-size: var(--vt-font-size-sm);
-  line-height: 1.5;
-  border-bottom: 1px solid var(--vt-border-color);
-  background: color-mix(in srgb, var(--vt-color-danger) 6%, var(--vt-bg-page));
-}
-
-.system-mqtt__certificate-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 36px;
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--vt-border-color);
-
-  &:last-child {
-    border-bottom: 0;
-  }
-}
-
-.system-mqtt__certificate-meta {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: 8px;
-  align-items: center;
-}
-
-.system-mqtt__certificate-label {
-  color: var(--vt-text-secondary);
-  font-size: var(--vt-font-size-sm);
-  font-weight: var(--vt-font-weight-medium);
-  white-space: nowrap;
-}
-
-.system-mqtt__certificate-file {
-  margin: 0;
-  padding: 2px 6px;
-  border-radius: var(--vt-radius-sm);
-  background: rgba(57, 85, 131, 0.04);
-  color: var(--vt-text-primary);
-  font-size: var(--vt-font-size-xs);
-  font-family: var(--vt-font-family-mono, ui-monospace, monospace);
-  line-height: 1.4;
-  word-break: break-all;
-}
-
-.system-mqtt__certificate-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.system-mqtt__certificate-actions .system-mqtt__icon-button {
-  width: 26px;
-  height: 26px;
-  font-size: 16px;
-}
-
-.system-mqtt__icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--vt-radius-sm);
-  background: transparent;
-  color: var(--vt-color-secondary);
-  font-size: 18px;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-
-  &:hover:not(:disabled) {
-    background: var(--vt-bg-elevated);
-    color: var(--vt-color-primary);
-    box-shadow: inset 0 0 0 1px var(--vt-border-color);
-  }
-  &:active:not(:disabled) {
-    background: var(--vt-border-color);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--vt-color-primary);
-    outline-offset: 2px;
-  }
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-  &.is-danger {
-    color: var(--vt-color-danger);
-
-    &:hover:not(:disabled) {
-      color: var(--vt-color-danger);
-      background: color-mix(in srgb, var(--vt-color-danger) 10%, transparent);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vt-color-danger) 35%, transparent);
-    }
+  .el-button + .el-button {
+    margin-left: 0;
   }
 }
 
 @media (max-width: 900px) {
   .system-mqtt__body {
     flex-direction: column;
+    overflow-y: auto;
   }
 
   .system-mqtt__right {
     width: 100%;
+    max-height: none;
     position: static;
+    order: -1;
+    overflow: visible;
   }
 }
 
 @media (max-width: 600px) {
-  .system-mqtt__title-row {
-    flex-wrap: wrap;
-    align-items: flex-start;
-  }
-
   .system-mqtt__body {
     padding: 12px;
   }

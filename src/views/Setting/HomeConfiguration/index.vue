@@ -1,9 +1,12 @@
 <template>
   <div class="home-configuration">
-    <div class="home-configuration__header">
-      <PageTitle title="Home Configuration" />
-      <div class="home-configuration__actions">
-        <el-button v-permission="'engineer'" type="primary" plain :loading="resetLoading" @click="handleRestore">
+    <div v-permission="'engineer'" class="home-configuration__actions">
+      <div class="home-configuration__actions-left">
+        <span class="home-configuration__hint-mark" aria-hidden="true" />
+        <span class="home-configuration__hint">Click highlighted items to configure</span>
+      </div>
+      <div class="home-configuration__actions-right">
+        <el-button type="primary" plain :loading="resetLoading" @click="handleRestore">
           Restore Default
         </el-button>
       </div>
@@ -22,7 +25,6 @@
           >
             <HomeView
               :isEditing="isEditing"
-              :pointIndexMap="pointIndexMap"
               :pointConfigs="pointConfigs"
               @pointsReady="handlePointsReady"
               @cardClick="handleCardClick"
@@ -43,11 +45,14 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import PageTitle from '@/components/common/PageTitle.vue'
 import HomeView from './HomeView/index.vue'
 import PointConfigDialog from './components/PointConfigDialog.vue'
 import type { PointConfigPayload } from './components/PointConfigDialog.vue'
-import { getHomepagePoints, resetHomepageConfig, updateHomepagePoint } from '@/api/homeConfiguration'
+import {
+  getHomepagePoints,
+  resetHomepageConfig,
+  updateHomepagePoint,
+} from '@/api/homeConfiguration'
 import type { HomepagePointItem } from '@/types/homeConfiguration'
 import { getTopologyPointDisplay, isTopologyHomepagePointId } from '@/types/homeConfiguration'
 import { ElMessage } from 'element-plus'
@@ -65,7 +70,6 @@ const fitScale = computed(() => {
   if (w <= 0 || h <= 0) return 1
   return Math.min(w / DESIGN_WIDTH_PX, h / DESIGN_HEIGHT_PX)
 })
-
 
 const isEditing = ref(true)
 const isPointDialogVisible = ref(false)
@@ -116,7 +120,7 @@ function mergeHomepagePointsFromApi(items: HomepagePointItem[]) {
 }
 
 function resetPointConfigsToDefaults() {
-  Object.keys(pointConfigs).forEach(key => {
+  Object.keys(pointConfigs).forEach((key) => {
     delete pointConfigs[key]
   })
   for (const p of pointRecords.value) {
@@ -219,14 +223,6 @@ const handlePointsReady = (points: PointRecord[]) => {
   }
 }
 
-const pointIndexMap = computed<Record<string, number>>(() => {
-  const map: Record<string, number> = {}
-  pointRecords.value.forEach((p, idx) => {
-    map[p.id] = idx + 1
-  })
-  return map
-})
-
 const activePointDialogCard = computed(() => {
   const id = activePointId.value
   if (!id) return null
@@ -272,22 +268,12 @@ onBeforeUnmount(() => {
   flex-direction: column;
 }
 
-.home-configuration__header {
-  height: 64px;
-  padding:0 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .home-configuration__actions {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  justify-content: flex-end;
-  // padding: 12px 16px;
-  // border-radius: var(--vt-radius-md);
-  // background: var(--vt-bg-input);
-  // border: var(--vt-border-width-base) solid var(--vt-border-color);
+  justify-content: space-between;
+  padding: 8px 20px;
 }
 
 .home-configuration__actions-left,
@@ -297,13 +283,29 @@ onBeforeUnmount(() => {
   gap: 12px;
 }
 
+.home-configuration__hint {
+  color: var(--vt-brand-sky-bright);
+  font-size: var(--vt-font-size-sm);
+  font-weight: var(--vt-font-weight-semibold);
+}
+
+.home-configuration__hint-mark {
+  width: 0.08rem;
+  height: 0.08rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--vt-brand-sky-bright);
+  box-shadow: 0 0 0.06rem color-mix(in srgb, var(--vt-brand-sky-bright) 55%, transparent);
+}
+
 .home-configuration__content {
   flex: 1;
   min-height: 0;
-  border-radius: var(--vt-radius-md);
-  border: var(--vt-border-width-base) solid var(--vt-border-color);
-  background: var(--vt-bg-page);
-  padding: 20px; // 20px in the old homepage (100px = 100px)
+  box-sizing: border-box;
+  border: var(--vt-border-width-base) solid var(--vt-border-color-strong);
+  border-radius: 0;
+  background: var(--vt-bg-home) center / 100% 100% no-repeat;
+  padding: 0.12rem;
   overflow: hidden;
 }
 

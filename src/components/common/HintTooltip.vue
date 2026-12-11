@@ -82,7 +82,6 @@ withDefaults(
     color var(--vt-transition-fast),
     background-color var(--vt-transition-fast),
     transform var(--vt-transition-fast);
-
 }
 
 .hint-tooltip__trigger:hover,

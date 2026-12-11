@@ -11,13 +11,13 @@ export const installSelectOverflowTooltip = () => {
 
   document.addEventListener(
     'mouseover',
-    event => {
+    (event) => {
       const target = event.target as HTMLElement | null
       if (!target) return
 
-      const item = target.closest('.el-select__popper.el-popper .el-select-dropdown__item') as
-        | HTMLElement
-        | null
+      const item = target.closest(
+        '.el-select__popper.el-popper .el-select-dropdown__item',
+      ) as HTMLElement | null
       if (!item) return
 
       const textContainer = resolveTooltipTarget(item)
@@ -37,4 +37,3 @@ export const installSelectOverflowTooltip = () => {
     true,
   )
 }
-

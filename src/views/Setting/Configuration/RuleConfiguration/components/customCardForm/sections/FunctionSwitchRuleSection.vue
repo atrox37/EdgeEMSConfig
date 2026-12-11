@@ -213,7 +213,12 @@
               <AppIcon name="i-tabler-trash" className="variable-row__delete-icon" />
             </el-button>
           </header>
-          <el-input v-model="rule.rule" type="textarea" :rows="2" placeholder="Custom rule expression" />
+          <el-input
+            v-model="rule.rule"
+            type="textarea"
+            :rows="2"
+            placeholder="Custom rule expression"
+          />
         </div>
       </article>
     </div>
@@ -251,4 +256,3 @@ function isFirstVariableCondition(rules: any[], index: number): boolean {
   return rules.findIndex((item) => item.type === 'variable') === index
 }
 </script>
-

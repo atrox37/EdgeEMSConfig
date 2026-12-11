@@ -19,11 +19,17 @@
     </div>
 
     <div v-if="errors.length" class="topology-issues-dialog__section">
-      <div class="topology-issues-dialog__section-title topology-issues-dialog__section-title--error">
+      <div
+        class="topology-issues-dialog__section-title topology-issues-dialog__section-title--error"
+      >
         Errors ({{ errors.length }})
       </div>
       <ul class="topology-issues-dialog__list">
-        <li v-for="(issue, idx) in errors" :key="`e-${idx}`" class="topology-issues-dialog__item topology-issues-dialog__item--error">
+        <li
+          v-for="(issue, idx) in errors"
+          :key="`e-${idx}`"
+          class="topology-issues-dialog__item topology-issues-dialog__item--error"
+        >
           <AppIcon name="i-tabler-alert-circle" />
           <span>{{ issue.message }}</span>
         </li>
@@ -31,11 +37,17 @@
     </div>
 
     <div v-if="warnings.length" class="topology-issues-dialog__section">
-      <div class="topology-issues-dialog__section-title topology-issues-dialog__section-title--warning">
+      <div
+        class="topology-issues-dialog__section-title topology-issues-dialog__section-title--warning"
+      >
         Warnings ({{ warnings.length }})
       </div>
       <ul class="topology-issues-dialog__list">
-        <li v-for="(issue, idx) in warnings" :key="`w-${idx}`" class="topology-issues-dialog__item topology-issues-dialog__item--warning">
+        <li
+          v-for="(issue, idx) in warnings"
+          :key="`w-${idx}`"
+          class="topology-issues-dialog__item topology-issues-dialog__item--warning"
+        >
           <AppIcon name="i-tabler-alert-triangle" />
           <span>{{ issue.message }}</span>
         </li>
@@ -149,7 +161,7 @@ defineExpose({ open })
 .topology-issues-dialog__summary {
   margin: 0 0 12px;
   font-size: 13px;
-  color: #5a6a7e;
+  color: var(--vt-text-secondary);
   line-height: 1.5;
 }
 
@@ -164,7 +176,7 @@ defineExpose({ open })
 .topology-issues-dialog__fixes-title {
   font-size: 12px;
   font-weight: 700;
-  color: #4a90d9;
+  color: var(--vt-accent-text);
   margin-bottom: 6px;
 }
 
@@ -172,7 +184,7 @@ defineExpose({ open })
   margin: 0;
   padding-left: 18px;
   font-size: 12px;
-  color: #3d5a80;
+  color: var(--vt-text-regular);
   line-height: 1.5;
 }
 
@@ -187,11 +199,11 @@ defineExpose({ open })
 }
 
 .topology-issues-dialog__section-title.topology-issues-dialog__section-title--error {
-  color: #e53935;
+  color: color-mix(in srgb, var(--vt-status-danger) 65%, var(--vt-text-primary));
 }
 
 .topology-issues-dialog__section-title.topology-issues-dialog__section-title--warning {
-  color: #ef6c00;
+  color: var(--vt-color-warning);
 }
 
 .topology-issues-dialog__list {
@@ -223,20 +235,20 @@ defineExpose({ open })
 }
 
 .topology-issues-dialog__item.topology-issues-dialog__item--error {
-  color: #c62828;
+  color: color-mix(in srgb, var(--vt-status-danger) 65%, var(--vt-text-primary));
   background: rgba(229, 57, 53, 0.06);
 }
 
 .topology-issues-dialog__item.topology-issues-dialog__item--error :deep(svg) {
-  color: #e53935 !important;
+  color: color-mix(in srgb, var(--vt-status-danger) 65%, var(--vt-text-primary)) !important;
 }
 
 .topology-issues-dialog__item.topology-issues-dialog__item--warning {
-  color: #e65100;
+  color: var(--vt-color-warning);
   background: rgba(239, 108, 0, 0.06);
 }
 
 .topology-issues-dialog__item.topology-issues-dialog__item--warning :deep(svg) {
-  color: #ef6c00 !important;
+  color: var(--vt-color-warning) !important;
 }
 </style>

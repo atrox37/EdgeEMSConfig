@@ -11,6 +11,7 @@ import {
   getConnectionRuleHint,
   resolveConnectionEndpoints,
 } from '@/utils/modelFlowRules'
+import { useProductCatalogStore } from '@/stores/productCatalog'
 import { createFlowEdgeId } from '@/utils/defaultModelFlow'
 
 export interface UseVisualModelingConnectionsOptions {
@@ -31,6 +32,8 @@ export interface UseVisualModelingConnectionsOptions {
 }
 
 export function useVisualModelingConnections(options: UseVisualModelingConnectionsOptions) {
+  const catalog = useProductCatalogStore()
+
   function purgeInvalidFlowEdges() {
     const current = (options.toObject().edges ?? []) as FlowEdge[]
     const valid = current.filter((e) => e?.id && e.source && e.target)
@@ -47,7 +50,7 @@ export function useVisualModelingConnections(options: UseVisualModelingConnectio
     const flowEdges = options.getFlowEdges()
     const source = flowNodes.find((node) => node.id === connection.source)
     const target = flowNodes.find((node) => node.id === connection.target)
-    const ruleHint = getConnectionRuleHint(source, target, flowEdges, flowNodes)
+    const ruleHint = getConnectionRuleHint(catalog.productsByName, source, target, flowEdges, flowNodes)
 
     if (ruleHint) {
       ElMessage.warning(ruleHint)
@@ -55,7 +58,7 @@ export function useVisualModelingConnections(options: UseVisualModelingConnectio
       return
     }
 
-    const resolved = resolveConnectionEndpoints(connection, flowNodes)
+    const resolved = resolveConnectionEndpoints(catalog.productsByName, connection, flowNodes)
     if (!resolved) {
       ElMessage.warning('Invalid connection')
       void nextTick().then(() => purgeInvalidFlowEdges())

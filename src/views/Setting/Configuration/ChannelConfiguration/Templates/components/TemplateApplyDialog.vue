@@ -3,7 +3,13 @@
     <template #dialog-body>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="Template:" prop="template_id" required>
-          <el-select v-model="form.template_id" :fit-input-width="true" filterable clearable placeholder="Select template">
+          <el-select
+            v-model="form.template_id"
+            :fit-input-width="true"
+            filterable
+            clearable
+            placeholder="Select template"
+          >
             <el-option
               v-for="template in templateList"
               :key="template.template_id"
@@ -13,7 +19,13 @@
           </el-select>
         </el-form-item>
         <el-form-item label="Target Channel:" prop="channel_id" required>
-          <el-select v-model="form.channel_id" :fit-input-width="true" filterable clearable placeholder="Select channel">
+          <el-select
+            v-model="form.channel_id"
+            :fit-input-width="true"
+            filterable
+            clearable
+            placeholder="Select channel"
+          >
             <el-option
               v-for="channel in filteredChannelOptions"
               :key="channel.id"
@@ -58,20 +70,26 @@ const rules: FormRules = {
 }
 
 const selectedTemplateProtocol = computed(() => {
-  const selected = props.templateList.find(item => item.template_id === Number(form.value.template_id))
+  const selected = props.templateList.find(
+    (item) => item.template_id === Number(form.value.template_id),
+  )
   return selected?.protocol || ''
 })
 
 const filteredChannelOptions = computed(() => {
   if (!selectedTemplateProtocol.value) return props.channelOptions
-  return props.channelOptions.filter(channel => channel.protocol === selectedTemplateProtocol.value)
+  return props.channelOptions.filter(
+    (channel) => channel.protocol === selectedTemplateProtocol.value,
+  )
 })
 
 watch(
   () => form.value.template_id,
   () => {
     if (form.value.channel_id == null) return
-    const isMatch = filteredChannelOptions.value.some(channel => channel.id === Number(form.value.channel_id))
+    const isMatch = filteredChannelOptions.value.some(
+      (channel) => channel.id === Number(form.value.channel_id),
+    )
     if (!isMatch) {
       form.value.channel_id = null
     }
@@ -91,7 +109,10 @@ const close = () => {
 }
 
 const submit = async () => {
-  const valid = await formRef.value?.validate().then(() => true).catch(() => false)
+  const valid = await formRef.value
+    ?.validate()
+    .then(() => true)
+    .catch(() => false)
   if (!valid) return
   emit('submit', {
     template_id: Number(form.value.template_id),

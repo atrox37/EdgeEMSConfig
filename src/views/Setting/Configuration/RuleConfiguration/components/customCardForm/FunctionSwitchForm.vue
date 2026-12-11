@@ -1,7 +1,7 @@
 <template>
   <div class="voltage-class rule-card-form function-switch-form">
-    <el-form ref="formRef" label-width="90px" :model="cardData">
-      <RuleCardBasicSection :card-data="cardData" />
+    <el-form ref="formRef" label-width="90px" :model="localCardData">
+      <RuleCardBasicSection v-model:card-data="localCardData" />
 
       <div
         class="main-section"
@@ -11,7 +11,7 @@
         }"
       >
         <RuleCardVariableSection
-          :card-data="cardData"
+          :card-data="localCardData"
           :collapsed="collapsedSection === 'variable'"
           :instance-options="instanceOptions"
           :arithmetic-operator-options="arithmeticOperatorOptions"
@@ -32,7 +32,7 @@
         />
 
         <FunctionSwitchRuleSection
-          :card-data="cardData"
+          :card-data="localCardData"
           :collapsed="collapsedSection === 'rule'"
           :variable-options="variableOptions"
           :operator-options="operatorOptions"
@@ -64,13 +64,14 @@ import FunctionSwitchRuleSection from './sections/FunctionSwitchRuleSection.vue'
 
 const formRef = ref()
 const props = defineProps<{ cardData: any }>()
-const cardData = ref<any>({})
+/** 本地可编辑副本：与 props.cardData 区分命名 */
+const localCardData = ref<any>({})
 
 watch(
   () => props.cardData,
   (value) => {
     if (!value) return
-    cardData.value = value
+    localCardData.value = value
   },
   { immediate: true },
 )
@@ -101,7 +102,7 @@ const {
   onCombinedOperandChange,
   onCombinedExtraOperandChange,
 } = useFunctionSwitchVariables({
-  cardData,
+  cardData: localCardData,
   onVariablesChanged: () => rulesBridge.clearInvalidVariableReferences(),
 })
 
@@ -117,7 +118,7 @@ const {
   afterValidSync,
   clearInvalidVariableReferences,
 } = useFunctionSwitchRules({
-  cardData,
+  cardData: localCardData,
   variableNameOptions: computed(() => variableOptions.value.map((opt) => opt.value)),
   instanceOptions,
   onVarPointChange,
@@ -131,11 +132,11 @@ function validateForm(): Promise<{ valid: boolean; data: any }> {
     if (form && typeof form.validate === 'function') {
       form.validate((valid: boolean) => {
         if (valid) afterValidSync()
-        resolve({ valid: !!valid, data: cardData.value })
+        resolve({ valid: !!valid, data: localCardData.value })
       })
     } else {
       afterValidSync()
-      resolve({ valid: true, data: cardData.value })
+      resolve({ valid: true, data: localCardData.value })
     }
   })
 }
@@ -147,7 +148,7 @@ onMounted(() => {
 })
 
 watch(
-  () => cardData.value?.config?.variables,
+  () => localCardData.value?.config?.variables,
   () => {
     normalizeVariables()
   },

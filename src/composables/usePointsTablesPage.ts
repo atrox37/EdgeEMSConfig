@@ -166,10 +166,7 @@ export function usePointsTablesPage<TSecondary extends string = PointsTablesSeco
     }
   }
 
-  const handleCancelEdit = async (
-    getHasChanges: () => boolean,
-    performCancelEdit: () => void,
-  ) => {
+  const handleCancelEdit = async (getHasChanges: () => boolean, performCancelEdit: () => void) => {
     if (getHasChanges()) {
       const confirmed = await confirmDiscardUnsavedChanges()
       if (!confirmed) return

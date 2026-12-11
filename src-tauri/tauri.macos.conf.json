@@ -4,9 +4,9 @@
       {
         "label": "main",
         "title": "Monarch Edge Console",
-        "width": 1270,
+        "width": 1280,
         "height": 750,
-        "minWidth": 1270,
+        "minWidth": 1280,
         "minHeight": 750,
         "decorations": true,
         "hiddenTitle": true,

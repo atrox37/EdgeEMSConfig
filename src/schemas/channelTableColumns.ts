@@ -303,7 +303,9 @@ export function getMappingColumns(options: {
             ;(row.protocol_mapping as any).bit_length = undefined
           } else {
             const n = parseInt(trimmed, 10)
-            if (!isNaN(n)) { (row.protocol_mapping as any).bit_length = n }
+            if (!isNaN(n)) {
+              ;(row.protocol_mapping as any).bit_length = n
+            }
           }
           options.onMappingFieldChange(row, 'can_bit_length')
         },
@@ -385,7 +387,7 @@ export function getMappingColumns(options: {
         onInput: (row, val: string) => {
           const trimmed = String(val ?? '').trim()
           if (trimmed === '') {
-            (row.protocol_mapping as any).gpio_number = undefined
+            ;(row.protocol_mapping as any).gpio_number = undefined
           } else {
             const n = parseInt(trimmed, 10)
             if (!isNaN(n)) (row.protocol_mapping as any).gpio_number = n
@@ -414,7 +416,7 @@ export function getMappingColumns(options: {
       onInput: (row, val: string) => {
         const trimmed = String(val ?? '').trim()
         if (trimmed === '') {
-          (row.protocol_mapping as any).slave_id = undefined
+          ;(row.protocol_mapping as any).slave_id = undefined
         } else {
           const n = parseInt(trimmed, 10)
           if (!isNaN(n)) (row.protocol_mapping as any).slave_id = n
@@ -501,7 +503,7 @@ export function getMappingColumns(options: {
       onInput: (row, val: string) => {
         const trimmed = String(val ?? '').trim()
         if (trimmed === '') {
-          (row.protocol_mapping as any).bit_position = undefined
+          ;(row.protocol_mapping as any).bit_position = undefined
         } else {
           const n = parseInt(trimmed, 10)
           if (!isNaN(n)) (row.protocol_mapping as any).bit_position = n

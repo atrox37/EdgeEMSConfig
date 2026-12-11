@@ -31,6 +31,25 @@ const products: ProductListItem[] = [
 ]
 
 describe('product catalog mapping', () => {
+  it('uses the API display name and keeps the raw product identifiers and type', () => {
+    const inverter = {
+      product_name: 'Single_Phase_AC_Inverter',
+      displayName: 'Configured inverter label',
+      type: 'AC_Inverter',
+      topology: { connections: [] },
+    }
+    const [group] = getTopologyPanelGroups([inverter])
+    expect(group).toMatchObject({ key: 'type-AC_Inverter', title: 'AC Inverter' })
+    expect(group.templates[0]).toMatchObject({
+      label: 'Configured inverter label',
+      productName: 'Single_Phase_AC_Inverter',
+      productType: 'AC_Inverter',
+    })
+    expect(productsToModelOptions([{ ...inverter, displayName: undefined }])).toEqual([
+      { label: 'AC Inverter (Single Phase)', value: 'Single_Phase_AC_Inverter' },
+    ])
+  })
+
   it('allows every product in the instance selector', () => {
     expect(productsToModelOptions(products).map((item) => item.value)).toEqual([
       'Station',

@@ -1,6 +1,11 @@
 <template>
   <div class="editor-toolbar">
-    <el-button size="small" type="primary" class="custom-button" @click="$emit('toggle-fullscreen')">
+    <el-button
+      size="small"
+      type="primary"
+      class="custom-button"
+      @click="$emit('toggle-fullscreen')"
+    >
       <AppIcon
         :name="isFullscreen ? 'i-tabler-arrows-minimize' : 'i-tabler-arrows-maximize'"
         className="editor-toolbar__icon"

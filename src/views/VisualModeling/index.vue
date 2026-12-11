@@ -31,8 +31,10 @@
         :has-unsaved-changes="hasUnsavedChanges"
         :fixed-station-binding="fixedStationBinding"
         :fixed-environment-binding="fixedEnvironmentBinding"
-        :station-label="primaryTopLevelProduct?.product_name ?? ''"
-        :environment-label="secondaryTopLevelProduct?.product_name ?? ''"
+        :station-label="stationDisplayName"
+        :environment-label="environmentDisplayName"
+        :station-product-name="primaryTopLevelProduct?.product_name"
+        :environment-product-name="secondaryTopLevelProduct?.product_name"
         :show-environment="!!secondaryTopLevelProduct"
         :station-instances="stationInstances"
         :environment-instances="environmentInstances"
@@ -100,6 +102,7 @@ import {
 import { useVisualModelingImportExport } from './composables/useVisualModelingImportExport'
 import { useVisualModelingEditLifecycle, type UseVisualModelingEditLifecycleOptions } from './composables/useVisualModelingEditLifecycle'
 
+import { useProductCatalogStore } from '@/stores/productCatalog'
 import { useVisualModelingStore, STATION_EDITOR_ID } from '@/stores/visualModeling'
 import type { ModelFlowNode, ModelInstanceBinding, ModelNodeData } from '@/types/visualModeling'
 import { collectBoundInstanceIds, collectNodesToDelete } from '@/utils/visualModeling'
@@ -122,6 +125,7 @@ const MessageWarningIcon = defineComponent({
 })
 
 const store = useVisualModelingStore()
+const catalog = useProductCatalogStore()
 const modelId = STATION_EDITOR_ID
 const isCanvasLoading = ref(true)
 
@@ -129,11 +133,19 @@ const { onDragOver, onDragLeave, onDrop } = useModelDnd()
 const fixedStationBinding = ref<ModelInstanceBinding | null>(null)
 const fixedEnvironmentBinding = ref<ModelInstanceBinding | null>(null)
 const primaryTopLevelProduct = computed(() =>
-  store.products.find((product) => product.type === 'Station'),
+  catalog.products.find((product) => product.type === 'Station'),
 )
 const secondaryTopLevelProduct = computed(() =>
-  store.products.find((product) => product.type === 'Environment'),
+  catalog.products.find((product) => product.type === 'Environment'),
 )
+const stationDisplayName = computed(() => {
+  const product = primaryTopLevelProduct.value
+  return product ? catalog.displayName(product.product_name) : ''
+})
+const environmentDisplayName = computed(() => {
+  const product = secondaryTopLevelProduct.value
+  return product ? catalog.displayName(product.product_name) : ''
+})
 const stationInstances = computed(() => store.instances.filter(
   (item) => item.product_name === primaryTopLevelProduct.value?.product_name
     && (item.instance_id !== fixedEnvironmentBinding.value?.instanceId
@@ -324,6 +336,7 @@ const { fitFlowToViewport, handleWindowResize: onWindowResize } = useFlowViewpor
 const editLifecycleOptions = {
   modelId,
   store: store as unknown as UseVisualModelingEditLifecycleOptions['store'],
+  catalog,
   isViewMode,
   isCanvasLoading,
   isFullscreen,
@@ -378,7 +391,7 @@ const {
 const importExport = useVisualModelingImportExport({
   modelId,
   getModelById: (id) => store.getModelById(id) ?? undefined,
-  products: () => store.products,
+  products: () => catalog.products,
   modelingCanvasRef,
   importInput,
   topologyIssuesDialogRef,

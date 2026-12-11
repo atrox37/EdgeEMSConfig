@@ -147,7 +147,9 @@ export function useFunctionSwitchRules(options: UseFunctionSwitchRulesOptions) {
         if (v.pointType == null) v.pointType = ''
         if (v.unit == null) v.unit = ''
         if (v.instance_id && !v.instance_name) {
-          const instanceOpt = options.instanceOptions.value.find((opt) => opt.value === v.instance_id)
+          const instanceOpt = options.instanceOptions.value.find(
+            (opt) => opt.value === v.instance_id,
+          )
           if (instanceOpt) {
             v.instance_name = instanceOpt.label
           }

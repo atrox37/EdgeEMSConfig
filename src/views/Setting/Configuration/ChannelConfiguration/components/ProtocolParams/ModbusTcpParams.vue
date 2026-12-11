@@ -1,27 +1,15 @@
 <template>
   <div class="protocol-params">
-    <el-form-item
-      label="Host:"
-      class="protocol-params__item"
-      prop="parameters.host"
-    >
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).host || '-'
-      }}</span>
-      <el-input
-        v-else
-        v-model="(form.parameters as any).host"
-        placeholder="please enter host"
-      />
+    <el-form-item label="Host:" class="protocol-params__item" prop="parameters.host">
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).host || '-' }}
+      </span>
+      <el-input v-else v-model="(form.parameters as any).host" placeholder="please enter host" />
     </el-form-item>
-    <el-form-item
-      label="Port:"
-      class="protocol-params__item"
-      prop="parameters.port"
-    >
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).port
-      }}</span>
+    <el-form-item label="Port:" class="protocol-params__item" prop="parameters.port">
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).port }}
+      </span>
       <el-input-number
         v-else
         v-model="(form.parameters as any).port"
@@ -37,9 +25,9 @@
       class="protocol-params__item"
       prop="parameters.connect_timeout_ms"
     >
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).connect_timeout_ms
-      }}</span>
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).connect_timeout_ms }}
+      </span>
       <el-input-number
         v-else
         v-model="(form.parameters as any).connect_timeout_ms"
@@ -55,9 +43,9 @@
       class="protocol-params__item"
       prop="parameters.read_timeout_ms"
     >
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).read_timeout_ms
-      }}</span>
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).read_timeout_ms }}
+      </span>
       <el-input-number
         v-else
         v-model="(form.parameters as any).read_timeout_ms"
@@ -73,9 +61,9 @@
       class="protocol-params__item"
       prop="parameters.max_batch_size"
     >
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).max_batch_size
-      }}</span>
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).max_batch_size }}
+      </span>
       <el-input-number
         v-else
         v-model="(form.parameters as any).max_batch_size"
@@ -92,9 +80,9 @@
       class="protocol-params__item"
       prop="parameters.poll_interval_ms"
     >
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).poll_interval_ms
-      }}</span>
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).poll_interval_ms }}
+      </span>
       <el-input-number
         v-else
         v-model="(form.parameters as any).poll_interval_ms"
@@ -159,8 +147,6 @@ interface Props {
 }
 
 defineProps<Props>()
-
-
 </script>
 
 <style scoped lang="scss">
@@ -183,6 +169,5 @@ defineProps<Props>()
     font-size: 14px;
     line-height: 32px;
   }
-  
 }
 </style>

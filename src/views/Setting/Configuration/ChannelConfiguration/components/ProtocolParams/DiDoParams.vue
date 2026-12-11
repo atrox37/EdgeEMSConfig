@@ -1,13 +1,9 @@
 <template>
   <div class="protocol-params">
-    <el-form-item
-      label="Driver:"
-      class="protocol-params__item"
-      prop="parameters.driver"
-    >
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).driver || '-'
-      }}</span>
+    <el-form-item label="Driver:" class="protocol-params__item" prop="parameters.driver">
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).driver || '-' }}
+      </span>
       <el-input
         v-else
         v-model="(form.parameters as any).driver"
@@ -19,9 +15,9 @@
       class="protocol-params__item"
       prop="parameters.gpio_base_path"
     >
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).gpio_base_path || '-'
-      }}</span>
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).gpio_base_path || '-' }}
+      </span>
       <el-input
         v-else
         v-model="(form.parameters as any).gpio_base_path"
@@ -33,9 +29,9 @@
       class="protocol-params__item"
       prop="parameters.di_poll_interval_ms"
     >
-      <span v-if="!isEditing" class="protocol-params__text">{{
-        (form.parameters as any).di_poll_interval_ms
-      }}</span>
+      <span v-if="!isEditing" class="protocol-params__text">
+        {{ (form.parameters as any).di_poll_interval_ms }}
+      </span>
       <el-input-number
         v-else
         v-model="(form.parameters as any).di_poll_interval_ms"
@@ -79,8 +75,6 @@ interface Props {
 }
 
 defineProps<Props>()
-
-
 </script>
 
 <style scoped lang="scss">
@@ -94,8 +88,6 @@ defineProps<Props>()
 
   .protocol-params__item {
     width: calc(50% - 6px) !important;
-
-    
   }
 
   .protocol-params__text {
@@ -103,6 +95,5 @@ defineProps<Props>()
     font-size: 14px;
     line-height: 32px;
   }
-  
 }
 </style>

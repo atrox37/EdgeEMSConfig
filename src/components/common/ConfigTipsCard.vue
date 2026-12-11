@@ -2,7 +2,11 @@
   <div class="config-tips-card">
     <div class="config-tips-card__title">{{ title }}</div>
     <div class="config-tips-card__content">
-      <div v-for="(item, index) in items" :key="`${item.label}-${index}`" class="config-tips-card__item">
+      <div
+        v-for="(item, index) in items"
+        :key="`${item.label}-${index}`"
+        class="config-tips-card__item"
+      >
         <div class="config-tips-card__item-label">{{ item.label }}:</div>
         <div class="config-tips-card__item-text">{{ item.text }}</div>
       </div>

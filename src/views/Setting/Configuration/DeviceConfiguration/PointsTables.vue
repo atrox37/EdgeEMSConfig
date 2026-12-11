@@ -40,12 +40,11 @@
           :edit-filters="editFilters"
           :is-editing="isEditing"
           :is-publish="isPublish"
-          :property-rows="propertyRows"
           :measurement-rows="measurementRows"
           :action-rows="actionRows"
           :original-points-data="originalPointsData"
           :channels-for-routing="channelsForRouting"
-          :loading="globalStore.loading"
+          :loading="pointsLoading || submitLoading"
           :before-leave="handleBeforeLeave"
           status-filter-compact
           @tab-change="handleTabChange"
@@ -57,7 +56,7 @@
     </div>
 
     <div class="points-tables-page__footer">
-      <el-button v-if="isEditing" @click="handleCancelEdit">
+      <el-button v-if="isEditing" :disabled="submitLoading" @click="handleCancelEdit">
         Cancel Edit
       </el-button>
       <el-button
@@ -68,9 +67,9 @@
       >
         Edit
       </el-button>
-      <IconButton v-if="isEditing" type="primary" :icon="submitIcon" text="Submit" @click="handleSubmit" />
+      <IconButton v-if="isEditing" type="primary" :icon="submitIcon" text="Submit" :loading="submitLoading" @click="handleSubmit" />
       <el-button
-        v-if="!isEditing && isPublish && (activeTab === 'action' || activeTab === 'measurement')"
+        v-if="!isEditing && isPublish"
         type="primary"
         :disabled="!publishDirty"
         @click="handleSubmitPublish"
@@ -88,11 +87,9 @@ import { ElMessage } from 'element-plus'
 import AppIcon from '@/components/AppIcon.vue'
 import DevicePointsTablesTabs from './components/DevicePointsTablesTabs.vue'
 import IconButton from '@/components/common/IconButton.vue'
-import { useGlobalStore } from '@/stores/global'
 import { useDevicePointsTablesHost } from '@/composables/useDevicePointsTablesHost'
 
 const submitIcon = 'i-tabler-check'
-const globalStore = useGlobalStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -117,12 +114,13 @@ const {
   instanceName,
   measurementRows,
   actionRows,
-  propertyRows,
   originalPointsData,
   channelsForRouting,
+  pointsLoading,
   getHasChanges,
   handleEdit,
   handleSubmit,
+  submitLoading,
   handleSubmitPublish,
   handleCancelEdit,
   performDiscardEdit,

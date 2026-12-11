@@ -4,7 +4,7 @@
  */
 
 // 导入全局变量（必须在最前面）
-@use "./_variables.scss" as *;
+@use './_variables.scss' as *;
 
 // 导入字体
 
@@ -13,8 +13,8 @@
 // 导入 Vue Flow 样式
 
 // 模块页标题（各配置页共用）
-@use "./_module-page-header.scss";
-@use "./element/ele-card.scss";
+@use './_module-page-header.scss';
+@use './element/ele-card.scss';
 
 // 可视化建模页：占满主内容区并显示画布
 .main-layout__content:has(.modeling-editor) {

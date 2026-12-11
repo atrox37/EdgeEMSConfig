@@ -1,9 +1,5 @@
 <template>
   <div class="system-config-shell">
-    <div class="system-config-shell__header">
-      <PageTitle title="System Config" />
-    </div>
-
     <el-tabs v-model="activeTab" class="system-config-shell__tabs" @tab-change="handleTabChange">
       <el-tab-pane name="network">
         <template #label>
@@ -49,7 +45,6 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
-import PageTitle from '@/components/common/PageTitle.vue'
 
 type SystemConfigTab = 'network' | 'storage' | 'mqtt' | 'tools'
 
@@ -93,19 +88,11 @@ const handleTabChange = (name: string | number) => {
   display: flex;
   flex-direction: column;
   min-width: 0;
-
-}
-
-.system-config-shell__header {
-  height: 64px;
-  padding:0 20px;
-  display: flex;
-  align-items: center;
 }
 
 .system-config-shell__tabs {
   flex-shrink: 0;
-  padding:0 20px;
+  padding: 8px 20px 0;
   margin-bottom: 16px;
 }
 
@@ -127,10 +114,9 @@ const handleTabChange = (name: string | number) => {
 
 .system-config-shell .system-config-shell__tabs :deep(.el-tabs__header) {
   margin: 0;
-  // height: 46px !important;
+  height: 40px;
   // min-height: 46px;
   box-sizing: border-box;
-  // padding: 4px;
   // border: 1px solid var(--vt-border-color);
   border-radius: var(--vt-radius-sm);
   background: var(--vt-bg-elevated);
@@ -144,7 +130,7 @@ const handleTabChange = (name: string | number) => {
 
 .system-config-shell .system-config-shell__tabs :deep(.el-tabs__nav-wrap),
 .system-config-shell .system-config-shell__tabs :deep(.el-tabs__nav-scroll) {
-  height: 36px;
+  height: 40px;
   overflow-x: auto !important;
   overflow-y: hidden !important;
   scrollbar-width: none;
@@ -158,16 +144,21 @@ const handleTabChange = (name: string | number) => {
 .system-config-shell .system-config-shell__tabs :deep(.el-tabs__nav) {
   border: none !important;
   display: flex;
+  align-items: center;
   gap: var(--vt-space-3);
-  height: 36px;
-  line-height: 36px;
+  height: 40px !important;
+  line-height: 40px;
   min-width: max-content;
 }
 
 .system-config-shell .system-config-shell__tabs :deep(.el-tabs__item) {
   position: relative;
-  height: 36px;
-  line-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 36px !important;
+  line-height: 1.2 !important;
   padding: 0 18px;
   margin: 0;
   border: 1px solid transparent;
@@ -176,13 +167,16 @@ const handleTabChange = (name: string | number) => {
   background: transparent;
   font-weight: var(--vt-font-weight-medium);
   white-space: nowrap;
-  transition: color var(--vt-transition-fast), background-color var(--vt-transition-fast),
-    border-color var(--vt-transition-fast), box-shadow var(--vt-transition-fast);
+  transition:
+    color var(--vt-transition-fast),
+    background-color var(--vt-transition-fast),
+    border-color var(--vt-transition-fast),
+    box-shadow var(--vt-transition-fast);
 }
 
 .system-config-shell .system-config-shell__tabs :deep(.el-tabs__item:hover) {
   color: var(--vt-color-primary) !important;
-  background: #fff;
+  background: var(--vt-bg-page);
   border-color: var(--vt-border-color-soft);
 }
 
@@ -194,7 +188,7 @@ const handleTabChange = (name: string | number) => {
   color: #fff !important;
   border-color: var(--vt-color-primary);
   background: var(--vt-color-primary);
-  box-shadow: 0 3px 8px rgba(255, 105, 0, 0.24);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--vt-color-primary) 24%, transparent);
 }
 
 .system-config-shell .system-config-shell__tabs :deep(.el-tabs__item:focus-visible) {
@@ -205,11 +199,14 @@ const handleTabChange = (name: string | number) => {
 .system-config-shell__tab-label {
   display: inline-flex;
   align-items: center;
+  line-height: 1.2;
   gap: 6px;
   white-space: nowrap;
 }
 
 .system-config-shell__tab-icon {
+  display: block;
+  flex: 0 0 auto;
   font-size: 16px;
   color: inherit;
 }

@@ -1,24 +1,7 @@
 /* Element Plus 组件样式入口文件 */
 
-// 导入所有组件样式
-@use './ele-button.scss';
-@use './ele-input.scss';
-@use './ele-form.scss';
-@use './ele-select.scss';
-@use './ele-menu.scss';
-@use './ele-radio.scss';
-@use './ele-switch.scss';
-@use './ele-table.scss';
-@use './ele-table-v2.scss';
-@use './ele-dialog.scss';
-@use './ele-checkbox.scss';
-@use './ele-message.scss';
-@use './ele-notification.scss';
-@use './ele-date-picker.scss';
-@use './ele-collapse.scss';
-@use './ele-tabs.scss';
-@use './ele-tag.scss';
-@use './ele-pagination.scss';
+// Element Plus 通用规则统一从 EMS 共享主题加载。
+@use '../shared/element-plus/index.scss';
+
+// 配置端独有的页头边距；其他组件差异不能在此重复覆盖共享规则。
 @use './ele-page-header.scss';
-// @use './ele-infinite-scroll.scss';
-// @use './ele-virtual-list.scss';

@@ -7,19 +7,6 @@
       class="config-section__tabs"
       @tab-change="(name) => emit('tabChange', name)"
     >
-      <el-tab-pane v-if="viewMode === 'points'" label="property" name="property">
-        <DevicePointTablePoints
-          ref="propertyPointsRef"
-          category="property"
-          :points="propertyRows"
-          :original-points="originalPointsData.property"
-          :view-mode="viewMode"
-          :edit-filters="editFilters"
-          :is-editing="isEditing"
-          :publish-mode="false"
-          :loading="loading"
-        />
-      </el-tab-pane>
       <el-tab-pane label="measurement" name="measurement">
         <template v-if="viewMode === 'points'">
           <DevicePointTablePoints
@@ -96,16 +83,14 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { DeviceTabName } from '@/composables/useDevicePointsTablesHost'
 import type {
   InstanceActionItem,
   InstanceMeasurementItem,
-  InstancePropertyItem,
 } from '@/types/deviceConfiguration'
 import DevicePointTablePoints from './DevicePointTablePoints.vue'
 import DevicePointTableRouting from './DevicePointTableRouting.vue'
 import PointsTablesStatusFilter from '@/components/pointsTables/PointsTablesStatusFilter.vue'
-
-type DeviceTabName = 'measurement' | 'action' | 'property'
 
 const props = withDefaults(
   defineProps<{
@@ -113,11 +98,9 @@ const props = withDefaults(
     editFilters: string[]
     isEditing: boolean
     isPublish: boolean
-    propertyRows: InstancePropertyItem[]
     measurementRows: InstanceMeasurementItem[]
     actionRows: InstanceActionItem[]
     originalPointsData: {
-      property: InstancePropertyItem[]
       measurement: InstanceMeasurementItem[]
       action: InstanceActionItem[]
     }
@@ -126,10 +109,7 @@ const props = withDefaults(
     tabsType?: 'card' | ''
     statusFilterTone?: 'page' | 'dialog'
     statusFilterCompact?: boolean
-    beforeLeave?: (
-      newName: string | number,
-      oldName: string | number,
-    ) => boolean | Promise<boolean>
+    beforeLeave?: (newName: string | number, oldName: string | number) => boolean | Promise<boolean>
   }>(),
   {
     statusFilterTone: 'page',
@@ -148,7 +128,6 @@ const emit = defineEmits<{
   statusCheckboxChange: [string[]]
 }>()
 
-const propertyPointsRef = ref<InstanceType<typeof DevicePointTablePoints>>()
 const measurementPointsRef = ref<InstanceType<typeof DevicePointTablePoints>>()
 const actionPointsRef = ref<InstanceType<typeof DevicePointTablePoints>>()
 const measurementRoutingRef = ref<InstanceType<typeof DevicePointTableRouting>>()
@@ -157,7 +136,6 @@ const actionRoutingRef = ref<InstanceType<typeof DevicePointTableRouting>>()
 const pointsTableRefsByTab = {
   measurement: measurementPointsRef,
   action: actionPointsRef,
-  property: propertyPointsRef,
 } as const
 
 defineExpose({

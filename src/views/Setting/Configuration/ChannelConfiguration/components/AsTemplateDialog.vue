@@ -72,7 +72,10 @@ const close = () => {
 }
 
 const submit = async () => {
-  const valid = await formRef.value?.validate().then(() => true).catch(() => false)
+  const valid = await formRef.value
+    ?.validate()
+    .then(() => true)
+    .catch(() => false)
   if (!valid) return
   emit('submit', {
     channel_id: form.value.channel_id,

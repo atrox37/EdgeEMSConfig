@@ -1,5 +1,9 @@
 import type { PointInfo } from '@/types/channelConfiguration'
-import { BYTE_ORDER_64_OPTIONS, BYTE_ORDER_OPTIONS, CAN_DATA_TYPE_BY_POINT } from '@/types/channelConfiguration'
+import {
+  BYTE_ORDER_64_OPTIONS,
+  BYTE_ORDER_OPTIONS,
+  CAN_DATA_TYPE_BY_POINT,
+} from '@/types/channelConfiguration'
 import {
   validateIec61850CtrlModel,
   validateIec61850MappingAddressField,
@@ -25,11 +29,17 @@ function validateCanMappingField(item: any, field: string, ctx: MappingValidatio
   const m = item.protocol_mapping || {}
   const hasCanId = !(m.can_id === undefined || m.can_id === null || m.can_id === '')
   const hasOffset = !(m.byte_offset === undefined || m.byte_offset === null || m.byte_offset === '')
-  const hasBitPos = !(m.bit_position === undefined || m.bit_position === null || m.bit_position === '')
+  const hasBitPos = !(
+    m.bit_position === undefined ||
+    m.bit_position === null ||
+    m.bit_position === ''
+  )
   const hasBitLen = !(m.bit_length === undefined || m.bit_length === null || m.bit_length === '')
   const hasDataType = !(m.data_type === undefined || m.data_type === null || m.data_type === '')
 
-  const filledCount = [hasCanId, hasOffset, hasBitPos, hasBitLen, hasDataType].filter(Boolean).length
+  const filledCount = [hasCanId, hasOffset, hasBitPos, hasBitLen, hasDataType].filter(
+    Boolean,
+  ).length
   const isAllEmpty = filledCount === 0
   const isPartial = filledCount > 0 && filledCount < 5
 
@@ -142,35 +152,66 @@ function validateCanMappingRow(point: PointInfo, ctx: MappingValidationContext):
     return true
   }
   const m = point.protocol_mapping as any
-  if (!m) { ;(point as any).isInvalid = false; return true }
+  if (!m) {
+    ;(point as any).isInvalid = false
+    return true
+  }
 
   const hasCanId = !(m.can_id === undefined || m.can_id === null || m.can_id === '')
   const hasOffset = !(m.byte_offset === undefined || m.byte_offset === null || m.byte_offset === '')
-  const hasBitPos = !(m.bit_position === undefined || m.bit_position === null || m.bit_position === '')
+  const hasBitPos = !(
+    m.bit_position === undefined ||
+    m.bit_position === null ||
+    m.bit_position === ''
+  )
   const hasBitLen = !(m.bit_length === undefined || m.bit_length === null || m.bit_length === '')
   const hasDataType = !(m.data_type === undefined || m.data_type === null || m.data_type === '')
-  const filledCount = [hasCanId, hasOffset, hasBitPos, hasBitLen, hasDataType].filter(Boolean).length
+  const filledCount = [hasCanId, hasOffset, hasBitPos, hasBitLen, hasDataType].filter(
+    Boolean,
+  ).length
 
-  if (filledCount === 0) { ;(point as any).isInvalid = false; return true }
+  if (filledCount === 0) {
+    ;(point as any).isInvalid = false
+    return true
+  }
 
-  if (filledCount < 5) { ;(point as any).isInvalid = true; return false }
+  if (filledCount < 5) {
+    ;(point as any).isInvalid = true
+    return false
+  }
 
   // 全部填写后进行值校验
   const raw = String(m.can_id).trim()
-  const canIdNum = raw.startsWith('0x') || raw.startsWith('0X') ? parseInt(raw, 16) : parseInt(raw, 10)
-  if (isNaN(canIdNum) || canIdNum < 0) { ;(point as any).isInvalid = true; return false }
+  const canIdNum =
+    raw.startsWith('0x') || raw.startsWith('0X') ? parseInt(raw, 16) : parseInt(raw, 10)
+  if (isNaN(canIdNum) || canIdNum < 0) {
+    ;(point as any).isInvalid = true
+    return false
+  }
 
   const offset = Number(m.byte_offset)
-  if (!Number.isInteger(offset) || offset < 0 || offset > 7) { ;(point as any).isInvalid = true; return false }
+  if (!Number.isInteger(offset) || offset < 0 || offset > 7) {
+    ;(point as any).isInvalid = true
+    return false
+  }
 
   const bitPos = Number(m.bit_position)
-  if (!Number.isInteger(bitPos) || bitPos < 0 || bitPos > 7) { ;(point as any).isInvalid = true; return false }
+  if (!Number.isInteger(bitPos) || bitPos < 0 || bitPos > 7) {
+    ;(point as any).isInvalid = true
+    return false
+  }
 
   const bitLen = Number(m.bit_length)
-  if (!Number.isInteger(bitLen) || bitLen < 1 || bitLen > 64) { ;(point as any).isInvalid = true; return false }
+  if (!Number.isInteger(bitLen) || bitLen < 1 || bitLen > 64) {
+    ;(point as any).isInvalid = true
+    return false
+  }
 
   const allowed = CAN_DATA_TYPE_BY_POINT[ctx.pointType] || []
-  if (!allowed.includes(String(m.data_type))) { ;(point as any).isInvalid = true; return false }
+  if (!allowed.includes(String(m.data_type))) {
+    ;(point as any).isInvalid = true
+    return false
+  }
 
   ;(point as any).isInvalid = false
   return true
@@ -183,8 +224,7 @@ export const FC_BY_POINT: Record<string, number[]> = {
   A: [6, 16],
 }
 
-export const normalizeType = (v: string | undefined): string =>
-  String(v || '').toLowerCase()
+export const normalizeType = (v: string | undefined): string => String(v || '').toLowerCase()
 
 export function getMappingByteOrderOptions(item: PointInfo) {
   const t = normalizeType(item.protocol_mapping?.data_type || '')
@@ -377,7 +417,12 @@ export function validateMappingRow(point: PointInfo, ctx: MappingValidationConte
 
   // 五个主映射字段均为空时，视为“未配置”，不判定为无效
   if (filledFieldsCount === 0) {
-    if (!canEditMappingBitPosition(point) && m.bit_position !== undefined && m.bit_position !== null && m.bit_position !== '') {
+    if (
+      !canEditMappingBitPosition(point) &&
+      m.bit_position !== undefined &&
+      m.bit_position !== null &&
+      m.bit_position !== ''
+    ) {
       m.bit_position = undefined
     }
     ;(point as any).isInvalid = false

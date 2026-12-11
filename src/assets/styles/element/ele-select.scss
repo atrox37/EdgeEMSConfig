@@ -13,20 +13,20 @@
   font-size: var(--vt-font-size-base);
   line-height: 28px;
   cursor: pointer;
-  background-color: #ffffff;
+  background-color: var(--vt-picker-popper-bg);
   margin-bottom: 4px;
   font-size: var(--vt-font-size-base);
   font-weight: var(--vt-font-weight-medium);
 
   &:hover {
-    color: #035DEF;
-    background-color: #E6EFFD;
+    color: #035def;
+    background-color: #e6effd;
   }
 
   &.is-selected,
   &.is-current {
-    background-color: #E6EFFD;
-    color: #035DEF;
+    background-color: #e6effd;
+    color: #035def;
     font-weight: 700;
   }
 
@@ -64,7 +64,7 @@
 // ---------- Select trigger ----------
 .el-select.el-select {
   --el-select-input-color: var(--vt-text-placeholder);
-  --el-select-input-focus-border-color: var(--vt-border-color);
+  --el-select-input-focus-border-color: var(--vt-color-primary);
   --el-select-border-color-hover: var(--vt-border-color);
   --el-select-disabled-border: var(--vt-border-color);
   --el-select-disabled-color: var(--vt-text-disabled);
@@ -122,7 +122,6 @@
 
       .el-select-dropdown__item {
         @extend %select-menu-item;
-
       }
     }
 
@@ -153,6 +152,9 @@
 // ---------- Dropdown menu (teleported) ----------
 .el-dropdown__popper.el-popper.is-light {
   @include popper.vt-popper-glass;
+  // 重置 Element Plus 默认的 .el-popper padding: 5px 11px，
+  // 否则会与菜单/菜单项内部 padding 叠加，导致下拉框四周留白过大
+  padding: 0;
 
   .el-dropdown__list {
     margin: 0;
@@ -171,33 +173,16 @@
 
       .el-dropdown-menu__item {
         @extend %select-menu-item;
-        // display: flex;
-        // align-items: center;
-        // margin-bottom: 4px;
-        // padding: 0 12px;
-        // color: var(--vt-text-primary);
-        // font-family: var(--vt-font-family-base);
-        // font-size: var(--vt-font-size-base);
-        // font-weight: var(--vt-font-weight-medium);
-        // background-color: #ffffff;
+        padding: 0 10px;
+        margin-bottom: 2px;
 
-        // &.is-current {
-        //   background-color: #E6EFFD;
-        //   color: #035DEF;
-        //   font-weight: 700;
-        // }
-
-        // &:first-child {
-        //   margin-top: 0;
-        // }
-
-        // &:last-child {
-        //   margin-bottom: 0;
-        // }
+        &:last-child {
+          margin-bottom: 0;
+        }
 
         &:hover {
-          color:#333333;
-          background-color: #F7F7FD;
+          color: var(--vt-text-primary);
+          background-color: var(--vt-bg-elevated);
         }
 
         // &.selected,
@@ -219,8 +204,8 @@
     }
   }
 
-  >.el-popper__arrow {
-    top: -0.500px;
+  > .el-popper__arrow {
+    top: -0.5px;
 
     &::before {
       background-color: #192c53;

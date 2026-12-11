@@ -51,11 +51,11 @@ export const useUserStore = defineStore(
 
         if (response.success) {
           // 更新内存状态，仅持久化 refreshToken 到 Tauri store
-          
+
           token.value = response.data.access_token
           refreshToken.value = response.data.refresh_token
           await setEncryptedItem(KEY_REFRESH, refreshToken.value, { asJson: false })
-         
+
           return { success: true, message: response.message || 'Login successful', statusCode: 200 }
         } else {
           return {
@@ -99,7 +99,7 @@ export const useUserStore = defineStore(
     const getUserInfo = async () => {
       try {
         const response = await userApi.getUserInfo()
-        
+
         if (response.success) {
           userInfo.value = response.data
           // 持久化用户信息（可选）
@@ -120,7 +120,7 @@ export const useUserStore = defineStore(
         // 尝试读取 refreshToken 并刷新 access token
         const rt = await getEncryptedItem<string>(KEY_REFRESH, { asJson: false })
         if (!rt) return { success: false, message: 'No refresh token' }
-        
+
         const response = await userApi.refreshToken(rt)
         if (response.success) {
           token.value = response.data.access_token

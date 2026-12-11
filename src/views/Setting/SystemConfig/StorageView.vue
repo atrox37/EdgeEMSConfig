@@ -1,99 +1,198 @@
 <template>
   <div class="system-storage">
-    <div class="system-storage__header">
-      <h2 class="system-storage__title">Storage</h2>
-      <p class="system-storage__desc">
-        Configure PostgreSQL backend for historical data storage and verify connection health.
-      </p>
-    </div>
-
     <div class="system-storage__panel">
       <div class="system-storage__body">
-        <!-- ── 左侧：折叠区块 ── -->
-        <div class="system-storage__left">
-          <el-card class="system-storage__card">
-            <div class="system-storage__left-panel">
-              <div class="system-storage__scroll-content">
-
-              <!-- ① Connection Settings -->
-              <LightCollapseCard v-model="openConnection" title="Connection Settings" class="system-storage__section-card">
-            <div class="system-storage__enable-row">
-              <span class="system-storage__enable-label">Enable Storage</span>
-              <el-switch v-model="form.enabled" :disabled="loading || saving || applying" />
+        <!-- ── 左：Connection Settings ── -->
+        <div class="system-storage__column system-storage__column--connection">
+          <LightCollapseCard
+            :model-value="true"
+            :collapsible="false"
+            auto-height
+            title="Connection Settings"
+            class="system-storage__section-card"
+          >
+            <div class="system-storage__scroll-content">
+              <div class="system-storage__status-line">
+                <AppIcon
+                  :name="statusIconName"
+                  :className="`system-storage__status-icon ${statusIconClass}`"
+                />
+                <span class="system-storage__status-label">Status:</span>
+                <span class="system-storage__status-text">{{ statusText }}</span>
+              </div>
+              <el-form
+                ref="formRef"
+                :model="form"
+                :rules="rules"
+                label-width="118px"
+                class="system-storage__form"
+              >
+                <el-form-item label="Enable Storage:" prop="enabled">
+                  <el-switch v-model="form.enabled" :disabled="loading || saving || applying" />
+                </el-form-item>
+                <el-form-item label="Backend:" prop="backend" required>
+                  <el-select v-model="form.backend" :disabled="loading || saving || applying">
+                    <el-option label="PostgreSQL" value="postgres" />
+                    <el-option label="TimescaleDB" value="timescaledb" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="Host:" prop="host" required>
+                  <el-input
+                    v-model="form.host"
+                    :disabled="loading || saving || applying"
+                    placeholder="Host address"
+                  />
+                </el-form-item>
+                <el-form-item label="Port:" prop="port" required>
+                  <el-input-number
+                    v-model="form.port"
+                    :min="1"
+                    :max="65535"
+                    :controls="false"
+                    align="left"
+                    :disabled="loading || saving || applying"
+                  />
+                </el-form-item>
+                <el-form-item label="Database:" prop="database" required>
+                  <el-input
+                    v-model="form.database"
+                    :disabled="loading || saving || applying"
+                    placeholder="Database name"
+                  />
+                </el-form-item>
+                <el-form-item label="Username:" prop="username" required>
+                  <el-input
+                    v-model="form.username"
+                    :disabled="loading || saving || applying"
+                    placeholder="Database username"
+                  />
+                </el-form-item>
+                <el-form-item label="Password:" prop="password" required>
+                  <el-input
+                    v-model="form.password"
+                    :disabled="loading || saving || applying"
+                    placeholder="Database password"
+                    show-password
+                  />
+                </el-form-item>
+              </el-form>
             </div>
-            <el-form ref="formRef" :model="form" :rules="rules" label-width="98px" class="system-storage__form">
-              <el-form-item label="Backend:" prop="backend" required>
-                <el-select v-model="form.backend" :disabled="loading || saving || applying">
-                  <el-option label="PostgreSQL" value="postgres" />
-                  <el-option label="TimescaleDB" value="timescaledb" />
-                </el-select>
-              </el-form-item>
-              <el-form-item label="Host:" prop="host" required>
-                <el-input v-model="form.host" :disabled="loading || saving || applying" placeholder="Host address" />
-              </el-form-item>
-              <el-form-item label="Port:" prop="port" required>
-                <el-input-number v-model="form.port" :min="1" :max="65535" :controls="false" align="left"
-                  :disabled="loading || saving || applying" />
-              </el-form-item>
-              <el-form-item label="Database:" prop="database" required>
-                <el-input v-model="form.database" :disabled="loading || saving || applying" placeholder="Database name" />
-              </el-form-item>
-              <el-form-item label="Username:" prop="username" required>
-                <el-input v-model="form.username" :disabled="loading || saving || applying" placeholder="Database username" />
-              </el-form-item>
-              <el-form-item label="Password:" prop="password" required>
-                <el-input v-model="form.password" :disabled="loading || saving || applying"
-                  placeholder="Database password" show-password />
-              </el-form-item>
-            </el-form>
 
             <template #footer>
-              <div v-permission="'engineer'">
-              <el-button :loading="testing" :disabled="loading || saving || applying" @click="handleTest">
-                Test Connection
-              </el-button>
-              <el-button type="primary" :loading="saving" :disabled="loading || applying || testing" @click="handleSave">
-                Save
-              </el-button>
-              <el-button type="primary" :loading="applying" :disabled="loading || saving || testing || !form.enabled"
-                @click="handleApply">
-                Apply
-              </el-button>
+              <div v-permission="'engineer'" class="system-storage__actions">
+                <el-button
+                  :loading="testing"
+                  :disabled="loading || saving || applying"
+                  @click="handleTest"
+                >
+                  Test Connection
+                </el-button>
+                <el-button
+                  type="primary"
+                  :loading="applying"
+                  :disabled="loading || saving || testing"
+                  @click="handleApply"
+                >
+                  Apply
+                </el-button>
               </div>
             </template>
           </LightCollapseCard>
+        </div>
 
-          <!-- ② History Service -->
-          <LightCollapseCard v-model="openHistory" title="History Service" class="system-storage__section-card">
-            <div class="system-storage__form-wrap" v-loading="hisLoading">
-              <el-form ref="hisFormRef" :model="hisForm" :rules="hisRules" label-width="210px" class="system-storage__form">
+        <!-- ── 右：History Service ── -->
+        <div class="system-storage__column system-storage__column--history">
+          <LightCollapseCard
+            :model-value="true"
+            :collapsible="false"
+            auto-height
+            title="History Service"
+            class="system-storage__section-card"
+          >
+            <div class="system-storage__scroll-content" v-loading="hisLoading">
+              <el-form
+                ref="hisFormRef"
+                :model="hisForm"
+                :rules="hisRules"
+                label-width="180px"
+                class="system-storage__form"
+              >
                 <el-form-item label="Batch Size:" prop="batch_size">
-                  <el-input-number v-model="hisForm.batch_size" :min="1" :controls="false" align="left" :disabled="hisSaving" />
+                  <el-input-number
+                    v-model="hisForm.batch_size"
+                    :min="1"
+                    :controls="false"
+                    align="left"
+                    :disabled="hisSaving"
+                  />
                 </el-form-item>
                 <el-form-item label="Collection Interval (s):" prop="collection_interval_secs">
-                  <el-input-number v-model="hisForm.collection_interval_secs" :min="1" :controls="false" align="left" :disabled="hisSaving" />
+                  <el-input-number
+                    v-model="hisForm.collection_interval_secs"
+                    :min="1"
+                    :controls="false"
+                    align="left"
+                    :disabled="hisSaving"
+                  />
                 </el-form-item>
                 <el-form-item label="Flush Interval (s):" prop="flush_interval_secs">
-                  <el-input-number v-model="hisForm.flush_interval_secs" :min="30" :max="600" :controls="false" align="left" :disabled="hisSaving" />
+                  <el-input-number
+                    v-model="hisForm.flush_interval_secs"
+                    :min="30"
+                    :max="600"
+                    :controls="false"
+                    align="left"
+                    :disabled="hisSaving"
+                  />
                 </el-form-item>
                 <el-form-item label="Cleanup Enabled:" prop="cleanup_enabled">
                   <el-switch v-model="hisForm.cleanup_enabled" :disabled="hisSaving" />
                 </el-form-item>
-                <el-form-item label="Cleanup Older Than (days):" prop="cleanup_older_than_days">
-                  <el-input-number v-model="hisForm.cleanup_older_than_days" :min="1" :controls="false" align="left" :disabled="hisSaving" />
+                <el-form-item
+                  label="Cleanup Older Than (days):"
+                  prop="cleanup_older_than_days"
+                >
+                  <el-input-number
+                    v-model="hisForm.cleanup_older_than_days"
+                    :min="1"
+                    :controls="false"
+                    align="left"
+                    :disabled="hisSaving"
+                  />
                 </el-form-item>
                 <el-form-item label="Max Time Range (days):" prop="max_time_range_days">
-                  <el-input-number v-model="hisForm.max_time_range_days" :min="1" :controls="false" align="left" :disabled="hisSaving" />
+                  <el-input-number
+                    v-model="hisForm.max_time_range_days"
+                    :min="1"
+                    :controls="false"
+                    align="left"
+                    :disabled="hisSaving"
+                  />
                 </el-form-item>
                 <el-form-item label="Default Page Size:" prop="default_page_size">
-                  <el-input-number v-model="hisForm.default_page_size" :min="1" :controls="false" align="left" :disabled="hisSaving" />
+                  <el-input-number
+                    v-model="hisForm.default_page_size"
+                    :min="1"
+                    :controls="false"
+                    align="left"
+                    :disabled="hisSaving"
+                  />
                 </el-form-item>
                 <el-form-item label="Max Page Size:" prop="max_page_size">
-                  <el-input-number v-model="hisForm.max_page_size" :min="1" :controls="false" align="left" :disabled="hisSaving" />
+                  <el-input-number
+                    v-model="hisForm.max_page_size"
+                    :min="1"
+                    :controls="false"
+                    align="left"
+                    :disabled="hisSaving"
+                  />
                 </el-form-item>
 
                 <!-- Subscribe Patterns -->
-                <el-form-item label="Subscribe Patterns:" class="system-storage__patterns-item">
+                <el-form-item
+                  label="Subscribe Patterns:"
+                  class="system-storage__patterns-item"
+                >
                   <div class="system-storage__patterns">
                     <div class="system-storage__patterns-header">
                       <span class="system-storage__patterns-col">Pattern</span>
@@ -116,7 +215,11 @@
                           v-model="row.useGlobal"
                           :disabled="hisSaving"
                           class="system-storage__interval-select"
-                          @change="() => { if (row.useGlobal) row.interval = null }"
+                          @change="
+                            () => {
+                              if (row.useGlobal) row.interval = null
+                            }
+                          "
                         >
                           <el-option label="Use Global" :value="true" />
                           <el-option label="Custom (s)" :value="false" />
@@ -142,7 +245,12 @@
                         <AppIcon name="i-tabler-trash" className="system-storage__icon-sm" />
                       </el-button>
                     </div>
-                    <el-button size="small" :disabled="hisSaving" class="system-storage__add-btn" @click="addPatternRow">
+                    <el-button
+                      size="small"
+                      :disabled="hisSaving"
+                      class="system-storage__add-btn"
+                      @click="addPatternRow"
+                    >
                       <AppIcon name="i-tabler-plus" className="system-storage__icon-sm" />
                       Add Pattern
                     </el-button>
@@ -152,35 +260,18 @@
             </div>
 
             <template #footer>
-              <el-button v-permission="'engineer'" type="primary" :loading="hisSaving" :disabled="hisLoading" @click="handleHisSave">
-                Apply
-              </el-button>
+              <div v-permission="'engineer'" class="system-storage__actions">
+                <el-button
+                  type="primary"
+                  :loading="hisSaving"
+                  :disabled="hisLoading"
+                  @click="handleHisSave"
+                >
+                  Apply
+                </el-button>
+              </div>
             </template>
           </LightCollapseCard>
-
-              </div><!-- /.system-storage__scroll-content -->
-            </div><!-- /.system-storage__left-panel -->
-          </el-card>
-        </div>
-
-        <!-- ── 右侧：连接状态 ── -->
-        <div class="system-storage__right">
-          <el-card class="system-storage__status-card">
-            <template #header>
-              <div class="system-storage__status-title">Connection Status</div>
-            </template>
-            <div class="system-storage__status-line">
-              <AppIcon
-                :name="statusIconName"
-                :className="`system-storage__status-icon ${statusIconClass}`"
-              />
-              <span class="system-storage__status-text">{{ statusText }}</span>
-            </div>
-            <div class="system-storage__status-field">
-              <span>Active Backend</span>
-              <span class="system-storage__status-value">{{ activeBackend }}</span>
-            </div>
-          </el-card>
         </div>
       </div>
     </div>
@@ -188,7 +279,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import AppIcon from '@/components/AppIcon.vue'
 import LightCollapseCard from '@/components/common/LightCollapseCard.vue'
@@ -215,10 +306,6 @@ import {
   updateStorageConfig,
 } from '@/api/systemConfig'
 
-// ── 折叠面板开关 ──────────────────────────────────────────────
-const openConnection = ref(true)   // 默认展开连接设置
-const openHistory = ref(true)      // 历史服务默认展开
-
 // ── Storage ───────────────────────────────────────────────────
 const formRef = ref<FormInstance>()
 const loading = ref(false)
@@ -226,7 +313,6 @@ const saving = ref(false)
 const testing = ref(false)
 const applying = ref(false)
 const connectionState = ref<StorageConnectionState>('unknown')
-const activeBackend = ref('Unknown')
 
 const form = ref<StorageConfigRequest>({
   backend: 'postgres',
@@ -241,7 +327,8 @@ const form = ref<StorageConfigRequest>({
 const toBoolean = (value: unknown) => {
   if (typeof value === 'boolean') return value
   if (typeof value === 'number') return value !== 0
-  if (typeof value === 'string') return ['true', '1', 'yes', 'on', 'enabled'].includes(value.toLowerCase())
+  if (typeof value === 'string')
+    return ['true', '1', 'yes', 'on', 'enabled'].includes(value.toLowerCase())
   return false
 }
 
@@ -265,8 +352,11 @@ const parseConnectionState = (payload: unknown): StorageConnectionState => {
   const statusPayload = normalizeStorageSnapshot(payload)
   const connected = statusPayload.connected
   if (typeof connected === 'boolean') return connected ? 'connected' : 'disconnected'
-  const stateText = String(statusPayload.state ?? statusPayload.status ?? statusPayload.message ?? '')
-    .toLowerCase().trim()
+  const stateText = String(
+    statusPayload.state ?? statusPayload.status ?? statusPayload.message ?? '',
+  )
+    .toLowerCase()
+    .trim()
   if (!stateText) return 'unknown'
   if (stateText.includes('connect') && !stateText.includes('dis')) return 'connected'
   if (stateText.includes('disconnect') || stateText.includes('fail') || stateText.includes('error'))
@@ -286,7 +376,6 @@ const applyStorageData = (payload: unknown) => {
     username: String(configPayload.username || ''),
   }
   connectionState.value = parseConnectionState(payload)
-  activeBackend.value = String(configPayload.active_backend || configPayload.backend || 'Unknown')
 }
 
 const statusText = computed(() => {
@@ -305,14 +394,16 @@ const statusIconClass = computed(() => {
   return 'is-unknown'
 })
 
-const validateRequired = (label: string) => (_rule: any, value: unknown, cb: (e?: Error) => void) => {
-  if (value === null || value === undefined || String(value).trim() === '')
-    return cb(new Error(`${label} is required`))
-  cb()
-}
+const validateRequired =
+  (label: string) => (_rule: any, value: unknown, cb: (e?: Error) => void) => {
+    if (value === null || value === undefined || String(value).trim() === '')
+      return cb(new Error(`${label} is required`))
+    cb()
+  }
 const validatePort = (_rule: any, value: unknown, cb: (e?: Error) => void) => {
   const n = Number(value)
-  if (!Number.isFinite(n) || n < 1 || n > 65535) return cb(new Error('Port must be between 1 and 65535'))
+  if (!Number.isFinite(n) || n < 1 || n > 65535)
+    return cb(new Error('Port must be between 1 and 65535'))
   cb()
 }
 
@@ -336,15 +427,20 @@ const loadStorageConfig = async () => {
   }
 }
 
-const saveStorageConfig = async (showMsg = true) => {
-  const valid = await formRef.value?.validate().then(() => true).catch(() => false)
+const saveStorageConfig = async () => {
+  const valid = await formRef.value
+    ?.validate()
+    .then(() => true)
+    .catch(() => false)
   if (!valid) return false
   cancelStorageUpdateRequests()
   saving.value = true
   try {
-    const payload: StorageConfigRequest = { ...form.value, port: form.value.port ? Number(form.value.port) : null }
+    const payload: StorageConfigRequest = {
+      ...form.value,
+      port: form.value.port ? Number(form.value.port) : null,
+    }
     const res = await updateStorageConfig(payload)
-    if (showMsg) ElMessage.success('Storage configuration saved')
     connectionState.value = parseConnectionState(res)
     return true
   } finally {
@@ -352,17 +448,21 @@ const saveStorageConfig = async (showMsg = true) => {
   }
 }
 
-const handleSave = () => saveStorageConfig()
-
 const handleTest = async () => {
-  const valid = await formRef.value?.validate().then(() => true).catch(() => false)
+  const valid = await formRef.value
+    ?.validate()
+    .then(() => true)
+    .catch(() => false)
   if (!valid) return
   cancelStorageTestRequests()
   testing.value = true
   try {
     const payload: StorageTestRequest = {
-      backend: form.value.backend, host: form.value.host, password: form.value.password,
-      port: form.value.port ? Number(form.value.port) : null, username: form.value.username,
+      backend: form.value.backend,
+      host: form.value.host,
+      password: form.value.password,
+      port: form.value.port ? Number(form.value.port) : null,
+      username: form.value.username,
     }
     const res = await testStorageConnection(payload)
     const nextState = parseConnectionState(res)
@@ -374,9 +474,12 @@ const handleTest = async () => {
 }
 
 const handleApply = async () => {
-  if (!form.value.enabled) return
-  const saved = await saveStorageConfig(false)
+  const saved = await saveStorageConfig()
   if (!saved) return
+  if (!form.value.enabled) {
+    ElMessage.success('Storage configuration saved. Storage is disabled.')
+    return
+  }
   cancelStorageReconnectRequests()
   applying.value = true
   try {
@@ -390,7 +493,11 @@ const handleApply = async () => {
 }
 
 // ── History Service ────────────────────────────────────────────
-interface PatternRow { pattern: string; useGlobal: boolean; interval: number | null }
+interface PatternRow {
+  pattern: string
+  useGlobal: boolean
+  interval: number | null
+}
 
 const hisFormRef = ref<FormInstance>()
 const hisLoading = ref(false)
@@ -410,7 +517,8 @@ const hisForm = ref<Omit<HisServiceConfig, 'subscribe_patterns' | 'exclude_patte
 
 const subscribePatternRows = ref<PatternRow[]>([])
 
-const addPatternRow = () => subscribePatternRows.value.push({ pattern: '', useGlobal: true, interval: null })
+const addPatternRow = () =>
+  subscribePatternRows.value.push({ pattern: '', useGlobal: true, interval: null })
 const removePatternRow = (i: number) => subscribePatternRows.value.splice(i, 1)
 
 const buildSubscribePatterns = (): Record<string, number | null> => {
@@ -436,10 +544,16 @@ const applyHisConfig = (data: HisServiceConfig) => {
   }
   const patterns = data.subscribe_patterns || {}
   if (Array.isArray(patterns)) {
-    subscribePatternRows.value = (patterns as string[]).map((p) => ({ pattern: p, useGlobal: true, interval: null }))
+    subscribePatternRows.value = (patterns as string[]).map((p) => ({
+      pattern: p,
+      useGlobal: true,
+      interval: null,
+    }))
   } else {
     subscribePatternRows.value = Object.entries(patterns).map(([k, v]) => ({
-      pattern: k, useGlobal: v === null || v === 0, interval: typeof v === 'number' && v > 0 ? v : null,
+      pattern: k,
+      useGlobal: v === null || v === 0,
+      interval: typeof v === 'number' && v > 0 ? v : null,
     }))
   }
 }
@@ -461,13 +575,18 @@ const loadHisConfig = async () => {
 }
 
 const handleHisSave = async () => {
-  const valid = await hisFormRef.value?.validate().then(() => true).catch(() => false)
+  const valid = await hisFormRef.value
+    ?.validate()
+    .then(() => true)
+    .catch(() => false)
   if (!valid) return
   cancelHisConfigUpdateRequests()
   hisSaving.value = true
   try {
     const payload: HisServiceConfig = {
-      ...hisForm.value, exclude_patterns: [], subscribe_patterns: buildSubscribePatterns(),
+      ...hisForm.value,
+      exclude_patterns: [],
+      subscribe_patterns: buildSubscribePatterns(),
     }
     await updateHisConfig(payload)
     ElMessage.success('History service configuration saved')
@@ -481,9 +600,14 @@ const hisRules = computed(() => ({
   flush_interval_secs: [
     {
       validator: (_rule: any, value: number, cb: (e?: Error) => void) => {
-        if (value < 30 || value > 600) return cb(new Error('Flush Interval must be between 30 and 600'))
+        if (value < 30 || value > 600)
+          return cb(new Error('Flush Interval must be between 30 and 600'))
         if (value < hisForm.value.collection_interval_secs) {
-          return cb(new Error(`Flush Interval must be ≥ Collection Interval (${hisForm.value.collection_interval_secs}s)`))
+          return cb(
+            new Error(
+              `Flush Interval must be ≥ Collection Interval (${hisForm.value.collection_interval_secs}s)`,
+            ),
+          )
         }
         cb()
       },
@@ -500,11 +624,6 @@ const hisRules = computed(() => ({
     },
   ],
 }))
-
-// 展开历史服务面板时懒加载（已提前加载则跳过）
-watch(openHistory, (open) => {
-  if (open) loadHisConfig()
-})
 
 onMounted(() => {
   loadStorageConfig()
@@ -528,26 +647,6 @@ onUnmounted(() => {
   flex-direction: column;
 }
 
-.system-storage__header {
-  margin-bottom: 16px;
-}
-
-.system-storage__title {
-  margin: 0;
-  height: 32px;
-  line-height: 32px;
-  font-size: var(--vt-font-size-md);
-  font-weight: var(--vt-font-weight-semibold);
-  color: var(--vt-text-primary);
-}
-
-.system-storage__desc {
-  margin: 8px 0 0;
-  font-size: var(--vt-font-size-sm);
-  color: var(--vt-text-secondary);
-  line-height: 1.6;
-}
-
 .system-storage__panel {
   flex: 1;
   min-height: 0;
@@ -564,28 +663,11 @@ onUnmounted(() => {
   padding: 20px;
 }
 
-.system-storage__left {
-  flex: 1;
+.system-storage__column {
+  flex: 1 1 0;
   min-width: 0;
-}
-
-.system-storage__card {
   height: 100%;
-}
-
-.system-storage__card :deep(.el-card__body) {
-  height: 100%;
-  min-height: 0;
   display: flex;
-  flex-direction: column;
-  padding-top: 20px;
-}
-
-.system-storage__left-panel {
-  height: 100%;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
 }
 
 .system-storage__scroll-content {
@@ -599,12 +681,36 @@ onUnmounted(() => {
 }
 
 .system-storage__section-card {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.system-storage__section-card :deep(.light-collapse-card__header) {
   flex-shrink: 0;
 }
 
-.system-storage__section-card :deep(.light-collapse-card__body),
-.system-storage__section-card :deep(.light-collapse-card__body-inner) {
+.system-storage__section-card :deep(.light-collapse-card__body) {
+  flex: 1;
+  min-height: 0;
   height: auto;
+  overflow: hidden;
+}
+
+.system-storage__section-card :deep(.light-collapse-card__body-inner) {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.system-storage__section-card :deep(.light-collapse-card__footer) {
+  flex-shrink: 0;
+  padding-top: 12px;
+  margin-top: 8px;
 }
 
 .system-storage__form {
@@ -613,27 +719,18 @@ onUnmounted(() => {
   margin-top: 12px;
 }
 
-.system-storage__form-wrap {
-  min-height: 60px;
-}
-
-.system-storage__enable-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 4px;
-}
-
-.system-storage__enable-label {
-  color: var(--vt-text-secondary);
-  font-size: var(--vt-font-size-sm);
-}
-
 .system-storage__hint {
   font-size: var(--vt-font-size-sm);
   color: var(--vt-text-secondary);
   margin-left: 8px;
   white-space: nowrap;
+}
+
+.system-storage__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
 }
 
 // ── Subscribe Patterns ────────────────────────────────────────
@@ -723,31 +820,17 @@ onUnmounted(() => {
   height: 14px;
 }
 
-// ── Right Panel ───────────────────────────────────────────────
-.system-storage__right {
-  width: 280px;
-  flex-shrink: 0;
-  align-self: flex-start;
-  position: sticky;
-  top: 0;
-}
-
-.system-storage__status-card {
-  flex-shrink: 0;
-}
-
-.system-storage__status-title {
-  font-size: var(--vt-font-size-base);
-  font-weight: var(--vt-font-weight-semibold);
-  color: var(--vt-text-primary);
-}
-
+// ── Connection status (inside Connection Settings) ─────────────
 .system-storage__status-line {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--vt-text-primary);
+  padding: 8px 10px;
   margin-bottom: 12px;
+  border: 1px solid var(--vt-border-color);
+  border-radius: var(--vt-radius-sm);
+  background: var(--vt-bg-page);
+  color: var(--vt-text-primary);
 }
 
 .system-storage__status-icon {
@@ -755,37 +838,40 @@ onUnmounted(() => {
   width: 16px;
   height: 16px;
   font-size: 16px;
-
-  &.is-connected {
-    color: var(--vt-color-success);
-  }
-  &.is-disconnected {
-    color: var(--vt-color-danger);
-  }
-  &.is-unknown {
-    color: var(--vt-text-secondary);
-  }
 }
 
-.system-storage__status-text {
-  font-size: var(--vt-font-size-base);
-  font-weight: var(--vt-font-weight-medium);
+.system-storage__status-icon.is-connected {
+  color: var(--vt-color-success);
 }
 
-.system-storage__status-field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 10px;
-  margin-top: 10px;
-  border-top: 1px solid var(--vt-border-color);
+.system-storage__status-icon.is-disconnected {
+  color: var(--vt-color-danger);
+}
+
+.system-storage__status-icon.is-unknown {
   color: var(--vt-text-secondary);
 }
 
-.system-storage__status-value {
-  color: var(--vt-text-primary);
-  text-align: right;
-  margin-left: 10px;
+.system-storage__status-label {
+  color: var(--vt-text-secondary);
+  font-size: var(--vt-font-size-sm);
+}
+
+.system-storage__status-text {
+  font-size: var(--vt-font-size-sm);
+  font-weight: var(--vt-font-weight-medium);
+}
+
+@media (max-width: 1100px) {
+  .system-storage__body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .system-storage__column {
+    height: auto;
+    min-height: 420px;
+  }
 }
 
 :deep(.el-input-number) {

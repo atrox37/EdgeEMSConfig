@@ -159,7 +159,9 @@ export const IEC61850_CTRL_MODEL_LABELS: Record<number, string> = {
   2: 'SBO (2)',
 }
 
-export function getIec61850CtrlModelOptions(pointType: PointType): Array<{ label: string; value: number }> {
+export function getIec61850CtrlModelOptions(
+  pointType: PointType,
+): Array<{ label: string; value: number }> {
   if (pointType === 'A') {
     return [{ label: IEC61850_CTRL_MODEL_LABELS[1], value: 1 }]
   }

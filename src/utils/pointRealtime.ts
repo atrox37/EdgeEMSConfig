@@ -1,3 +1,4 @@
+import { POINT_VALUE_PLACEHOLDER } from "@/constants/pointTable";
 import { formatNumber } from "@/utils/common";
 
 /** 点位时间戳为毫秒；0、缺失和非法值均表示没有有效的更新时间。 */
@@ -30,7 +31,7 @@ export function formatRealtimePointValue(
   timestamp: unknown,
 ): string {
   const value = getRealtimePointValue(raw, timestamp);
-  return value === undefined ? "--" : formatNumber(value);
+  return value === undefined ? POINT_VALUE_PLACEHOLDER : formatNumber(value);
 }
 
 export interface RealtimePointState {

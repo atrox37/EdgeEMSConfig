@@ -11,6 +11,9 @@ import { TooltipComponent, LegendComponent, TitleComponent } from 'echarts/compo
 import { SVGRenderer } from 'echarts/renderers'
 import { useGlobalStore } from '@/stores/global'
 import { pxToResponsive } from '@/utils/responsive'
+import { chartTheme } from '@/utils/cssVar'
+
+const __chartTheme = computed(() => chartTheme())
 const globalStore = useGlobalStore()
 
 // 监听侧边栏折叠状态变化
@@ -80,7 +83,7 @@ function customTooltipFormatter(
   const value = params.value || 0
   const percent = params.percent || 0
 
-  let html = `
+  const html = `
     <div style="
       max-width:${width}px;
       min-height:${minHeight}px;
@@ -173,7 +176,7 @@ function getChartOption() {
       itemHeight: pxToResponsive(12),
       itemGap: pxToResponsive(25),
       textStyle: {
-        color: 'rgba(255, 255, 255, 0.6)',
+        color: __chartTheme.value.textSecondary,
         fontSize: pxToResponsive(12),
         fontFamily: 'Arimo',
         fontWeight: 400,
@@ -186,8 +189,8 @@ function getChartOption() {
   const tooltip = {
       trigger: 'item',
       confine: true,
-      backgroundColor: '#3f4f75',
-      borderColor: 'rgba(255,255,255,0.12)',
+      backgroundColor: __chartTheme.value.tooltipBg,
+      borderColor: __chartTheme.value.textFaint,
       borderWidth: pxToResponsive(1),
       padding: [pxToResponsive(10), pxToResponsive(16), pxToResponsive(10), pxToResponsive(16)],
       extraCssText: `
@@ -200,7 +203,7 @@ function getChartOption() {
         fontFamily: 'Arimo',
         fontWeight: 400,
         fontSize: pxToResponsive(12),
-        color: 'rgba(255,255,255,0.85)',
+        color: __chartTheme.value.textMuted,
         lineHeight: pxToResponsive(18),
       },
       formatter: (params: any) => customTooltipFormatter(params, tooltipSize),

@@ -22,7 +22,9 @@ export function useRuleCardFormLayout() {
     if (collapseMediaQuery.addEventListener) {
       collapseMediaQuery.addEventListener('change', handleCollapseMediaChange)
     } else {
-      collapseMediaQuery.addListener(handleCollapseMediaChange as (event: MediaQueryListEvent) => void)
+      collapseMediaQuery.addListener(
+        handleCollapseMediaChange as (event: MediaQueryListEvent) => void,
+      )
     }
   })
 
@@ -31,7 +33,9 @@ export function useRuleCardFormLayout() {
     if (collapseMediaQuery.removeEventListener) {
       collapseMediaQuery.removeEventListener('change', handleCollapseMediaChange)
     } else {
-      collapseMediaQuery.removeListener(handleCollapseMediaChange as (event: MediaQueryListEvent) => void)
+      collapseMediaQuery.removeListener(
+        handleCollapseMediaChange as (event: MediaQueryListEvent) => void,
+      )
     }
   })
 

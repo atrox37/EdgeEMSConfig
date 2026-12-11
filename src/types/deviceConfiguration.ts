@@ -79,19 +79,79 @@ export interface DeviceInstanceBasic {
   product_name: string
 }
 
+/** 枚举选项：key/label 来自产品定义，value 是实例配置的设备实际值（模板中通常为空字符串）。 */
+export interface PointEnumOption {
+  key: string
+  label: string
+  value: string
+}
+
+/** 测量点展示标记，均为字符串标志（"true"/"false"）。 */
+export interface PointMeasurementAttr {
+  monitorVisible?: string
+  isDisplay?: string | boolean
+  displayGroup?: string
+  [key: string]: unknown
+}
+
+/** 点位通用的类型与枚举元数据，type 为 "enum" 时 enumData 有效。 */
+export interface PointTypeMeta {
+  type?: string
+  enumData?: PointEnumOption[]
+}
+
 /** 产品模板中的测量定义，保留产品 JSON 的默认展示标记。 */
-export interface ProductMeasurement {
+export interface ProductMeasurement extends PointTypeMeta {
   measurement_id: number
   name: string
   unit: string | null
   description?: string | null
-  type?: string
   options?: string[]
-  attr?: { isDisplay?: string | boolean } | null
+  attr?: PointMeasurementAttr | null
+}
+
+export interface ProductAction extends PointTypeMeta {
+  action_id: number
+  name: string
+  unit: string | null
+  description?: string | null
+}
+
+export interface ProductProperty extends PointTypeMeta {
+  property_id: number
+  name: string
+  unit: string | null
+  description?: string | null
+  options?: string[]
 }
 
 export interface ProductPointsResponse {
-  product: { product_name: string; measurements: ProductMeasurement[] }
+  product: Pick<ProductListItem, 'product_name' | 'displayName' | 'type' | 'description' | 'topology'> & {
+    measurements: ProductMeasurement[]
+    actions?: ProductAction[]
+    properties?: ProductProperty[]
+  }
+}
+
+/** PUT .../{measurements|actions}/{point_id}/enum-data 请求体；省略的选项恢复模板值，[] 清除全部覆盖。 */
+export interface EnumDataUpdateRequest {
+  enumData: Array<Pick<PointEnumOption, 'key' | 'value'>>
+}
+
+export interface EnumDataUpdateResponse {
+  enumData: PointEnumOption[]
+}
+
+/** POST /api/instances/{id}/action：value 与 enum_key 二选一。 */
+export type ExecuteActionRequest =
+  | { point_id: string; value: string | number }
+  | { point_id: string; enum_key: string | number }
+
+export interface ExecuteActionResponse {
+  message: string
+  instance_id: number
+  point_id: string
+  value: number
 }
 
 /** GET /api/instances/list 返回的实例条目。 */
@@ -112,9 +172,7 @@ export interface AddDeviceInstanceDetail {
   }
 }
 export interface DeviceInstanceDetail extends DeviceInstanceBasic {
-  properties: {
-    [key: string]: string | number
-  }
+  properties: Record<string, unknown>
 }
 export interface DeviceInstanceDetailResponse {
   instance: DeviceInstanceDetail
@@ -181,6 +239,7 @@ export interface ProductTopology {
 
 export interface ProductListItem {
   product_name: string
+  displayName?: string | null
   type?: string
   description?: string | null
   defaultDisplayMeasureIds?: number[]
@@ -200,7 +259,7 @@ export interface InstancePointRouting {
   channel_point_name: string
 }
 //点位信息
-export interface InstancePointItem {
+export interface InstancePointItem extends PointTypeMeta {
   point_index: number
   name: string
   unit: string
@@ -213,6 +272,7 @@ export interface InstanceActionItem extends InstancePointItem {
 }
 export interface InstanceMeasurementItem extends InstancePointItem {
   measurement_id: number
+  attr?: PointMeasurementAttr | null
 }
 export interface InstancePropertyItem extends InstancePointItem {
   property_id: number

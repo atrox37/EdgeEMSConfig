@@ -1,4 +1,8 @@
-import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification'
+import {
+  isPermissionGranted,
+  requestPermission,
+  sendNotification,
+} from '@tauri-apps/plugin-notification'
 
 export async function notify(title: string, body?: string) {
   let granted = await isPermissionGranted()
@@ -10,5 +14,3 @@ export async function notify(title: string, body?: string) {
     await sendNotification({ title, body })
   }
 }
-
-

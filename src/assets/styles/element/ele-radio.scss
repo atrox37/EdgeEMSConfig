@@ -68,7 +68,7 @@
 .el-radio.is-focus {
   .el-radio__inner {
     border-color: var(--vt-color-primary);
-    box-shadow: 0 0 0 2px rgba(255, 105, 0, 0.2);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--vt-color-primary) 20%, transparent);
   }
 }
 

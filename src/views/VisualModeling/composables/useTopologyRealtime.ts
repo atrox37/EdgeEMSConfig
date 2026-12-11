@@ -172,6 +172,7 @@ export function useTopologyRealtime(
             instanceId != null
               ? timestamps[instanceId]?.[String(point.measurement_id)]
               : undefined,
+            point,
           ),
         })),
       };

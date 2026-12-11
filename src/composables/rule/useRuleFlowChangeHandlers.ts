@@ -13,8 +13,6 @@ interface UseRuleFlowChangeHandlersOptions {
   applyEdgeChanges: ((changes: EdgeChange[]) => void) | undefined
   onHasChanges: () => void
   saveEditSnapshot: () => void
-  visibleVarsNodes: { value: Set<string> }
-  updateAllBubblePositions: () => void
   onNodesChange: (handler: (changes: NodeChange[]) => void) => void
   onConnect: (handler: () => void) => void
   onEdgeUpdate: (handler: () => void) => void
@@ -77,18 +75,9 @@ export function useRuleFlowChangeHandlers(options: UseRuleFlowChangeHandlersOpti
       return change.type === 'add' || change.type === 'remove' || change.type === 'position'
     })
 
-    if (meaningfulChanges.length > 0) {
-      if (options.isMonitorMode.value) {
-        const positionChanges = meaningfulChanges.filter((change) => change.type === 'position')
-        if (positionChanges.length > 0 && options.visibleVarsNodes.value.size > 0) {
-          requestAnimationFrame(() => {
-            options.updateAllBubblePositions()
-          })
-        }
-      } else {
-        options.onHasChanges()
-        options.saveEditSnapshot()
-      }
+    if (meaningfulChanges.length > 0 && !options.isMonitorMode.value) {
+      options.onHasChanges()
+      options.saveEditSnapshot()
     }
   })
 
@@ -103,15 +92,7 @@ export function useRuleFlowChangeHandlers(options: UseRuleFlowChangeHandlersOpti
   })
 
   options.onNodeDragStop(() => {
-    if (options.isMonitorMode.value) {
-      if (options.visibleVarsNodes.value.size > 0) {
-        requestAnimationFrame(() => {
-          options.updateAllBubblePositions()
-        })
-      }
-    } else {
-      options.onHasChanges()
-    }
+    if (!options.isMonitorMode.value) options.onHasChanges()
   })
 
   options.onEdgesChange((changes: EdgeChange[]) => {

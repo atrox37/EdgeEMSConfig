@@ -3,8 +3,12 @@ import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useVisualModelingStore } from '@/stores/visualModeling'
 import {
-  CONFIG_OPERATION_TITLES, ConfigOperationError, configOperationSuccess, parseConfigOperationFailure,
-  type ConfigOperationKind, type ConfigOperationResult,
+  CONFIG_OPERATION_TITLES,
+  ConfigOperationError,
+  configOperationSuccess,
+  parseConfigOperationFailure,
+  type ConfigOperationKind,
+  type ConfigOperationResult,
 } from '@/utils/configOperation'
 import type { ApiResponse } from '@/utils/request'
 
@@ -21,9 +25,14 @@ export const useConfigOperationStore = defineStore('configOperation', () => {
     if (!busy.value) visible.value = false
   }
 
-  async function run<T>(kind: ConfigOperationKind, request: () => Promise<ApiResponse<T>>): Promise<ApiResponse<T>> {
+  async function run<T>(
+    kind: ConfigOperationKind,
+    request: () => Promise<ApiResponse<T>>,
+  ): Promise<ApiResponse<T>> {
     if (busy.value) {
-      const error = { response: { status: 409, data: { error: { code: 'CONFIG_OPERATION_IN_PROGRESS' } } } }
+      const error = {
+        response: { status: 409, data: { error: { code: 'CONFIG_OPERATION_IN_PROGRESS' } } },
+      }
       throw new ConfigOperationError(parseConfigOperationFailure(error, kind), error)
     }
     busy.value = true
@@ -53,5 +62,15 @@ export const useConfigOperationStore = defineStore('configOperation', () => {
     }
   }
 
-  return { busy, visible, title, startedAt, result, configurationRevision, generation, dismiss, run }
+  return {
+    busy,
+    visible,
+    title,
+    startedAt,
+    result,
+    configurationRevision,
+    generation,
+    dismiss,
+    run,
+  }
 })

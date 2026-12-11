@@ -1,11 +1,7 @@
 <template>
   <BaseEdge :id="id" :path="path" :style="edgeStyle" />
 
-  <g
-    v-if="selected"
-    class="deletable-edge__delete-svg nodrag nopan"
-    @click.stop="handleDelete"
-  >
+  <g v-if="selected" class="deletable-edge__delete-svg nodrag nopan" @click.stop="handleDelete">
     <circle :cx="labelX" :cy="labelY" r="18" fill="#ffffff" />
     <image
       :href="topologyDeleteIcon"
@@ -20,12 +16,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import {
-  BaseEdge,
-  getSmoothStepPath,
-  useVueFlow,
-  type EdgeProps,
-} from '@vue-flow/core'
+import { BaseEdge, getSmoothStepPath, useVueFlow, type EdgeProps } from '@vue-flow/core'
 import topologyDeleteIcon from '@/assets/icons/topology-delete.svg'
 
 const props = defineProps<EdgeProps>()

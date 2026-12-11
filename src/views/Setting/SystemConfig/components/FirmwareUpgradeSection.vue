@@ -4,8 +4,8 @@
       <div class="system-tools__card-header">
         <span class="system-tools__card-title">Firmware</span>
         <span class="system-tools__card-desc">
-          Upload a validated firmware package, monitor upgrade progress
-          continuously, and review logs throughout the process.
+          Upload a validated firmware package, monitor upgrade progress continuously, and review
+          logs throughout the process.
         </span>
       </div>
     </template>
@@ -26,11 +26,7 @@
             :show-file-list="false"
           >
             <template #trigger>
-              <el-button
-                type="primary"
-                :loading="upgradeUploadLoading"
-                :disabled="uploadDisabled"
-              >
+              <el-button type="primary" :loading="upgradeUploadLoading" :disabled="uploadDisabled">
                 Upload Upgrade Package (.run)
               </el-button>
             </template>
@@ -55,10 +51,7 @@
             Abort Upgrade
           </el-button>
 
-          <span
-            v-if="upgradeUploadLoading"
-            class="firmware-upgrade__upload-hint-container"
-          >
+          <span v-if="upgradeUploadLoading" class="firmware-upgrade__upload-hint-container">
             <AppIcon
               name="i-tabler-alert-triangle-filled"
               className="firmware-upgrade__upload-hint-icon"
@@ -75,9 +68,7 @@
         class="firmware-upgrade__upload-progress"
       >
         <div class="firmware-upgrade__upload-progress-header">
-          <span class="firmware-upgrade__upload-progress-label"
-            >Uploading firmware package...</span
-          >
+          <span class="firmware-upgrade__upload-progress-label">Uploading firmware package...</span>
           <span class="firmware-upgrade__upload-progress-size">
             <template v-if="uploadTotalBytes > 0">
               {{ (uploadReceivedBytes / 1024 / 1024).toFixed(1) }} MB /
@@ -112,10 +103,7 @@
       <div class="firmware-upgrade__status">
         <div class="firmware-upgrade__status-header">
           <span>Upgrade Logs</span>
-          <span
-            v-if="isRunningPhase"
-            class="firmware-upgrade__status-running"
-          >
+          <span v-if="isRunningPhase" class="firmware-upgrade__status-running">
             <span class="firmware-upgrade__running-dot" />
             Running
           </span>
@@ -134,18 +122,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, toRef, watch } from "vue";
-import AppIcon from "@/components/AppIcon.vue";
-import { useFirmwareUpgrade } from "@/composables/useFirmwareUpgrade";
+import { computed, toRef, watch } from 'vue'
+import AppIcon from '@/components/AppIcon.vue'
+import { useFirmwareUpgrade } from '@/composables/useFirmwareUpgrade'
 
 const props = defineProps<{
-  blocked?: boolean;
-  appendTo: HTMLElement | null;
-}>();
+  blocked?: boolean
+  appendTo: HTMLElement | null
+}>()
 
 const emit = defineEmits<{
-  "busy-change": [busy: boolean];
-}>();
+  'busy-change': [busy: boolean]
+}>()
 
 const {
   upgradeUploadRef,
@@ -164,19 +152,17 @@ const {
   handleUpgradeFileRemove,
   handleCancelUpload,
   handleUpgradeAbort,
-} = useFirmwareUpgrade({ appendToRef: toRef(props, "appendTo") });
+} = useFirmwareUpgrade({ appendToRef: toRef(props, 'appendTo') })
 
-const uploadDisabled = computed(
-  () => Boolean(props.blocked) || upgradeUploadLoading.value,
-);
+const uploadDisabled = computed(() => Boolean(props.blocked) || upgradeUploadLoading.value)
 
 watch(
   upgradeUploadLoading,
   (busy) => {
-    emit("busy-change", busy);
+    emit('busy-change', busy)
   },
   { immediate: true },
-);
+)
 </script>
 
 <style lang="scss" scoped>
@@ -284,7 +270,7 @@ watch(
   padding: 12px 14px;
   border: 1px solid var(--vt-border-color);
   border-radius: var(--vt-radius-sm);
-  background: var(--vt-bg-overlay);
+  background: var(--vt-modal-mask);
   flex-shrink: 0;
 }
 

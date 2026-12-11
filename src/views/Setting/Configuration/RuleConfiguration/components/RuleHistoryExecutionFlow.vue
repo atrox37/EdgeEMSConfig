@@ -18,14 +18,14 @@
           orient="auto"
           markerUnits="strokeWidth"
         >
-          <path d="M0,0 L6,3 L0,6 Z" fill="#b0c6ee" />
+          <path d="M0,0 L6,3 L0,6 Z" fill="var(--vt-topology-edge)" />
         </marker>
       </defs>
       <g v-for="edge in layout.edges" :key="edge.key">
         <path
           :d="edge.path"
           fill="none"
-          stroke="#b0c6ee"
+          stroke="var(--vt-topology-edge)"
           stroke-width="1.5"
           marker-end="url(#rule-history-flow-arrow)"
         />
@@ -45,7 +45,13 @@
       :key="item.key"
       class="rule-history-execution-flow__node"
       :class="[`is-${item.status}`, `kind-${item.kind}`]"
-      :title="isBoundaryNode(item) ? getNodeTitle(item) : item.description ? `${item.title}\n${item.description}` : item.title"
+      :title="
+        isBoundaryNode(item)
+          ? getNodeTitle(item)
+          : item.description
+            ? `${item.title}\n${item.description}`
+            : item.title
+      "
       :style="{
         left: `${item.x}px`,
         top: `${item.y}px`,
@@ -54,13 +60,19 @@
       }"
     >
       <div class="rule-history-execution-flow__title">
-        <span v-if="!isBoundaryNode(item) && item.status !== 'default'" class="rule-history-execution-flow__status">
+        <span
+          v-if="!isBoundaryNode(item) && item.status !== 'default'"
+          class="rule-history-execution-flow__status"
+        >
           <span class="rule-history-execution-flow__status-dot">•</span>
           {{ item.status === 'error' ? 'Error' : 'Interrupt' }}
         </span>
         <span>{{ getNodeTitle(item) }}</span>
       </div>
-      <div v-if="!isBoundaryNode(item) && item.description" class="rule-history-execution-flow__description">
+      <div
+        v-if="!isBoundaryNode(item) && item.description"
+        class="rule-history-execution-flow__description"
+      >
         {{ item.description }}
       </div>
     </div>
@@ -113,8 +125,7 @@ const getNodeWidth = (node: RuleHistoryExecutionGraphNode): number =>
 const getNodeHeight = (node: RuleHistoryExecutionGraphNode): number =>
   node.type === 'start' || node.type === 'end' ? 30 : 50
 
-const isBoundaryNode = (node: LayoutNode): boolean =>
-  node.kind === 'start' || node.kind === 'end'
+const isBoundaryNode = (node: LayoutNode): boolean => node.kind === 'start' || node.kind === 'end'
 
 const getNodeTitle = (node: LayoutNode): string => {
   if (node.kind === 'start') return 'START'
@@ -138,10 +149,11 @@ const layout = computed(() => {
     if (depthMemo.has(id)) return depthMemo.get(id)!
     if (visiting.has(id)) return 0
     visiting.add(id)
-    const depth = Math.max(
-      -1,
-      ...(incoming.get(id) || []).map((parent) => getDepth(parent, new Set(visiting))),
-    ) + 1
+    const depth =
+      Math.max(
+        -1,
+        ...(incoming.get(id) || []).map((parent) => getDepth(parent, new Set(visiting))),
+      ) + 1
     depthMemo.set(id, depth)
     return depth
   }
@@ -190,10 +202,12 @@ const layout = computed(() => {
 
   const columnX = new Map<number, number>()
   let currentX = 32
-  Array.from(columnWidths.keys()).sort((a, b) => a - b).forEach((depth) => {
-    columnX.set(depth, currentX)
-    currentX += (columnWidths.get(depth) || 250) + 96
-  })
+  Array.from(columnWidths.keys())
+    .sort((a, b) => a - b)
+    .forEach((depth) => {
+      columnX.set(depth, currentX)
+      currentX += (columnWidths.get(depth) || 250) + 96
+    })
   nodes.forEach((node) => {
     node.x = columnX.get(node.depth) || 32
     const rowTop = 18 + node.row * 74
@@ -209,16 +223,19 @@ const layout = computed(() => {
     const endX = to.x
     const endY = to.y + to.height / 2
     const middleX = startX + Math.max(18, (endX - startX) / 2)
-    const path = startY === endY
-      ? `M ${startX} ${startY} H ${endX}`
-      : `M ${startX} ${startY} H ${middleX - 12} C ${middleX} ${startY}, ${middleX} ${endY}, ${middleX + 12} ${endY} H ${endX}`
-    return [{
-      key: `${edge.source}-${edge.target}-${index}`,
-      path,
-      label: edge.label || edge.port || '',
-      labelX: middleX,
-      labelY: startY + (endY - startY) / 2 - 6,
-    }]
+    const path =
+      startY === endY
+        ? `M ${startX} ${startY} H ${endX}`
+        : `M ${startX} ${startY} H ${middleX - 12} C ${middleX} ${startY}, ${middleX} ${endY}, ${middleX + 12} ${endY} H ${endX}`
+    return [
+      {
+        key: `${edge.source}-${edge.target}-${index}`,
+        path,
+        label: edge.label || edge.port || '',
+        labelX: middleX,
+        labelY: startY + (endY - startY) / 2 - 6,
+      },
+    ]
   })
 
   return {
@@ -236,7 +253,7 @@ const layout = computed(() => {
   flex: 0 0 auto;
   min-width: 1041px;
   border-radius: 8px;
-  background: #f5f6fa;
+  background: var(--vt-bg-body);
   overflow: hidden;
 
   &__connections {
@@ -248,7 +265,7 @@ const layout = computed(() => {
   }
 
   &__edge-label {
-    fill: #666;
+    fill: var(--vt-text-secondary);
     font-family: Arimo, sans-serif;
     font-size: 14px;
     text-anchor: middle;
@@ -261,11 +278,11 @@ const layout = computed(() => {
     justify-content: center;
     padding: 7px 12px;
     box-sizing: border-box;
-    border: 1px solid #B0C6EE;
+    border: 1px solid var(--vt-topology-edge);
     border-radius: 4px;
-    background: #ECEEFA;
+    background: var(--vt-bg-elevated);
 
-    color: #333;
+    color: var(--vt-text-regular);
     font-family: Arimo, sans-serif;
     overflow: hidden;
 

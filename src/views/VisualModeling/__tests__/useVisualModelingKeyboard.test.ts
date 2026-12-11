@@ -37,15 +37,18 @@ function createKeyboardHandler(isViewMode = false, selected: 'node' | 'edge' = '
 }
 
 describe('Topology keyboard deletion', () => {
-  it.each(['node', 'edge'] as const)('keeps the selected %s when pressing Backspace', (selected) => {
-    const state = createKeyboardHandler(false, selected)
-    const event = state.press('Backspace')
+  it.each(['node', 'edge'] as const)(
+    'keeps the selected %s when pressing Backspace',
+    (selected) => {
+      const state = createKeyboardHandler(false, selected)
+      const event = state.press('Backspace')
 
-    expect(state.removeSelectedElements).not.toHaveBeenCalled()
-    expect(state.nodes.value).toHaveLength(1)
-    expect(state.edges.value).toHaveLength(1)
-    expect(event.defaultPrevented).toBe(true)
-  })
+      expect(state.removeSelectedElements).not.toHaveBeenCalled()
+      expect(state.nodes.value).toHaveLength(1)
+      expect(state.edges.value).toHaveLength(1)
+      expect(event.defaultPrevented).toBe(true)
+    },
+  )
 
   it.each([false, true])('allows Backspace in text fields when view mode is %s', (isViewMode) => {
     const state = createKeyboardHandler(isViewMode)

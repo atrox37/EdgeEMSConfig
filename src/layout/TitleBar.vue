@@ -29,32 +29,21 @@
           </template>
         </el-dropdown>
       </div>
-      <div v-if="!isMacOS" class="titlebar__controls">
-        <el-dropdown trigger="click" placement="bottom-start" :teleported="false" @command="handleSystemCommand"
-          :show-arrow="false" style="height: 100%;">
-          <div class="titlebar__button titlebar__button--settings">
-            <img :src="buttonSettingIcon" class="titlebar__setting-icon" />
+      <div class="titlebar__controls" :class="{ 'titlebar__controls--macos': isMacOS }">
+        <template v-if="!isMacOS">
+          <div class="titlebar__button titlebar__button--minimize" @click="minimizeWindow">
+            <img :src="buttonMinimizeIcon" class="titlebar__button-icon" alt="" />
           </div>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="setting">Setting</el-dropdown-item>
-              <el-dropdown-item command="check-update">Updates</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-        <div class="titlebar__button titlebar__button--minimize" @click="minimizeWindow">
-          <img :src="buttonMinimizeIcon" class="titlebar__button-icon" />
-        </div>
-        <div class="titlebar__button titlebar__button--maximize" @click="toggleMaximize">
-          <img :src="isMaximized ? buttonRestoreIcon : buttonMaximizeIcon" class="titlebar__button-icon" />
-        </div>
-        <div class="titlebar__button titlebar__button--close" @click="closeWindow">
-          <img :src="buttonCloseIcon" class="titlebar__button-icon" />
-        </div>
+          <div class="titlebar__button titlebar__button--maximize" @click="toggleMaximize">
+            <img :src="isMaximized ? buttonRestoreIcon : buttonMaximizeIcon" class="titlebar__button-icon" alt="" />
+          </div>
+          <div class="titlebar__button titlebar__button--close" @click="closeWindow">
+            <img :src="buttonCloseIcon" class="titlebar__button-icon" alt="" />
+          </div>
+        </template>
       </div>
     </div>
   </div>
-  <TitlebarSettingDialog ref="settingDialogRef" />
 </template>
 
 <script setup lang="ts">
@@ -72,12 +61,10 @@ import { useConfigOperationStore } from '@/stores/configOperation'
 import logoutIcon from '@/assets/icons/user-logout.svg'
 import arrowDownIcon from '@/assets/icons/arrowDownIcon.svg'
 // import titlebarSettingIcon from '@/assets/icons/titlebar-setting.svg'
-import TitlebarSettingDialog from '@/layout/components/TitlebarSettingDialog.vue'
 import buttonMinimizeIcon from '@/assets/icons/button-minimize.svg'
 import buttonMaximizeIcon from '@/assets/icons/button-maximize.svg'
 import buttonRestoreIcon from '@/assets/icons/button-restore.svg'
 import buttonCloseIcon from '@/assets/icons/button-close.svg'
-import buttonSettingIcon from '@/assets/icons/button-setting.svg'
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
@@ -88,10 +75,13 @@ const isMacOS = /Mac/i.test(navigator.platform) || /Macintosh/i.test(navigator.u
 const appWindow = getCurrentWindow()
 const currentIpAddress = ref<string>('')
 const isUserDropdownOpen = ref(false)
-const settingDialogRef = ref<InstanceType<typeof TitlebarSettingDialog> | null>(null)
 const { isAppUpdating } = useAppUpdateState()
 
-const isPublicShellPage = computed(() => route.path === '/login' || route.path === '/setup')
+const isPublicShellPage = computed(() =>
+  route.path === '/login' ||
+  route.path === '/setup' ||
+  route.path === '/preview/setup-cloud-binding'
+)
 
 const shouldShowUserInfo = computed(() => userStore.isLoggedIn && !isPublicShellPage.value)
 
@@ -146,20 +136,10 @@ const closeWindow = async () => {
   await appWindow.close()
 }
 
-const handleSystemCommand = async (command: string) => {
-  if (configOperation.busy) return
-  if (command === 'setting') {
-    settingDialogRef.value?.openDialog()
-    return
-  }
-  if (command === 'check-update') {
-    window.dispatchEvent(new CustomEvent('titlebar-open-updates-dialog'))
-  }
-}
-
 let unlistenResize: (() => void) | null = null
-let unlistenMenuSettings: (() => void) | null = null
 let unlistenMenuUpdates: (() => void) | null = null
+let unlistenMenuPreviewCloud: (() => void) | null = null
+let unlistenMenuPreviewSetup: (() => void) | null = null
 let unlistenClose: (() => void) | null = null
 
 onMounted(async () => {
@@ -173,15 +153,18 @@ onMounted(async () => {
     isMaximized.value = await appWindow.isMaximized()
   })
 
-  unlistenMenuSettings = await listen('app-menu:settings', () => {
-    if (configOperation.busy) return
-    settingDialogRef.value?.openDialog()
-  })
   unlistenMenuUpdates = await listen('app-menu:check-update', () => {
     if (configOperation.busy) return
     window.dispatchEvent(new CustomEvent('titlebar-open-updates-dialog'))
   })
-
+  unlistenMenuPreviewCloud = await listen('app-menu:preview-setup-cloud', () => {
+    if (configOperation.busy) return
+    void router.push({ path: '/preview/setup-cloud-binding' })
+  })
+  unlistenMenuPreviewSetup = await listen('app-menu:preview-setup-full', () => {
+    if (configOperation.busy) return
+    void router.push({ path: '/setup', query: { setupPreview: '1' } })
+  })
 })
 
 onUnmounted(() => {
@@ -189,11 +172,14 @@ onUnmounted(() => {
   if (unlistenResize) {
     unlistenResize()
   }
-  if (unlistenMenuSettings) {
-    unlistenMenuSettings()
-  }
   if (unlistenMenuUpdates) {
     unlistenMenuUpdates()
+  }
+  if (unlistenMenuPreviewCloud) {
+    unlistenMenuPreviewCloud()
+  }
+  if (unlistenMenuPreviewSetup) {
+    unlistenMenuPreviewSetup()
   }
 })
 
@@ -222,8 +208,10 @@ const getAvatarName = (name: string): string => {
 
 <style lang="scss" scoped>
 .titlebar {
-  background: var(--vt-color-secondary);
-  color: #ffffff;
+  background: var(--vt-chrome-bg);
+  border-bottom: 1px solid var(--vt-chrome-border);
+  box-shadow: var(--vt-chrome-header-shadow);
+  color: var(--vt-text-primary);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -252,7 +240,7 @@ const getAvatarName = (name: string): string => {
     font-weight: var(--vt-font-weight-semibold);
     font-size: var(--vt-font-size-md);
     line-height: var(--vt-line-height-relaxed);
-    color: #ffffff;
+    color: var(--vt-text-primary);
     letter-spacing: 0.3px;
   }
 
@@ -301,7 +289,7 @@ const getAvatarName = (name: string): string => {
       transition: all var(--vt-transition-base);
 
       .titlebar__user-info:hover {
-        background: rgba(0, 0, 0, 0.05);
+        background: var(--vt-bg-hover);
       }
     }
 
@@ -312,10 +300,10 @@ const getAvatarName = (name: string): string => {
       display: flex;
       align-items: center;
       justify-content: center;
-      background-color: #E0C9BA;
+      background-color: var(--vt-chrome-avatar-bg);
 
       .titlebar__user-avatar-initials {
-        color: var(--vt-color-primary);
+        color: var(--vt-accent-text);
         font-weight: var(--vt-font-weight-bold);
         font-size: var(--vt-font-size-sm);
         letter-spacing: 0%;
@@ -328,10 +316,11 @@ const getAvatarName = (name: string): string => {
       font-weight: var(--vt-font-weight-bold);
       font-size: var(--vt-font-size-xs);
       // line-height: var(--vt-line-height-normal);
-      color: #ffffff;
+      color: var(--vt-text-primary);
     }
 
     .titlebar__user-arrow {
+      filter: var(--vt-chrome-icon-filter);
       width: 12px;
       height: 12px;
       opacity: 0.6;
@@ -368,6 +357,10 @@ const getAvatarName = (name: string): string => {
     margin-left: var(--vt-space-2);
   }
 
+  .titlebar__controls--macos {
+    margin-right: var(--vt-space-2);
+  }
+
   .titlebar__button {
     height: 100%;
     display: flex;
@@ -376,40 +369,44 @@ const getAvatarName = (name: string): string => {
     justify-content: center;
     border: none;
     background: transparent;
-    color: #ffffff;
+    color: var(--vt-text-primary);
     cursor: pointer;
     transition: all var(--vt-transition-fast);
     img{
       width: 24px;
       height: 24px;
       object-fit: contain;
+      filter: var(--vt-chrome-icon-filter);
     }
 
     &:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: var(--vt-bg-hover);
     }
 
     &:active {
-      background: rgba(255, 255, 255, 0.2);
+      background: var(--vt-bg-elevated);
     }
 
     &.titlebar__button--close {
       &:hover {
-        background: var(--el-color-error, #f56c6c);
-        color: #ffffff;
+        background: var(--vt-color-danger);
+        color: var(--vt-text-on-brand);
+
+        img {
+          filter: none;
+        }
       }
 
       &:active {
-        background: var(--el-color-error-dark-2, #d9534f);
-        color: #ffffff;
+        background: var(--vt-color-danger-active);
+        color: var(--vt-text-on-brand);
+
+        img {
+          filter: none;
+        }
       }
     }
   }
 }
 
-.titlebar__setting-icon {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-}
 </style>

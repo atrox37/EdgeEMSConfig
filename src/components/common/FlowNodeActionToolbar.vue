@@ -85,7 +85,7 @@ const emit = defineEmits<{
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--vt-bg-page);
 }
 
 .flow-node-action-toolbar__glyph {

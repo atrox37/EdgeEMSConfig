@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  beforeEach: vi.fn(), cancel: vi.fn(), operation: { busy: false },
+  beforeEach: vi.fn(),
+  cancel: vi.fn(),
+  operation: { busy: false },
 }))
 vi.mock('@/router/index', () => ({ router: { beforeEach: mocks.beforeEach } }))
 vi.mock('@/utils/request', () => ({ cancelAllPendingRequests: mocks.cancel }))
@@ -11,7 +13,10 @@ vi.mock('@/utils/firstGatewaySetup', () => ({ hasGatewayFirstSetupBeenSeen: () =
 vi.mock('@/utils/roleGuard', () => ({ assertValidUserRole: () => true }))
 import '@/router/guard'
 
-beforeEach(() => { mocks.cancel.mockClear(); mocks.operation.busy = false })
+beforeEach(() => {
+  mocks.cancel.mockClear()
+  mocks.operation.busy = false
+})
 
 describe('configuration navigation lock', () => {
   it('rejects navigation before cancelling pending requests', async () => {

@@ -8,22 +8,26 @@ defineProps<{
 </script>
 
 <template>
-  <div class="point-table__cell">
+  <component :is="isEditing ? 'div' : 'span'" :class="isEditing ? 'point-table__cell' : fieldClass">
     <template v-if="isEditing">
       <div
         class="point-table__cell-body"
-        :class="[fieldClass, invalid ? 'point-table__cell-body--invalid' : '']"
+        :class="[fieldClass, invalid || error ? 'point-table__cell-body--invalid' : '']"
       >
-        <div class="point-table__cell-edit">
-          <slot name="edit" />
-        </div>
+        <el-tooltip
+          :disabled="!error"
+          :content="error"
+          placement="bottom-start"
+          :show-after="200"
+          :teleported="true"
+          popper-class="point-table__popper--validation"
+        >
+          <div class="point-table__cell-edit">
+            <slot name="edit" />
+          </div>
+        </el-tooltip>
       </div>
     </template>
-    <span v-else :class="fieldClass">
-      <slot name="display" />
-    </span>
-    <div v-if="isEditing && error" class="point-table__cell-error">
-      {{ error }}
-    </div>
-  </div>
+    <slot v-else name="display" />
+  </component>
 </template>

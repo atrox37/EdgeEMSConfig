@@ -1,10 +1,7 @@
 <template>
   <div class="rule-history-execution-node">
     <div class="rule-history-execution-node__content">
-      <div
-        class="rule-history-execution-node__card"
-        :class="[`is-${status}`, `kind-${stepKind}`]"
-      >
+      <div class="rule-history-execution-node__card" :class="[`is-${status}`, `kind-${stepKind}`]">
         <div class="rule-history-execution-node__title">
           <span v-if="status !== 'default'" class="rule-history-execution-node__status">
             <span class="rule-history-execution-node__status-dot">•</span>
@@ -75,7 +72,7 @@ const getBranchLabel = (child: ExecutionTreeNode): string => {
     min-width: 64px;
     min-height: 36px;
     padding: 4px 10px;
-    border: 1px solid #b0c6ee;
+    border: 1px solid var(--vt-topology-edge);
     border-radius: 4px;
     background: #eceefa;
     color: var(--vt-text-primary);
@@ -155,7 +152,7 @@ const getBranchLabel = (child: ExecutionTreeNode): string => {
     gap: 8px;
     margin-left: 34px;
     padding-left: 34px;
-    border-left: 2px solid #b0c6ee;
+    border-left: 2px solid var(--vt-topology-edge);
   }
 
   &__branch {
@@ -168,7 +165,7 @@ const getBranchLabel = (child: ExecutionTreeNode): string => {
       position: absolute;
       left: -35px;
       width: 34px;
-      border-top: 2px solid #b0c6ee;
+      border-top: 2px solid var(--vt-topology-edge);
     }
 
     &::after {
@@ -177,7 +174,7 @@ const getBranchLabel = (child: ExecutionTreeNode): string => {
       left: -3px;
       border-top: 4px solid transparent;
       border-bottom: 4px solid transparent;
-      border-left: 5px solid #b0c6ee;
+      border-left: 5px solid var(--vt-topology-edge);
     }
   }
 
@@ -187,7 +184,7 @@ const getBranchLabel = (child: ExecutionTreeNode): string => {
     top: 50%;
     transform: translate(-50%, -50%);
     padding: 0 4px;
-    background: #f5f6fa;
+    background: var(--vt-bg-body);
     color: var(--vt-text-secondary);
     font-size: 13px;
     white-space: nowrap;

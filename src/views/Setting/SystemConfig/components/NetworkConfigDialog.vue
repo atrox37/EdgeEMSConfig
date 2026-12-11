@@ -1,5 +1,10 @@
 <template>
-  <FormDialog ref="dialogRef" title="Network Config" width="720px" :before-close="handleDialogBeforeClose">
+  <FormDialog
+    ref="dialogRef"
+    title="Network Config"
+    width="720px"
+    :before-close="handleDialogBeforeClose"
+  >
     <template #dialog-body>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="170px">
         <el-tabs v-model="lanTab" class="network-lan-tabs" @tab-change="handleLanTabChange">
@@ -60,8 +65,22 @@
 
     <template #dialog-footer>
       <el-button :disabled="applying" @click="close">Cancel</el-button>
-      <el-button type="primary" :loading="saving" :disabled="loading || applying" @click="handleSave">Save</el-button>
-      <el-button type="warning" :loading="applying" :disabled="loading || saving" @click="handleApply">Apply</el-button>
+      <el-button
+        type="primary"
+        :loading="saving"
+        :disabled="loading || applying"
+        @click="handleSave"
+      >
+        Save
+      </el-button>
+      <el-button
+        type="warning"
+        :loading="applying"
+        :disabled="loading || saving"
+        @click="handleApply"
+      >
+        Apply
+      </el-button>
     </template>
   </FormDialog>
 </template>
@@ -107,7 +126,7 @@ const isValidIp = (value: string) => {
   if (!value) return false
   const parts = value.split('.')
   if (parts.length !== 4) return false
-  return parts.every(part => {
+  return parts.every((part) => {
     if (part === '' || !/^\d+$/.test(part)) return false
     const num = Number(part)
     return num >= 0 && num <= 255
@@ -133,9 +152,21 @@ const validateOptionalIp = (_rule: any, value: string, callback: (error?: Error)
 
 const rules: FormRules = {
   dhcp: [{ required: true, message: 'IP mode is required', trigger: 'change' }],
-  ip: [{ validator: createRequiredIpWhenStaticValidator('IP address', '192.168.1.100'), trigger: 'blur' }],
-  subnet_mask: [{ validator: createRequiredIpWhenStaticValidator('subnet mask', '255.255.255.0'), trigger: 'blur' }],
-  gateway: [{ validator: createRequiredIpWhenStaticValidator('gateway', '192.168.1.1'), trigger: 'blur' }],
+  ip: [
+    {
+      validator: createRequiredIpWhenStaticValidator('IP address', '192.168.1.100'),
+      trigger: 'blur',
+    },
+  ],
+  subnet_mask: [
+    {
+      validator: createRequiredIpWhenStaticValidator('subnet mask', '255.255.255.0'),
+      trigger: 'blur',
+    },
+  ],
+  gateway: [
+    { validator: createRequiredIpWhenStaticValidator('gateway', '192.168.1.1'), trigger: 'blur' },
+  ],
   dns1: [{ validator: validateOptionalIp, trigger: 'blur' }],
   dns2: [{ validator: validateOptionalIp, trigger: 'blur' }],
 }
@@ -193,7 +224,10 @@ const handleLanTabChange = async (name: string | number) => {
 }
 
 const saveConfigOnly = async () => {
-  const valid = await formRef.value?.validate().then(() => true).catch(() => false)
+  const valid = await formRef.value
+    ?.validate()
+    .then(() => true)
+    .catch(() => false)
   if (!valid) return false
 
   saving.value = true

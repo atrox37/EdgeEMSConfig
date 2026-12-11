@@ -27,8 +27,10 @@ export const RULE_CARD_CATEGORIES: RuleCardPaletteCategory[] = [
         id: 'function-2',
         name: 'Switch Function',
         type: 'function-switch',
-        description: 'Route the rule flow to different branches based on configured switch conditions and variables.',
-        detail: 'Drag onto the canvas, bind variables, then connect each output port to the next action node.',
+        description:
+          'Route the rule flow to different branches based on configured switch conditions and variables.',
+        detail:
+          'Drag onto the canvas, bind variables, then connect each output port to the next action node.',
         icon: 'i-tabler-git-fork',
         config: {
           variables: [],
@@ -48,8 +50,10 @@ export const RULE_CARD_CATEGORIES: RuleCardPaletteCategory[] = [
         id: 'action-1',
         name: 'Change Value',
         type: 'action-changeValue',
-        description: 'Write a configured target value to selected instance action points when the branch executes.',
-        detail: 'Connect upstream from a switch or start node, then configure instance, point, and value rules.',
+        description:
+          'Write a configured target value to selected instance action points when the branch executes.',
+        detail:
+          'Connect upstream from a switch or start node, then configure instance, point, and value rules.',
         icon: 'i-tabler-adjustments',
         config: { rule: [], wires: {} },
       },
@@ -57,8 +61,10 @@ export const RULE_CARD_CATEGORIES: RuleCardPaletteCategory[] = [
         id: 'action-2',
         name: 'Period Delta',
         type: 'action-periodDelta',
-        description: 'Compute and output the delta of an input measurement over a configured period such as daily.',
-        detail: 'Map input and output points, choose the period, then wire the node into the execution chain.',
+        description:
+          'Compute and output the delta of an input measurement over a configured period such as daily.',
+        detail:
+          'Map input and output points, choose the period, then wire the node into the execution chain.',
         icon: 'i-tabler-chart-line',
         config: {
           input: {

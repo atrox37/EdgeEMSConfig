@@ -45,20 +45,17 @@
 
       .el-message-box__title {
         span {
-          color: #272E3B;
+          color: #272e3b;
           font-size: 16px;
           font-weight: 700;
           line-height: 130%;
           letter-spacing: 0%;
           vertical-align: middle;
         }
-        .el-message-box-icon--warning{
+        .el-message-box-icon--warning {
           font-size: 20px;
         }
       }
-
-
-
 
       .el-message-box__headerbtn {
         width: 20px;
@@ -78,7 +75,7 @@
         gap: 12px;
 
         .el-message-box__message {
-          color: #272E3B;
+          color: #272e3b;
           font-size: 14px;
           line-height: 130%;
           // font-weight: 400;

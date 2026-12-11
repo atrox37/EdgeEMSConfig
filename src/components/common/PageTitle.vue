@@ -9,12 +9,15 @@
 import { computed } from 'vue'
 import cardIcon from '@/assets/icons/card-icon.svg'
 
-const props = withDefaults(defineProps<{
-  title: string
-  icon?: string
-}>(), {
-  icon: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    title: string
+    icon?: string
+  }>(),
+  {
+    icon: undefined,
+  },
+)
 
 const iconSrc = computed(() => props.icon || cardIcon)
 </script>

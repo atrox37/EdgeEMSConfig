@@ -13,7 +13,6 @@ import type {
   ConfigVersionListData,
   HisConfigResponse,
   HisServiceConfig,
-  InstSyncResponse,
   LanValue,
   NetworkConfigRequest,
   NetworkConfigResponse,
@@ -267,7 +266,10 @@ export const cancelCertificateDeleteRequests = () => {
 
 // ─── netsrv: 触发设备列表同步 ────────────────────────────────
 export const triggerInstSync = () => {
-  return Request.post<InstSyncResponse>('/netApi/inst-sync', {})
+  return Request.post<{ msgId: string }>('/netApi/inst-sync', undefined, {
+    requireSuccess200: true,
+    showErrorMessage: false,
+  })
 }
 
 export const cancelInstSyncRequests = () => {

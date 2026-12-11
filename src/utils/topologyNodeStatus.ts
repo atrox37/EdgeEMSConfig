@@ -1,6 +1,7 @@
 import type { Edge as FlowEdge, Node as FlowNode } from '@vue-flow/core'
 import type { ModelNodeData } from '@/types/visualModeling'
 import { getNodeConnectionRuleStates, type ProductConnectionRuleState } from '@/utils/modelFlowRules'
+import { getCatalogProductDisplayName, type ProductCatalogLookup } from '@/constants/deviceProducts'
 import { getNodeInstanceId } from '@/utils/visualModeling'
 
 export type TopologyNodeStatusLevel = 'ok' | 'warning' | 'error'
@@ -24,6 +25,7 @@ function resolveRuleLevel(state: ProductConnectionRuleState): TopologyNodeStatus
 }
 
 export function getNodeTopologyStatus(
+  products: ProductCatalogLookup,
   node: FlowNode,
   nodes: FlowNode[],
   edges: Array<Pick<FlowEdge, 'source' | 'target'>>,
@@ -48,8 +50,8 @@ export function getNodeTopologyStatus(
     }
   }
 
-  for (const state of getNodeConnectionRuleStates(node, nodes, edges)) {
-    const group = state.products.join(', ')
+  for (const state of getNodeConnectionRuleStates(products, node, nodes, edges)) {
+    const group = state.products.map((name) => getCatalogProductDisplayName(products, name)).join(', ')
     const ruleLevel = resolveRuleLevel(state)
 
     if (ruleLevel === 'error') {

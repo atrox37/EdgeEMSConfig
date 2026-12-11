@@ -95,5 +95,7 @@ export function isTopologyHomepagePointId(pointId: number): boolean {
 }
 
 export function getTopologyPointDisplay(pointId: number): { label: string; unit: string } | null {
-  return (TOPOLOGY_POINT_DISPLAY as Record<number, { label: string; unit: string }>)[pointId] ?? null
+  return (
+    (TOPOLOGY_POINT_DISPLAY as Record<number, { label: string; unit: string }>)[pointId] ?? null
+  )
 }

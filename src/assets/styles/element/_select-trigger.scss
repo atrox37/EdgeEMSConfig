@@ -16,10 +16,14 @@
       background-color var(--vt-transition-fast);
 
     &:hover,
-    &.is-hovering,
+    &.is-hovering {
+      border-color: var(--vt-border-color);
+      box-shadow: none;
+    }
+
     &.is-focused,
     &.is-focus {
-      border-color: var(--vt-border-color);
+      border-color: var(--el-select-input-focus-border-color);
       box-shadow: none;
     }
 

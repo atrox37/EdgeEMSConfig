@@ -117,11 +117,23 @@ describe('useTableData', () => {
     vi.mocked(ElMessageBox.confirm).mockResolvedValue('confirm' as never)
 
     const { deleteRow } = useTableData(mockConfig)
-    await deleteRow('1')
-    // 删除发生在确认框 resolve 后的异步回调里，等待微任务队列清空
-    await vi.waitFor(() => {
-      expect(Request.delete).toHaveBeenCalledWith('/test/delete/1')
-    })
+    vi.mocked(Request.get).mockResolvedValue(mockApiResponse({ list: [], total: 0 }))
+
+    expect(await deleteRow('1')).toBe(true)
+    expect(Request.delete).toHaveBeenCalledWith('/test/delete/1')
+    expect(Request.get).toHaveBeenCalledWith('/test/list', expect.any(Object), undefined)
+  })
+
+  it('leaves the list untouched when a deletion is cancelled', async () => {
+    const { Request } = await import('@/utils/request')
+    const { ElMessageBox } = await import('element-plus')
+    vi.mocked(ElMessageBox.confirm).mockRejectedValueOnce('cancel')
+
+    const { deleteRow, loading } = useTableData(mockConfig)
+    expect(await deleteRow('1')).toBe(false)
+    expect(Request.delete).not.toHaveBeenCalled()
+    expect(Request.get).not.toHaveBeenCalled()
+    expect(loading.value).toBe(false)
   })
 
   it('should fetch with custom filter', async () => {
